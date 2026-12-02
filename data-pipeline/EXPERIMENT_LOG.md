@@ -882,3 +882,117 @@ How this was done: an AI assistant (Claude) wrote the Excel formulas and gave th
 **Order of work from here.** This entry → the E3 plan entry (variants, tuning grid, band cut-offs, the gate criterion, the rule that chooses the fallback) → E3 on the development projects only → the E4 plan entry and E4 → meeting with the advisor → one evaluation on the frozen set.
 
 How this was recorded: the approval and the answers are written from Roi's report of the meeting; the wording is his report, not a quotation. The decisions that follow are those Roi and Shira wrote into the interim book v1.18 and into Jira on 18.11.2026. The entry was drafted with an AI assistant (Claude) and is to be read by both students before it is merged.
+
+---
+
+## Plan — 2.12.2026 — E3: the first model under the new protocol (written before any run)
+
+**Why this entry.** E3 is the first experiment that trains a model under the protocol agreed after the advisor's review: cleaned corpus, development projects only, no project-level features, real baselines. Everything that could be chosen after seeing a result is fixed here first (advisor item 9). Nothing of E3 has been run, and no script of E3 exists yet; the script and its tests come in a separate change, after this entry is merged.
+
+**The question.** On a project the model has not seen, does a learned model rank the activities better than the best simple schedule rule?
+
+**Who decided.** Roi and Shira, before this entry was written. The proposals were drafted with an AI assistant (Claude) and then checked against the advisor's feedback document, item by item. Three of the first proposals did not match her text and were changed: the choice between XGBoost and Random Forest (item 8: "choose by simplicity and stability"), the wording of the quality gate (item 8), and the measure used for tuning (item 8). The advisor is informed of this entry by a short message before E3 is run. In that message she is asked in advance about one thing only, the opening of the frozen set (section 8). On the other decisions, following D1, she is not asked in advance.
+
+### 1. Data
+
+- `outputs/corpus_v4.csv`, development projects only (`frozen.development_only`, and `frozen.assert_no_frozen` before every fit): 32 projects, 6,408 activities, 25 families. DSLIB: 25 projects, 1,564 activities. BHD: 7 projects, 4,844 activities.
+- Eligible for the within-project measure (at least 30 labelled activities and at least 5 in each class): 14 projects. DSLIB (9): C2013-03, C2013-06, C2013-08, C2014-01, C2014-08, C2015-04, C2015-05, C2015-06, C2015-29. BHD (5): 129 trial, 130 TRIAL, CCA, PORTO MATROUH, rehab-2.
+- Two families hold more than one eligible project: C2015-04/05/06 (three) and 129 trial / 130 TRIAL (two). So the 14 projects are 11 families.
+- Label: `grew`, as in D1. Main analysis on completed activities only (D2).
+
+### 2. Outer folds
+
+One fixed plan of 10 repeats × 5 folds, by family, over the 25 development families. It is generated once by code from a fixed seed, written to a committed file, and reused by every model and every baseline. It is a new plan: the plan of E2b was drawn over the 44 families of all 66 projects and cannot be reused.
+
+### 3. Features
+
+Removed in every version: `proj_n_tasks`, `proj_span_days` (item 1), `total_float_hr`, `free_float_hr`, `task_type` (item 5).
+
+- **Version A (as they are):** `planned_duration_days`, `rel_position`, `n_pred`, `n_succ`, `upstream_cnt`, `downstream_cnt`.
+- **Version B (relative, item 1e):** `rel_position`, and the other five as a percentile inside the project. The percentile of an activity is the share of the project's work activities with a smaller value, plus half the share with an equal value (between 0 and 1).
+- Only the percentile is used. The advisor's second example, the ratio to the project median, is left out, to keep the number of candidates small.
+- **Condition.** The percentile is computed over all the work activities of the plan with a planned duration above zero, labelled or not. In BHD only 21% of the work activities are labelled, mostly early and short ones, so a percentile over the labelled rows alone would distort the feature and would differ from what the service computes on a customer's full plan. The service uses the same function, and a test compares the two (items 3 and 5).
+
+### 4. Candidates and the selection inside the training folds
+
+26 candidates: 13 settings × the 2 feature versions.
+
+| Algorithm | Fixed | Tuned | Settings |
+|---|---|---|---|
+| Logistic regression (L2) | inputs standardised; in version A, log(1 + x) of the five features other than `rel_position` first | C: 0.01, 0.1, 1 | 3 |
+| Random Forest | 300 trees | min_samples_leaf: 5, 20 × max_depth: 4, unlimited | 4 |
+| XGBoost | 300 trees, learning rate 0.05, subsample 0.8 (as in v6) | max_depth: 2, 3, 4 × min_child_weight: 5, 20 | 6 |
+
+- No class weights and no resampling; the measure is a ranking measure. The neural network of v6 is not a candidate: one more candidate, with no reason to expect an advantage on data of this size.
+- **Selection.** Inside the training families of each outer fold: 4 folds by family give, for every training project, predictions from a model that did not see it. The inner score of a candidate is the headline measure itself computed on those predictions: the median within-project AUC over the eligible training projects (item 8: tune on a within-project measure, the same one that is reported).
+- **Tie rule (item 8: "choose by simplicity and stability").** Among the candidates whose inner score is within 0.02 of the best inner score, the simplest is chosen. Order of simplicity: logistic regression, then Random Forest, then XGBoost; within an algorithm, version A before version B; within that, the more regularised setting first (smaller C; larger min_samples_leaf, then smaller depth; smaller max_depth, then larger min_child_weight).
+- Why 0.02: in E2b the results moved by about ±0.02 with the family definition alone, and that entry says differences of that size are not findings. Why version A counts as simpler: it is what the service already computes; the percentile needs the whole plan.
+- The chosen candidate is refitted on all the training projects of the outer fold and scores the test projects.
+- **"The model" is this whole procedure.** The results of single candidates on the outer folds are reported as description only; no candidate is picked from them afterwards (item 9). Stability is reported: how many of the 50 outer folds chose each algorithm and each feature version.
+- **The final model.** The same procedure, run once on all 32 development projects, gives the model that is a candidate for serving and for the frozen evaluation. It is not refitted after any evaluation.
+
+### 5. Calibration (report only)
+
+- One Platt calibrator for both sources (at serving the source of a customer's project is unknown), one method, fixed here.
+- Fitted inside the training folds, on the inner predictions of the chosen candidate, i.e. predictions for training projects from a model that did not see them. Measured on the test projects of the outer fold, which the calibrator has not seen (item 7: not "the same slice").
+- Reported per source: mean predicted probability against the observed rate. In BHD it rests on the completed activities only (21% of the plan), so by item 3 it is not to be trusted there; this is written next to the numbers.
+- Calibration does not change the order of the activities, so it affects neither the AUC, nor the risk bands, nor the gate. Probabilities are not shown to the user.
+
+### 6. Baselines (as approved on 18.11)
+
+On the same outer folds: rank by `planned_duration_days`; rank by `n_succ`; a model with the two project-level features only; a model that predicts from the source. The last two give 0.5 inside a project by construction, so the strongest baseline is in practice one of the two rules.
+
+### 7. Headline and the quality gate (PRED-22)
+
+- Per project: within-project AUC, averaged over the 10 repeats. Headline: the median over the 14 eligible projects, with a 95% interval by bootstrap over projects (5,000 resamples, fixed seed). Also per source, and with each family counted once (11 units), as promised for the frozen set in the interim book (R23).
+- **The gate, in the advisor's words (item 8):** the lower bound of the interval is above 0.5 and above the baseline, in scenario A and within project. Here: the lower bound of the model's interval is above 0.5, and above the median within-project AUC of the strongest of the four baselines on the same 14 projects.
+- Reported next to the gate, not instead of it: the median of the per-project differences between the model and the rule, with its interval, and the number of projects where the model is better.
+- **The simple rule shown by the platform while no model passes (answer 1 of 18.11):** the one of the two rules with the higher median within-project AUC on the 14 eligible development projects; if equal, number of successors.
+
+### 8. The frozen set
+
+- E3 does not open it.
+- **It is opened once, and only once.** Not before E3 and E4 are finished, and not before the advisor has decided, in writing or at a meeting, whether to open it now and for which model, or to go on developing and leave it closed. The entry of 18.11.2026 put a meeting with her before the frozen evaluation; a written decision of hers takes the place of that meeting on this point only. At the latest it is opened before the results chapter of the project book is written (item 9: "once, at the end"). So a frozen-set number by 1.1.2027, the internal target of Work Plan v3.2, is not certain.
+- **What the advisor is asked, before E3 is run.** Three questions, sent with the message about this entry: (1) if the model does not pass the gate on the development projects, whether to open the frozen set anyway and report the result, or to keep it closed for a later model; (2) if it is opened in that case, what is measured on it; (3) if the model passes the gate, whether it may be opened right after E3 and E4. Her answers are written into this log when they arrive, with their date. E3 does not wait for them: nothing in E3 or E4 depends on them. If no answer has come by the end of E4, the decision is taken at a meeting with her.
+- **After the opening nothing is retrained or retuned.** If another model comes later, the frozen-set result is reported only for the model that was measured. The later model is not measured on the frozen set.
+- **The check on the frozen set, fixed now.** The final model of section 4 against the simple rule of section 7, on the 8 eligible frozen projects. The family C2016-11..15 counts once, by the median of its four eligible projects, so the comparison is over 5 values: C2013-09, C2015-08, C2015-30, C2016-07 and the family. The model passes if its median is higher than or equal to the rule's.
+- The result is reported both ways (8 projects, and 5 units) with bootstrap intervals, and S3 (with and without C2023-04) for the pooled result.
+- **A model replaces the fallback only if it passes the development gate and this check.** It follows that a model that comes after the opening cannot replace the fallback on this basis. The opening is a one-way step, which is why its timing is decided by the advisor and not here.
+- What the check means: it has no interval and catches only a large gap; a model equal to the rule would pass about half of the time. Passing it is not evidence that the model is better than the rule, only that it was not rejected.
+- How this compares with the advisor's wording: her text does not say on which projects the gate is judged. Our choice is stricter than her condition on the development projects alone, and more lenient than her condition applied to the frozen set. We did not apply it to the frozen set because 8 projects, 4 of them from one family, give an interval too wide to pass; we did not rely on the development projects alone because they took part in every earlier decision.
+
+### 9. Risk bands
+
+By rank inside the project (item 7: by capacity, explained to the user, not mixed with absolute risk). High: the top 10% of the project's activities by score. Medium: the next 10%. Low: the rest. So 20% are flagged, against 51% in v6. Ties at a cut-off are broken by earlier `rel_position`. The interface says that "high" means among the highest in this project, not an absolute risk.
+
+### 10. Sensitivities and secondary measures (D1, D2)
+
+- S1: the whole comparison again with the tolerance label (more than 20% and at least 2 working days), with eligibility recomputed under that label. Reading rule as in D1.
+- S2: again with the BHD running overruns labelled 1. Reading rule as in D2.
+- S4: the BHD results also without rehab-2. S3 belongs to the frozen evaluation.
+- C-index on the continuous ratio, inside each project, from the same scores.
+
+### 11. What is reported (items 1f, 7, 9)
+
+Next to every number: the number of projects and of activities behind it. Per source and overall: the overall rate of `grew`, the share of activities flagged, the rate of `grew` in each band and its ratio to the project's own rate. Per project: the rate of `grew` among the top 10% against the project's rate. Pooled AUC as a secondary measure. Every number comes from a committed output file.
+
+### 12. Reading rules
+
+- **In both cases** the order of work continues: E4, then the advisor's decision on the opening of the frozen set (section 8).
+- **Passes the gate:** the model is the candidate for the frozen evaluation, subject to that decision.
+- **Does not pass:** reported as the result. The platform shows the simple rule with the message of answer 1 (PRED-23). The gate, the features, the candidates and the folds are not changed after the result. A further attempt is a new plan entry, and its results on the development projects are marked as later attempts on the same projects.
+- We expect "does not pass" to be the likely outcome: in E2b the model's lower bound (0.517) was below the successors rule (0.533), on 22 projects of which 8 are now frozen. It is written here so that it cannot become a reason to soften the gate afterwards.
+
+### Limits on validity known in advance
+
+- 14 eligible projects in 11 families: wide intervals and little power. A real but small advantage of the model would not pass the gate.
+- The development projects took part in E1–E2c and in the decisions that followed; the selection inside the folds does not undo that. Only the frozen set is untouched, since 15.11.2026.
+- The inner selection rests on about 11 eligible projects per fold and is noisy. The tie rule and the small number of candidates limit this; they do not remove it.
+- BHD: labels against the plan as exported, and survivorship (21% labelled). No frozen evidence for BHD-like projects, and no as-of evaluation there (answer 3 of 18.11).
+- The threshold 0.02, the order of simplicity and the 10% / 10% bands are our judgement, fixed before the run.
+
+### How E3 will be run and checked
+
+Roi runs it; Shira reruns it on her machine and compares the committed outputs. Unit tests for the fold plan (no family on both sides, no frozen project anywhere), for the percentile and for the selection rule. By hand, in Excel: the percentile of a few activities in one BHD project from the raw table, and the within-project AUC of one rule in one small project by counting pairs.
+
+How this entry was written: the decisions are Roi's and Shira's. The text and the checks against the advisor's document were drafted with an AI assistant (Claude). Both students read the entry before the merge.
