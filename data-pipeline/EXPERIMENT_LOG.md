@@ -847,3 +847,38 @@ In Medor the two running activities (rows 15 and 16) show 0 and not an empty cel
 **Consequence.** For the status document: the position-rule check (D2) is "recomputed by hand for one project (130 TRIAL)", and the running activities are "counted by hand in four of seven projects, not including CCA". Still not checked by hand, in addition to this: jungle, the E2c eligibility counts, C2023-01 and the other checks of the E4 script.
 
 How this was done: an AI assistant (Claude) wrote the Excel formulas and gave the expected values; it had first run the same formulas on the seven files with LibreOffice and obtained the script's counts. Roi opened copies of the raw files, entered the formulas and read the results himself. The assistant then explained to Roi what each helper column computes. The copies were kept outside the repository; the raw files were not opened.
+
+---
+
+## Decisions — 18.11.2026 — Advisor meeting: D1, D2 and F1 approved; the three open questions answered
+
+**Why this entry.** Three questions were open before E3: decision 8 of D1 (what the system shows if the new model does not pass the quality gate), the proposal at the end of D2 (a fifth baseline), and item 2 for BHD (E4 feasibility check). They were put to the advisor (research and AI) at the meeting of 18.11.2026, together with decisions D1, D2 and F1. This entry records the outcome, so that every decision that governs E3 is in the log before the E3 plan entry and before any E3 result.
+
+**When it was written.** The meeting was on 18.11.2026; this entry was written on 2.12.2026. Between the two dates no experiment was run and no result was read: the last commit on `main` before this entry is 574b3d6 of 18.11.2026. The same decisions appear in the interim book v1.18 (Section 1.4, R10, R19) and in Jira.
+
+**Approved by the advisor.**
+- D1: primary label `grew`; headline = within-project AUC with a bootstrap interval over projects; sensitivities S1 to S4; the C-index as a secondary measure; the three flagged projects kept; risk bands by rank inside the project.
+- D2: the running overruns are a sensitivity analysis (S2), not part of the main analysis.
+- F1: the frozen test set as drawn (19 DSLIB projects in 14 families, 8 eligible).
+
+**Her answers to the three questions.**
+1. *If the new model does not pass the quality gate:* the system tells the user that the learned model is at an early stage and does not yet have enough data to predict reliably, and shows the ranking of the simple rule instead.
+2. *"Rank by planned position" as a fifth baseline in E3:* not needed.
+3. *Item 2 (information from after the prediction time) in BHD:* accepted as a documented limitation.
+
+**What we decided following the answers (Roi and Shira).**
+- Decision 8 of D1 is closed. It is now fixed before E3 instead of after it.
+- E3 keeps the four baselines of E2b: planned duration, number of successors, project-level features only, source. The proposal at the end of D2 is dropped. S2 and its reading rule stay as written in D2.
+- The fallback applies from now and not only after E3: until a model passes the new quality gate, the platform is to show the ranking of the simple rule and the message of answer 1 (PRED-23, KAN-139). It is not implemented yet; the service still serves v6.
+- Which simple rule is shown: the one with the better within-project AUC on the development projects, chosen between number of successors and planned duration. The exact selection rule is written in the E3 plan entry before E3 is run, and it never uses the frozen set. E2b ranked number of successors first, but on all 22 eligible projects, 8 of which are now frozen; that result does not decide the choice.
+- E4 stays, on DSLIB only, and is Mandatory (RR-14, KAN-131). For BHD item 2 remains a limitation: one Primavera export per project, so the plan as it stood at a date T cannot be rebuilt.
+- The new quality gate is PRED-22 (KAN-138) and supersedes PRED-6. Its exact criterion is written in the E3 plan entry.
+
+**What it means for the results.**
+- Nothing in this entry was decided after an E3 result. Like D1, the decisions were taken after E1 to E2c had been seen.
+- The fallback rule is itself weak: in E2b the number of successors reached 0.533 within project, with an interval that includes 0.5. Showing it is a statement that the learned model adds nothing yet, not a claim that the rule predicts well.
+- For BHD-like projects there will be neither frozen evidence (F1) nor an as-of evaluation (answer 3).
+
+**Order of work from here.** This entry → the E3 plan entry (variants, tuning grid, band cut-offs, the gate criterion, the rule that chooses the fallback) → E3 on the development projects only → the E4 plan entry and E4 → meeting with the advisor → one evaluation on the frozen set.
+
+How this was recorded: the approval and the answers are written from Roi's report of the meeting; the wording is his report, not a quotation. The decisions that follow are those Roi and Shira wrote into the interim book v1.18 and into Jira on 18.11.2026. The entry was drafted with an AI assistant (Claude) and is to be read by both students before it is merged.
