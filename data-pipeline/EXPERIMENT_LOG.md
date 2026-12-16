@@ -996,3 +996,56 @@ Next to every number: the number of projects and of activities behind it. Per so
 Roi runs it; Shira reruns it on her machine and compares the committed outputs. Unit tests for the fold plan (no family on both sides, no frozen project anywhere), for the percentile and for the selection rule. By hand, in Excel: the percentile of a few activities in one BHD project from the raw table, and the within-project AUC of one rule in one small project by counting pairs.
 
 How this entry was written: the decisions are Roi's and Shira's. The text and the checks against the advisor's document were drafted with an AI assistant (Claude). Both students read the entry before the merge.
+
+---
+
+## Decisions — 16.12.2026 — The advisor's answers on the E3 plan; changes to the plan before any run
+
+**Why this entry.** The plan entry of 2.12.2026 was sent to the advisor (research and AI) with three questions on the frozen set. Her answer, written in the project's Telegram group with the advisor on 15.12.2026, answers the three questions and adds four points on the gate, the simple rule and the limits. E3 has not been run: the last commit on `main` before this entry is the merge of the plan entry (PR #71, 2.12.2026), and no E3 script exists. So the plan can still be changed without any result having been seen. This entry records her answers and the changes that follow. The entry of 2.12.2026 is not edited; where the two differ, this entry holds.
+
+### Her answers to the three questions (section 8 of the plan)
+
+1. *If the model does not pass the gate, open the frozen set or keep it closed?* It is opened once, after E4 is finished, whether or not the model passed the gate. Her reasons: no further model is likely before the project book is written, and the frozen set has only 5 independent units, so it could not support repeated comparisons anyway. If another experiment is planned before the results chapter, she is to be asked again.
+2. *If it is opened, what is measured?* The final model of E3 against the simple rule, as fixed in the plan, with two additions (below, changes 3 and 4).
+3. *If the model passes, may the set be opened right after E3 and E4?* Yes, on condition that the exact model measured is written in the log before the opening.
+
+### Changes to the plan
+
+**1. When the frozen set is opened (replaces the timing in section 8).** Once, after E4 is finished, in every case. It no longer waits for a decision of the advisor. Nothing is retrained or retuned after the opening (unchanged).
+
+**2. Which model is measured on the frozen set (answer 3).** The final model of E3 (section 4 of the plan: the selection procedure run once on all 32 development projects). E4 is reported on the development projects only and is not measured on the frozen set. This is decided now, before E3 and E4, so that no choice between models is made after any result, and none is made from the frozen set.
+
+**3. The rule shown by the platform, against 0.5 (her addition a).** At the opening, the simple rule that the platform shows (section 7) is also measured on the frozen set against 0.5: median within-project AUC with a 95% interval by bootstrap, on the 8 eligible projects and on the 5 units (the family C2016-11..15 counted once). The value of each unit is reported as well. Her reason: this is the number that describes what the user sees. With 5 units the interval is coarse; it is reported as limited evidence, not as a test. The top-10% measure of the rule, with the platform's tie-break, and the number of tied activities at each cut-off (change 6) are reported on the frozen set in the same way.
+
+**4. The frozen set cannot undo a failure on the development projects (her addition b).** A model that fails the gate on the development projects has not passed, whatever its result on the frozen set. A model replaces the fallback only if it passes the gate on the development projects and the check on the frozen set (unchanged from section 8, now stated without exception).
+
+**5. The gate becomes a paired comparison (her point 4; replaces the second condition in section 7).** Her wording in item 8 did not say whether the comparison with the baseline is paired. The plan compared the lower bound of the model's interval with the rule's median, unpaired; with 14 projects that can fail even when the model is better in every project. She prefers a paired comparison. The gate is now:
+
+- the lower bound of the 95% interval of the model's median within-project AUC is above 0.5 (unchanged); and
+- per project, the difference between the model's within-project AUC and the rule's (each averaged over the 10 repeats); the median of the 14 differences, with a 95% interval by bootstrap over projects (5,000 resamples, fixed seed); its lower bound is above 0.
+
+The rule in the paired comparison is the rule chosen by section 7 (the higher median within-project AUC of the two rules on the 14 development projects; if equal, number of successors). It is the same rule that the platform shows while no model passes. The other two baselines stay as research comparisons only; they give 0.5 within a project by construction. Reported as description, not as part of the gate: the same paired result with each family counted once (11 units), and the number of projects where the model is better. The check on the frozen set stays as fixed in section 8 (the model's median at least equal to the rule's, over 5 units). This change is made on her answer and before any run.
+
+**6. Ties in the simple rule (her point 5).** The number of successors is a small integer, so many activities share a score. At the band cut-offs the platform breaks ties by earlier `rel_position` (section 9), so what the user sees is a two-step rule, which the AUC does not measure (it counts a tie as half). Therefore:
+
+- every top-10% measure of section 11, for the rule and for the model, is computed with the same tie-break the platform uses;
+- for each project, the number of activities tied at the 10% cut-off and at the 20% cut-off is reported;
+- the AUC of the rule stays as it is, and is reported as the measure of the number of successors alone.
+
+**7. How the rule is shown (her point 6; changes PRED-23).** While no model passes, the platform does not show the rule as high / medium / low risk, not even with the early-stage message: that would claim more than the rule shows. It shows the rule under a name that describes it. If the rule is the number of successors: "activities that the most work depends on" (her example); if it is planned duration: "the longest activities in the plan". The exact wording is fixed when PRED-23 is implemented. The number of successors is not schedule criticality: an activity with many successors may have enough float not to delay the project, and the wording must not suggest otherwise. The risk bands of section 9 apply only to a model that passed. Under the rule the platform marks the same shares of activities as for a model: the top 10% by the rule and the next 10%, with the tie-break of section 9. Only the name changes; the words "risk", "high", "medium" and "low" are not used. The message that the prediction model is at an early stage (answer 1 of 18.11.2026) stays.
+
+### New limits
+
+- *Her point 7.* The rule used in the gate is chosen from two rules on the same 14 development projects on which the model is judged. This gives the rule a small advantage, so the gate is slightly conservative.
+- *Families in the gate.* The gate resamples the 14 projects as if they were independent, but they come from 11 families, so its interval is somewhat too narrow. If the gate passes on the 14 projects and the lower bound over the 11 units is not above 0, the model is reported as having passed the gate as written, and this is stated next to the result.
+
+### What does not change
+
+Data, folds, features, candidates, selection and tie rule, calibration, the headline measure, the risk bands for a model that passed, sensitivities S1–S4, and the reading rules of section 12, except that the order of work after E3 is now: E4 → the frozen set opened once for the final model of E3 → the results chapter. After E4 the work moves to the core system and AR (her closing note).
+
+### What it means for the results
+
+- The paired gate is less strict than the unpaired one written on 2.12.2026, so a model is more likely to pass. It was changed on the advisor's answer and before any run; it is not a reaction to a result. We still expect the model not to pass: in E2b (cleaned rows, 22 eligible projects, 8 of them now frozen) the median of the paired differences between the model and the successors rule was −0.002 [−0.023, +0.049], with the model better in 11 of 22 projects (entry E2b, R3).
+- Whatever E3 shows, the frozen set will give a number for the rule the user sees, and one comparison of the model with that rule.
+
+How this was recorded: her answers are summarised from her Telegram message of 15.12.2026, not quoted. The original text, in Hebrew, is kept in `data-pipeline/advisor/2026-12-15_answer_on_E3_plan.md`. The decisions on the model measured on the frozen set (change 2), on the median of the differences and on the rule in the paired comparison (change 5) are Roi's and Shira's. The text was drafted with an AI assistant (Claude) and is to be read by both students before it is merged.
