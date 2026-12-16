@@ -78,7 +78,7 @@ function PointerRay({ rayRef, visible }) {
 /* Session runtime                                                     */
 /* ------------------------------------------------------------------ */
 
-function XRRuntime({ session, spec, scale: fixedScale, selected, onSelect, onPlaced, onStatus, status }) {
+function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect, onPlaced, onStatus, status }) {
   const { gl, camera } = useThree();
   // Size: the building is fitted to a fixed real-world height (arSizing.js),
   // and the thumbstick grows or shrinks it once it is placed. A `scale` prop,
@@ -261,14 +261,14 @@ function XRRuntime({ session, spec, scale: fixedScale, selected, onSelect, onPla
 
   const panelPos = useMemo(() => {
     if (!anchorFrame || !selected) return null;
-    const box = zoneBoxes(spec).find((b) => b.zone.id === selected.id);
+    const box = zoneBoxes(spec, zones ?? undefined).find((b) => b.zone.id === selected.id);
     if (!box) return null;
     const side = zoneSide(spec, selected.zoneIndex);
     // Beside the zone's outer edge: half a zone width from its centre.
     return anchorFrame
       .toWorld(box.position)
       .addScaledVector(anchorFrame.xAxis, side * ((spec.baseWidth / zonesPerFloorOf(spec)) * scale * 0.5 + 0.06));
-  }, [anchorFrame, selected, spec, scale]);
+  }, [anchorFrame, selected, spec, zones, scale]);
 
   const legendPos = useMemo(() => {
     if (!anchorFrame) return null;
@@ -287,6 +287,7 @@ function XRRuntime({ session, spec, scale: fixedScale, selected, onSelect, onPla
       <group ref={modelRef}>
         <ARModel
           spec={spec}
+          zones={zones}
           anchorMatrix={anchorMatrix}
           scale={scale}
           selectedId={selected?.id ?? null}

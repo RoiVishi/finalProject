@@ -12,7 +12,7 @@ import './theme.css';
  */
 const ARView = React.lazy(() => import('./ar/ARView.jsx'));
 import { arEntryFor, useArSupport } from './ar/arSupport.js';
-import { RISK_LABELS_HE, RISK_TITLE_HE } from './ar/riskBands.js';
+import { RISK_LABELS_HE, RISK_TITLE_HE, hasBand } from './ar/riskBands.js';
 
 const riskColors = { low: 'var(--success)', medium: 'var(--warning)', high: 'var(--danger)', done: 'var(--muted)' };
 const riskLabel = (r) => (r === 'done' ? '—' : RISK_LABELS_HE[r] ?? RISK_LABELS_HE.unknown);
@@ -45,7 +45,7 @@ export default function App() {
     setInRoom(false);
   };
 
-  const riskPct = selected?.prob != null ? (BAND_POS[selected.risk] ?? null) : null;
+  const riskPct = hasBand(selected?.risk) ? (BAND_POS[selected.risk] ?? null) : null;
 
   return (
     <div className="app-shell" dir="rtl">

@@ -17,13 +17,14 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { zonesFor, floorY, zoneCenterX, zoneWidth } from '../DigitalTwin.jsx';
-import { RISK_COLORS } from './riskBands.js';
+import { colorFor } from './riskBands.js';
 
 /** A zone counts as built when its work is done. Everything else is a ghost. */
 export const isBuilt = (zone) => zone.status === 'הושלם';
 
-export function zoneBoxes(spec) {
-  return zonesFor(spec).map((zone) => {
+/** `zones`: a project's live zones (twin/liveZones.js); the demo specs derive theirs. */
+export function zoneBoxes(spec, zones = zonesFor(spec)) {
+  return zones.map((zone) => {
     const w = zoneWidth(spec, zone.floor);
     const h = spec.floorHeight * 0.92;
     const d = spec.depth;
@@ -38,7 +39,7 @@ export function zoneBoxes(spec) {
 
 function ZoneBox({ box, selected, onSelect }) {
   const { zone, size, position, built } = box;
-  const color = RISK_COLORS[zone.risk] ?? RISK_COLORS.unknown;
+  const color = colorFor(zone.risk);
   return (
     <group position={position}>
       <mesh
@@ -78,8 +79,8 @@ function ZoneBox({ box, selected, onSelect }) {
  * time (AR-2). Until it exists the model is not rendered at all — a building
  * floating at the origin of the tracking space is worse than no building.
  */
-export default function ARModel({ spec, anchorMatrix, scale, selectedId, onSelect }) {
-  const boxes = useMemo(() => zoneBoxes(spec), [spec]);
+export default function ARModel({ spec, zones, anchorMatrix, scale, selectedId, onSelect }) {
+  const boxes = useMemo(() => zoneBoxes(spec, zones ?? undefined), [spec, zones]);
   if (!anchorMatrix) return null;
   return (
     <group matrixAutoUpdate={false} matrix={anchorMatrix}>

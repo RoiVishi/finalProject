@@ -82,7 +82,7 @@ const buttonStyle = {
   fontFamily: 'inherit',
 };
 
-export default function ARView({ spec, selected, onSelect, onExit, scale }) {
+export default function ARView({ spec, zones, selected, onSelect, onExit, scale }) {
   const support = useArSupport();
   const [session, setSession] = useState(null);
   const [status, setStatus] = useState('');
@@ -149,6 +149,7 @@ export default function ARView({ spec, selected, onSelect, onExit, scale }) {
             <ARScene
               session={session}
               spec={spec}
+              zones={zones}
               scale={scale}
               selected={selected}
               onSelect={onSelect}

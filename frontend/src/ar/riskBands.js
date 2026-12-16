@@ -57,6 +57,30 @@ export function bandFor(prob) {
   return 'low';
 }
 
+/** The three bands a prediction can fall in. */
+export const BANDS = ['low', 'medium', 'high'];
+
+/** True when a zone or activity carries a current band (not done, unknown, stale, ...). */
+export const hasBand = (risk) => BANDS.includes(risk);
+
+/**
+ * TWIN-3: live zones can be in states the demo zones never were (no activity,
+ * no prediction yet, a prediction being recalculated, hidden from this viewer).
+ * They are drawn in the neutral colour and named here, next to the bands.
+ */
+export const RISK_STATE_LABELS_HE = {
+  empty: 'אין משימות',
+  none: 'אין עדיין חיזוי',
+  stale: 'חיזוי לא עדכני',
+  hidden: 'הסיכון גלוי רק לאחראי על המשימה',
+};
+
+/** Colour of any risk value; everything that is not a band or done is neutral. */
+export const colorFor = (risk) => RISK_COLORS[risk] ?? RISK_COLORS.unknown;
+
+/** Hebrew label of any risk value. */
+export const riskLabelFor = (risk) => RISK_LABELS_HE[risk] ?? RISK_STATE_LABELS_HE[risk] ?? '';
+
 /** Legend rows, in display order — shared by the 2D legend and the AR overlay. */
 export const LEGEND = [
   { key: 'done', label: RISK_LABELS_HE.done },
