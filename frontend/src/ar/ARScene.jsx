@@ -24,6 +24,7 @@ import ARModel, { zoneBoxes } from './ARModel.jsx';
 import { isFloorLike, uprightAnchor } from './arPlacement.js';
 import { Legend3D, StatusLine3D, ZonePanel3D } from './ARPanel.jsx';
 import { AR_SCALE_MAX, AR_SCALE_MIN, STATUS_AFTER_PLACE, fitScale, nextScaleMul, statusAfterPick, thumbstickY } from './arSizing.js';
+import { zoneSide, zonesPerFloorOf } from '../twin/geometry.js';
 
 /* ------------------------------------------------------------------ */
 /* Reticle: where the model will land                                  */
@@ -262,10 +263,11 @@ function XRRuntime({ session, spec, scale: fixedScale, selected, onSelect, onPla
     if (!anchorFrame || !selected) return null;
     const box = zoneBoxes(spec).find((b) => b.zone.id === selected.id);
     if (!box) return null;
-    const side = selected.zoneIndex === 0 ? -1 : 1;
+    const side = zoneSide(spec, selected.zoneIndex);
+    // Beside the zone's outer edge: half a zone width from its centre.
     return anchorFrame
       .toWorld(box.position)
-      .addScaledVector(anchorFrame.xAxis, side * (spec.baseWidth * scale * 0.25 + 0.06));
+      .addScaledVector(anchorFrame.xAxis, side * ((spec.baseWidth / zonesPerFloorOf(spec)) * scale * 0.5 + 0.06));
   }, [anchorFrame, selected, spec, scale]);
 
   const legendPos = useMemo(() => {
@@ -293,7 +295,7 @@ function XRRuntime({ session, spec, scale: fixedScale, selected, onSelect, onPla
       </group>
 
       <Legend3D position={legendPos} />
-      <ZonePanel3D zone={selected} position={panelPos} side={selected?.zoneIndex === 0 ? -1 : 1} />
+      <ZonePanel3D zone={selected} position={panelPos} side={selected ? zoneSide(spec, selected.zoneIndex) : 1} />
       <StatusLine3D text={status} />
     </>
   );

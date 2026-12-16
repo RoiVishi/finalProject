@@ -9,6 +9,7 @@ import { Canvas } from '@react-three/fiber';
 import React, { useEffect, useMemo, useRef, useState, Suspense } from 'react';
 import * as THREE from 'three';
 import { RoomSet } from './furniture.jsx';
+import { floorY, partitionXs, widthAt, zoneCenterX, zoneSide, zoneWidth } from './twin/geometry.js';
 import { RISK_COLORS, RISK_LABELS_HE, RISK_TITLE_HE } from './ar/riskBands.js';
 
 // AR-4 / PRED-11: the risk colour scale has exactly one definition, shared
@@ -56,9 +57,9 @@ export function zonesFor(spec) {
   return out;
 }
 
-export const floorY = (spec, f) => f * spec.floorHeight;
-export const widthAt = (spec, f) => spec.baseWidth * spec.widthFactor(f);
-export const zoneCenterX = (spec, f, zi) => (zi === 0 ? -1 : 1) * (widthAt(spec, f) / 4);
+// Geometry of the zones (any number per floor since TWIN-3 step 2a) lives in
+// twin/geometry.js; re-exported here because the AR renderer imports it from this module.
+export { floorY, widthAt, zoneCenterX, zoneSide, zoneWidth } from './twin/geometry.js';
 
 /** Row of brick arches along a facade edge — the Penda Arcades signature. */
 function ArchRow({ w, fh, y, z, color, map }) {
@@ -233,11 +234,10 @@ function Columns({ spec, f, texture }) {
 }
 
 function RoomInterior({ spec, zone, textures, selected }) {
-  const w = widthAt(spec, zone.floor);
-  const zw = w / 2;
+  const zw = zoneWidth(spec, zone.floor);
   const cx = zoneCenterX(spec, zone.floor, zone.zoneIndex);
   const y = floorY(spec, zone.floor) + 0.08;
-  const side = zone.zoneIndex === 0 ? -1 : 1;
+  const side = zoneSide(spec, zone.zoneIndex);
   const finished = zone.roomType !== 'construction';
 
   // Parquet flooring for finished rooms, concrete for unfinished
@@ -270,9 +270,10 @@ function RoomInterior({ spec, zone, textures, selected }) {
 
 function ZoneHotspot({ spec, zone, selected, hovered, onHover, onSelect }) {
   const FH = spec.floorHeight;
-  const w = widthAt(spec, zone.floor);
+  const zw = zoneWidth(spec, zone.floor);
   const cx = zoneCenterX(spec, zone.floor, zone.zoneIndex);
   const y = floorY(spec, zone.floor) + FH / 2;
+  const side = zoneSide(spec, zone.zoneIndex);
   const color = COLORS[zone.risk];
   const opacity = selected ? 0.01 : hovered ? 0.28 : 0.08;
   return (
@@ -289,21 +290,28 @@ function ZoneHotspot({ spec, zone, selected, hovered, onHover, onSelect }) {
         }}
         onPointerOut={() => onHover(null)}
       >
-        <boxGeometry args={[w / 2 - 0.12, FH - 0.2, spec.depth - 0.12]} />
+        <boxGeometry args={[zw - 0.12, FH - 0.2, spec.depth - 0.12]} />
         <meshStandardMaterial color={color} transparent opacity={opacity} depthWrite={false} />
       </mesh>
       <mesh position={[cx, floorY(spec, zone.floor) + 0.12, spec.depth / 2 + 0.26]}>
-        <boxGeometry args={[w / 2 - 0.4, 0.08, 0.06]} />
+        <boxGeometry args={[zw - 0.4, 0.08, 0.06]} />
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} toneMapped={false} />
       </mesh>
       {selected && (
         <pointLight position={[cx, y + 0.3, 0.4]} intensity={4.5} distance={5} decay={2} color="#fff2df" castShadow />
       )}
       {hovered && !selected && (
-        <Html position={[cx, y + FH / 2 + 0.25, 0]} center style={{ pointerEvents: 'none' }}>
+        // The label sits beside the zone's outer edge, on the zone's own side:
+        // a zone on the right of the building gets its label on the right, a
+        // zone on the left on the left. The label is positioned with left/right
+        // rather than drei's `center`, because inside the RTL page a centred
+        // label overflowed to the left of its anchor whatever the zone.
+        <Html position={[cx + side * (zw / 2), y, spec.depth / 2]} style={{ pointerEvents: 'none' }}>
           <div
             dir="rtl"
             style={{
+              position: 'absolute', top: 0, transform: 'translateY(-50%)',
+              ...(side === 1 ? { left: 10 } : { right: 10 }),
               background: 'rgba(20,26,34,0.92)', color: '#fff', padding: '6px 10px',
               borderRadius: 8, fontSize: 12, whiteSpace: 'nowrap', fontFamily: 'system-ui',
               border: `1px solid ${color}`,
@@ -344,10 +352,12 @@ function Building({ spec, zones, selected, hoveredId, onHover, onSelect, texture
           <Slab spec={spec} f={f} texture={slabTex} />
           <Columns spec={spec} f={f} texture={slabTex} />
           <Facade spec={spec} floor={f} faded={selected?.floor === f} texture={facadeTex} brickMap={textures.brick} />
-          <mesh position={[0, floorY(spec, f) + spec.floorHeight / 2, -spec.depth / 4]} castShadow>
-            <boxGeometry args={[0.08, spec.floorHeight - 0.15, spec.depth / 2]} />
-            <meshStandardMaterial color="#eceff1" roughness={0.9} />
-          </mesh>
+          {partitionXs(spec, f).map((x) => (
+            <mesh key={`p${x}`} position={[x, floorY(spec, f) + spec.floorHeight / 2, -spec.depth / 4]} castShadow>
+              <boxGeometry args={[0.08, spec.floorHeight - 0.15, spec.depth / 2]} />
+              <meshStandardMaterial color="#eceff1" roughness={0.9} />
+            </mesh>
+          ))}
 
           {/* Detailed Balcony Railings for Podun (recessed style) */}
           {spec.balconies === 'recessed' && !selected && (
@@ -471,7 +481,7 @@ function CameraDirector({ spec, selected, controls }) {
     const animate = !firstRun.current;
     firstRun.current = false;
     if (selected) {
-      const side = selected.zoneIndex === 0 ? -1 : 1;
+      const side = zoneSide(spec, selected.zoneIndex);
       const cx = zoneCenterX(spec, selected.floor, selected.zoneIndex);
       const y = floorY(spec, selected.floor) + 1.0;
       c.setLookAt(

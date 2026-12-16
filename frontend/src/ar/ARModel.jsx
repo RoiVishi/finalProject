@@ -16,7 +16,7 @@
  */
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { zonesFor, floorY, widthAt, zoneCenterX } from '../DigitalTwin.jsx';
+import { zonesFor, floorY, zoneCenterX, zoneWidth } from '../DigitalTwin.jsx';
 import { RISK_COLORS } from './riskBands.js';
 
 /** A zone counts as built when its work is done. Everything else is a ghost. */
@@ -24,7 +24,7 @@ export const isBuilt = (zone) => zone.status === 'הושלם';
 
 export function zoneBoxes(spec) {
   return zonesFor(spec).map((zone) => {
-    const w = widthAt(spec, zone.floor) / 2;
+    const w = zoneWidth(spec, zone.floor);
     const h = spec.floorHeight * 0.92;
     const d = spec.depth;
     return {
