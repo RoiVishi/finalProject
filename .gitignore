@@ -36,3 +36,8 @@ data-pipeline/outputs/corpus_v3_clean.csv
 data-pipeline/outputs/corpus_v4.csv
 # JPF activity table (60MB) — regenerate: python src/rr15_jpf.py <JPF zip> <registry v4> outputs
 data-pipeline/outputs/jpf_labeled_tasks.csv
+
+# E3 (plan entry of 2.12.2026): the plan table of the development projects — regenerate: python src/e3_dataset.py
+data-pipeline/outputs/e3_plan_dev.csv
+# E3 final model: committed with its checksum (outputs/e3_final_model.json); the frozen evaluation loads this file
+!data-pipeline/outputs/e3_final_model.joblib
