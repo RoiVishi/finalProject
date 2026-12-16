@@ -1,0 +1,9 @@
+{
+ "file": "e3_final_model.joblib",
+ "sha256": "6e66a0acb7ed07340ca5bf1c61595092ff06c5bb4a896c3150fd5431d8cced53",
+ "candidate": "rf|A|min_samples_leaf=20,max_depth=4",
+ "trained_on": {
+  "projects": 32,
+  "activities": 6408
+ }
+}

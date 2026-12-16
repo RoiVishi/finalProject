@@ -1,0 +1,5154 @@
+{
+ "config": {
+  "entries": [
+   "Plan — 2.12.2026 — E3",
+   "Decisions — 16.12.2026 — The advisor's answers on the E3 plan"
+  ],
+  "folds": "10 x 5 by family (outputs/e3_fold_plan.json); 4 inner folds by family",
+  "candidates": [
+   "lr|A|C=0.01",
+   "lr|A|C=0.1",
+   "lr|A|C=1.0",
+   "lr|B|C=0.01",
+   "lr|B|C=0.1",
+   "lr|B|C=1.0",
+   "rf|A|min_samples_leaf=20,max_depth=4",
+   "rf|A|min_samples_leaf=20,max_depth=None",
+   "rf|A|min_samples_leaf=5,max_depth=4",
+   "rf|A|min_samples_leaf=5,max_depth=None",
+   "rf|B|min_samples_leaf=20,max_depth=4",
+   "rf|B|min_samples_leaf=20,max_depth=None",
+   "rf|B|min_samples_leaf=5,max_depth=4",
+   "rf|B|min_samples_leaf=5,max_depth=None",
+   "xgb|A|max_depth=2,min_child_weight=20",
+   "xgb|A|max_depth=2,min_child_weight=5",
+   "xgb|A|max_depth=3,min_child_weight=20",
+   "xgb|A|max_depth=3,min_child_weight=5",
+   "xgb|A|max_depth=4,min_child_weight=20",
+   "xgb|A|max_depth=4,min_child_weight=5",
+   "xgb|B|max_depth=2,min_child_weight=20",
+   "xgb|B|max_depth=2,min_child_weight=5",
+   "xgb|B|max_depth=3,min_child_weight=20",
+   "xgb|B|max_depth=3,min_child_weight=5",
+   "xgb|B|max_depth=4,min_child_weight=20",
+   "xgb|B|max_depth=4,min_child_weight=5"
+  ],
+  "tie_rule": "simplest within 0.02 of the best inner score",
+  "trees": 300,
+  "seed": 42,
+  "bootstrap": "5,000 resamples over projects, percentile 95%",
+  "eligibility": ">= 30 labelled activities and >= 5 in each class",
+  "versions": {
+   "numpy": "2.4.4",
+   "pandas": "3.0.2",
+   "scikit-learn": "1.8.0",
+   "xgboost": "3.2.0"
+  }
+ },
+ "main": {
+  "label": "grew",
+  "projects": 32,
+  "labelled_activities": 6408,
+  "eligible_projects": [
+   "dslib::C2013-03",
+   "dslib::C2013-06",
+   "dslib::C2013-08",
+   "dslib::C2014-01",
+   "dslib::C2014-08",
+   "dslib::C2015-04",
+   "dslib::C2015-05",
+   "dslib::C2015-06",
+   "dslib::C2015-29",
+   "own::129 trial",
+   "own::130 TRIAL",
+   "own::CCA R03 dt 24Oct11SC",
+   "own::PORTO MATROUH",
+   "own::rehab-2"
+  ],
+  "eligible_families": 11,
+  "within_project_auc": {
+   "model": {
+    "all": {
+     "n": 14,
+     "median": 0.5145,
+     "ci95": [
+      0.473,
+      0.5944
+     ],
+     "activities": 5767
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.4754,
+      "ci95": [
+       0.4504,
+       0.662
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5615,
+      "ci95": [
+       0.4848,
+       0.6358
+      ],
+      "activities": 4808
+     }
+    },
+    "each_family_once": {
+     "n": 11,
+     "median": 0.5161,
+     "ci95": [
+      0.473,
+      0.5615
+     ]
+    }
+   },
+   "duration": {
+    "all": {
+     "n": 14,
+     "median": 0.5415,
+     "ci95": [
+      0.4788,
+      0.6279
+     ],
+     "activities": 5767
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.5608,
+      "ci95": [
+       0.4788,
+       0.6754
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5103,
+      "ci95": [
+       0.2368,
+       0.6279
+      ],
+      "activities": 4808
+     }
+    },
+    "each_family_once": {
+     "n": 11,
+     "median": 0.5608,
+     "ci95": [
+      0.4788,
+      0.6279
+     ]
+    }
+   },
+   "successors": {
+    "all": {
+     "n": 14,
+     "median": 0.5392,
+     "ci95": [
+      0.5026,
+      0.5652
+     ],
+     "activities": 5767
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.5372,
+      "ci95": [
+       0.4766,
+       0.6744
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5413,
+      "ci95": [
+       0.3718,
+       0.6986
+      ],
+      "activities": 4808
+     }
+    },
+    "each_family_once": {
+     "n": 11,
+     "median": 0.5286,
+     "ci95": [
+      0.4766,
+      0.5652
+     ]
+    }
+   },
+   "project_only": {
+    "all": {
+     "n": 14,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "activities": 5767
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 4808
+     }
+    },
+    "each_family_once": {
+     "n": 11,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "source": {
+    "all": {
+     "n": 14,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "activities": 5767
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 4808
+     }
+    },
+    "each_family_once": {
+     "n": 11,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  "rule": {
+   "chosen": "duration",
+   "medians": {
+    "successors": 0.5392,
+    "duration": 0.5415
+   },
+   "how": "higher median within-project AUC of the two rules; number of successors if equal"
+  },
+  "gate": {
+   "passes": false,
+   "a_model_lower_bound_above_0.5": false,
+   "a_model_median": 0.5145,
+   "a_model_ci95": [
+    0.473,
+    0.5944
+   ],
+   "b_paired_lower_bound_above_0": false,
+   "b_median_diff": -0.0105,
+   "b_ci95": [
+    -0.0356,
+    0.0574
+   ],
+   "b_projects_model_better": 6,
+   "n_projects": 14
+  },
+  "gate_as_written_on_2_12_description_only": {
+   "what": "the unpaired wording that the entry of 16.12.2026 replaced: the lower bound of the model's interval above 0.5 and above the median of the strongest of the four baselines",
+   "strongest_baseline": "duration",
+   "its_median": 0.5415,
+   "model_lower_bound": 0.473,
+   "would_pass": false
+  },
+  "paired": {
+   "model - successors": {
+    "projects": {
+     "n": 14,
+     "median_diff": -0.0171,
+     "ci95": [
+      -0.067,
+      0.0328
+     ],
+     "a_better": 6,
+     "equal": 0
+    },
+    "each_family_once": {
+     "n": 11,
+     "median_diff": -0.0218,
+     "ci95": [
+      -0.0689,
+      0.0328
+     ],
+     "a_better": 5,
+     "equal": 0
+    }
+   },
+   "model - duration": {
+    "projects": {
+     "n": 14,
+     "median_diff": -0.0105,
+     "ci95": [
+      -0.0356,
+      0.0574
+     ],
+     "a_better": 6,
+     "equal": 0
+    },
+    "each_family_once": {
+     "n": 11,
+     "median_diff": -0.0091,
+     "ci95": [
+      -0.0878,
+      0.0742
+     ],
+     "a_better": 5,
+     "equal": 0
+    }
+   }
+  },
+  "selection": {
+   "splits": 50,
+   "by_algorithm": {
+    "rf": 32,
+    "lr": 13,
+    "xgb": 5
+   },
+   "by_feature_version": {
+    "A": 45,
+    "B": 5
+   },
+   "by_candidate": {
+    "rf|A|min_samples_leaf=20,max_depth=4": 18,
+    "rf|A|min_samples_leaf=20,max_depth=None": 7,
+    "lr|A|C=0.01": 6,
+    "lr|A|C=0.1": 6,
+    "rf|B|min_samples_leaf=20,max_depth=4": 4,
+    "xgb|A|max_depth=2,min_child_weight=20": 4,
+    "rf|A|min_samples_leaf=5,max_depth=None": 3,
+    "xgb|A|max_depth=4,min_child_weight=20": 1,
+    "lr|B|C=0.01": 1
+   },
+   "inner_score_chosen_median": 0.5919,
+   "inner_score_best_median": 0.5986,
+   "candidates_within_tie_of_best_median": 5.0
+  },
+  "pooled_auc_median_over_splits": {
+   "model": {
+    "all": 0.589,
+    "dslib": 0.5119,
+    "bhd": 0.6147
+   },
+   "duration": {
+    "all": 0.5749,
+    "dslib": 0.5483,
+    "bhd": 0.5959
+   },
+   "successors": {
+    "all": 0.5386,
+    "dslib": 0.511,
+    "bhd": 0.5286
+   },
+   "project_only": {
+    "all": 0.5453,
+    "dslib": 0.5392,
+    "bhd": 0.5
+   },
+   "source": {
+    "all": 0.5272,
+    "dslib": 0.5,
+    "bhd": 0.5
+   }
+  },
+  "calibration_report_only": {
+   "dslib": {
+    "mean_predicted_calibrated": 0.432,
+    "mean_predicted_uncalibrated": 0.343,
+    "observed_rate": 0.205
+   },
+   "bhd": {
+    "mean_predicted_calibrated": 0.493,
+    "mean_predicted_uncalibrated": 0.547,
+    "observed_rate": 0.633
+   }
+  },
+  "top10_per_project": [
+   {
+    "project": "dslib::C2013-03",
+    "source": "dslib",
+    "labelled": 55,
+    "plan_activities": 55,
+    "eligible": true,
+    "grew_rate": 0.291,
+    "model": {
+     "top10_grew_rate": 0.15,
+     "lift": 0.52,
+     "tied_at_10_cut": 0.5,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.5,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.167,
+     "lift": 0.57,
+     "tied_at_10_cut": 8.0,
+     "tied_at_20_cut": 47.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 47.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-04",
+    "source": "dslib",
+    "labelled": 252,
+    "plan_activities": 252,
+    "eligible": false,
+    "grew_rate": 0.016,
+    "model": {
+     "top10_grew_rate": 0.036,
+     "lift": 2.27,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.04,
+     "lift": 2.52,
+     "tied_at_10_cut": 29.0,
+     "tied_at_20_cut": 32.0,
+     "plan_tied_at_10_cut": 29.0,
+     "plan_tied_at_20_cut": 32.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.12,
+     "lift": 7.56,
+     "tied_at_10_cut": 20.0,
+     "tied_at_20_cut": 28.0,
+     "plan_tied_at_10_cut": 20.0,
+     "plan_tied_at_20_cut": 28.0
+    }
+   },
+   {
+    "project": "dslib::C2013-06",
+    "source": "dslib",
+    "labelled": 275,
+    "plan_activities": 275,
+    "eligible": true,
+    "grew_rate": 0.178,
+    "model": {
+     "top10_grew_rate": 0.193,
+     "lift": 1.08,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.071,
+     "lift": 0.4,
+     "tied_at_10_cut": 21.0,
+     "tied_at_20_cut": 50.0,
+     "plan_tied_at_10_cut": 21.0,
+     "plan_tied_at_20_cut": 50.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.143,
+     "lift": 0.8,
+     "tied_at_10_cut": 8.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-07",
+    "source": "dslib",
+    "labelled": 46,
+    "plan_activities": 46,
+    "eligible": false,
+    "grew_rate": 0.087,
+    "model": {
+     "top10_grew_rate": 0.1,
+     "lift": 1.15,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.4,
+     "lift": 4.6,
+     "tied_at_10_cut": 8.0,
+     "tied_at_20_cut": 8.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 8.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.4,
+     "lift": 4.6,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 5.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 5.0
+    }
+   },
+   {
+    "project": "dslib::C2013-08",
+    "source": "dslib",
+    "labelled": 41,
+    "plan_activities": 41,
+    "eligible": true,
+    "grew_rate": 0.244,
+    "model": {
+     "top10_grew_rate": 0.75,
+     "lift": 3.08,
+     "tied_at_10_cut": 0.6,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.6,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.75,
+     "lift": 3.08,
+     "tied_at_10_cut": 7.0,
+     "tied_at_20_cut": 7.0,
+     "plan_tied_at_10_cut": 7.0,
+     "plan_tied_at_20_cut": 7.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.75,
+     "lift": 3.08,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2013-12",
+    "source": "dslib",
+    "labelled": 27,
+    "plan_activities": 27,
+    "eligible": false,
+    "grew_rate": 0.296,
+    "model": {
+     "top10_grew_rate": 0.133,
+     "lift": 0.45,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 1.12,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 3.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 3.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-15",
+    "source": "dslib",
+    "labelled": 17,
+    "plan_activities": 17,
+    "eligible": false,
+    "grew_rate": 0.176,
+    "model": {
+     "top10_grew_rate": 0.2,
+     "lift": 1.13,
+     "tied_at_10_cut": 0.6,
+     "tied_at_20_cut": 0.9,
+     "plan_tied_at_10_cut": 0.6,
+     "plan_tied_at_20_cut": 0.9
+    },
+    "successors": {
+     "top10_grew_rate": 1.0,
+     "lift": 5.67,
+     "tied_at_10_cut": 7.0,
+     "tied_at_20_cut": 7.0,
+     "plan_tied_at_10_cut": 7.0,
+     "plan_tied_at_20_cut": 7.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-16",
+    "source": "dslib",
+    "labelled": 7,
+    "plan_activities": 7,
+    "eligible": false,
+    "grew_rate": 0.429,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2014-01",
+    "source": "dslib",
+    "labelled": 41,
+    "plan_activities": 41,
+    "eligible": true,
+    "grew_rate": 0.171,
+    "model": {
+     "top10_grew_rate": 0.125,
+     "lift": 0.73,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 2.93,
+     "tied_at_10_cut": 11.0,
+     "tied_at_20_cut": 11.0,
+     "plan_tied_at_10_cut": 11.0,
+     "plan_tied_at_20_cut": 11.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.25,
+     "lift": 1.46,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2014-05",
+    "source": "dslib",
+    "labelled": 25,
+    "plan_activities": 25,
+    "eligible": false,
+    "grew_rate": 0.44,
+    "model": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.14,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.14,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2014-06",
+    "source": "dslib",
+    "labelled": 29,
+    "plan_activities": 29,
+    "eligible": false,
+    "grew_rate": 0.31,
+    "model": {
+     "top10_grew_rate": 0.667,
+     "lift": 2.15,
+     "tied_at_10_cut": 0.6,
+     "tied_at_20_cut": 0.5,
+     "plan_tied_at_10_cut": 0.6,
+     "plan_tied_at_20_cut": 0.5
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 1.07,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 4.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 3.22,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 3.0
+    }
+   },
+   {
+    "project": "dslib::C2014-07",
+    "source": "dslib",
+    "labelled": 25,
+    "plan_activities": 25,
+    "eligible": false,
+    "grew_rate": 0.6,
+    "model": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.67,
+     "tied_at_10_cut": 0.6,
+     "tied_at_20_cut": 0.6,
+     "plan_tied_at_10_cut": 0.6,
+     "plan_tied_at_20_cut": 0.6
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.67,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2014-08",
+    "source": "dslib",
+    "labelled": 39,
+    "plan_activities": 39,
+    "eligible": true,
+    "grew_rate": 0.538,
+    "model": {
+     "top10_grew_rate": 0.375,
+     "lift": 0.7,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 0.93,
+     "tied_at_10_cut": 13.0,
+     "tied_at_20_cut": 13.0,
+     "plan_tied_at_10_cut": 13.0,
+     "plan_tied_at_20_cut": 13.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.86,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 13.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 13.0
+    }
+   },
+   {
+    "project": "dslib::C2015-01",
+    "source": "dslib",
+    "labelled": 27,
+    "plan_activities": 27,
+    "eligible": false,
+    "grew_rate": 0.37,
+    "model": {
+     "top10_grew_rate": 0.3,
+     "lift": 0.81,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 17.0,
+     "tied_at_20_cut": 17.0,
+     "plan_tied_at_10_cut": 17.0,
+     "plan_tied_at_20_cut": 17.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 4.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2015-04",
+    "source": "dslib",
+    "labelled": 56,
+    "plan_activities": 56,
+    "eligible": true,
+    "grew_rate": 0.161,
+    "model": {
+     "top10_grew_rate": 0.083,
+     "lift": 0.52,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 3.11,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 35.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 35.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 55.0,
+     "tied_at_20_cut": 55.0,
+     "plan_tied_at_10_cut": 55.0,
+     "plan_tied_at_20_cut": 55.0
+    }
+   },
+   {
+    "project": "dslib::C2015-05",
+    "source": "dslib",
+    "labelled": 64,
+    "plan_activities": 64,
+    "eligible": true,
+    "grew_rate": 0.172,
+    "model": {
+     "top10_grew_rate": 0.083,
+     "lift": 0.48,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 1.94,
+     "tied_at_10_cut": 10.0,
+     "tied_at_20_cut": 41.0,
+     "plan_tied_at_10_cut": 10.0,
+     "plan_tied_at_20_cut": 41.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 60.0,
+     "tied_at_20_cut": 60.0,
+     "plan_tied_at_10_cut": 60.0,
+     "plan_tied_at_20_cut": 60.0
+    }
+   },
+   {
+    "project": "dslib::C2015-06",
+    "source": "dslib",
+    "labelled": 184,
+    "plan_activities": 184,
+    "eligible": true,
+    "grew_rate": 0.114,
+    "model": {
+     "top10_grew_rate": 0.339,
+     "lift": 2.97,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 2.92,
+     "tied_at_10_cut": 27.0,
+     "tied_at_20_cut": 126.0,
+     "plan_tied_at_10_cut": 27.0,
+     "plan_tied_at_20_cut": 126.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.278,
+     "lift": 2.43,
+     "tied_at_10_cut": 69.0,
+     "tied_at_20_cut": 69.0,
+     "plan_tied_at_10_cut": 69.0,
+     "plan_tied_at_20_cut": 69.0
+    }
+   },
+   {
+    "project": "dslib::C2015-29",
+    "source": "dslib",
+    "labelled": 204,
+    "plan_activities": 204,
+    "eligible": true,
+    "grew_rate": 0.279,
+    "model": {
+     "top10_grew_rate": 0.295,
+     "lift": 1.06,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.3,
+     "lift": 1.07,
+     "tied_at_10_cut": 39.0,
+     "tied_at_20_cut": 39.0,
+     "plan_tied_at_10_cut": 39.0,
+     "plan_tied_at_20_cut": 39.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.3,
+     "lift": 1.07,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2015-31",
+    "source": "dslib",
+    "labelled": 29,
+    "plan_activities": 29,
+    "eligible": false,
+    "grew_rate": 0.069,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.8,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.8
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 3.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 3.0,
+     "plan_tied_at_20_cut": 4.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2015-35",
+    "source": "dslib",
+    "labelled": 10,
+    "plan_activities": 10,
+    "eligible": false,
+    "grew_rate": 0.6,
+    "model": {
+     "top10_grew_rate": 0.3,
+     "lift": 0.5,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.67,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 3.0
+    }
+   },
+   {
+    "project": "dslib::C2016-27",
+    "source": "dslib",
+    "labelled": 16,
+    "plan_activities": 16,
+    "eligible": false,
+    "grew_rate": 0.625,
+    "model": {
+     "top10_grew_rate": 0.6,
+     "lift": 0.96,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 0.8,
+     "tied_at_10_cut": 5.0,
+     "tied_at_20_cut": 5.0,
+     "plan_tied_at_10_cut": 5.0,
+     "plan_tied_at_20_cut": 5.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2016-28",
+    "source": "dslib",
+    "labelled": 19,
+    "plan_activities": 19,
+    "eligible": false,
+    "grew_rate": 0.474,
+    "model": {
+     "top10_grew_rate": 0.35,
+     "lift": 0.74,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.06,
+     "tied_at_10_cut": 17.0,
+     "tied_at_20_cut": 17.0,
+     "plan_tied_at_10_cut": 17.0,
+     "plan_tied_at_20_cut": 17.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.06,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 5.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 5.0
+    }
+   },
+   {
+    "project": "dslib::C2016-33",
+    "source": "dslib",
+    "labelled": 23,
+    "plan_activities": 23,
+    "eligible": false,
+    "grew_rate": 0.435,
+    "model": {
+     "top10_grew_rate": 0.3,
+     "lift": 0.69,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 10.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 10.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.15,
+     "tied_at_10_cut": 3.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 3.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2016-34",
+    "source": "dslib",
+    "labelled": 23,
+    "plan_activities": 23,
+    "eligible": false,
+    "grew_rate": 0.478,
+    "model": {
+     "top10_grew_rate": 0.25,
+     "lift": 0.52,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.05,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2023-01",
+    "source": "dslib",
+    "labelled": 30,
+    "plan_activities": 30,
+    "eligible": false,
+    "grew_rate": 0.133,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 1.2,
+     "tied_at_20_cut": 0.9,
+     "plan_tied_at_10_cut": 1.2,
+     "plan_tied_at_20_cut": 0.9
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 9.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 9.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.667,
+     "lift": 5.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 3.0
+    }
+   },
+   {
+    "project": "own::129 trial",
+    "source": "own",
+    "labelled": 766,
+    "plan_activities": 2016,
+    "eligible": true,
+    "grew_rate": 0.601,
+    "model": {
+     "top10_grew_rate": 0.768,
+     "lift": 1.28,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.5,
+     "plan_tied_at_10_cut": 0.4,
+     "plan_tied_at_20_cut": 1.9
+    },
+    "successors": {
+     "top10_grew_rate": 0.766,
+     "lift": 1.28,
+     "tied_at_10_cut": 214.0,
+     "tied_at_20_cut": 214.0,
+     "plan_tied_at_10_cut": 154.0,
+     "plan_tied_at_20_cut": 600.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.571,
+     "lift": 0.95,
+     "tied_at_10_cut": 13.0,
+     "tied_at_20_cut": 28.0,
+     "plan_tied_at_10_cut": 42.0,
+     "plan_tied_at_20_cut": 73.0
+    }
+   },
+   {
+    "project": "own::130 TRIAL",
+    "source": "own",
+    "labelled": 82,
+    "plan_activities": 382,
+    "eligible": true,
+    "grew_rate": 0.878,
+    "model": {
+     "top10_grew_rate": 0.812,
+     "lift": 0.93,
+     "tied_at_10_cut": 0.3,
+     "tied_at_20_cut": 0.3,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 2.4
+    },
+    "successors": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.14,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 65.0,
+     "plan_tied_at_10_cut": 357.0,
+     "plan_tied_at_20_cut": 357.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.625,
+     "lift": 0.71,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 15.0,
+     "plan_tied_at_10_cut": 14.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "own::CCA R03 dt 24Oct11SC",
+    "source": "own",
+    "labelled": 1533,
+    "plan_activities": 15248,
+    "eligible": true,
+    "grew_rate": 0.797,
+    "model": {
+     "top10_grew_rate": 0.788,
+     "lift": 0.99,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.5,
+     "plan_tied_at_10_cut": 1.1,
+     "plan_tied_at_20_cut": 1.7
+    },
+    "successors": {
+     "top10_grew_rate": 0.876,
+     "lift": 1.1,
+     "tied_at_10_cut": 27.0,
+     "tied_at_20_cut": 49.0,
+     "plan_tied_at_10_cut": 346.0,
+     "plan_tied_at_20_cut": 2238.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.654,
+     "lift": 0.82,
+     "tied_at_10_cut": 13.0,
+     "tied_at_20_cut": 31.0,
+     "plan_tied_at_10_cut": 93.0,
+     "plan_tied_at_20_cut": 381.0
+    }
+   },
+   {
+    "project": "own::PORTO MATROUH",
+    "source": "own",
+    "labelled": 392,
+    "plan_activities": 1057,
+    "eligible": true,
+    "grew_rate": 0.094,
+    "model": {
+     "top10_grew_rate": 0.087,
+     "lift": 0.92,
+     "tied_at_10_cut": 0.6,
+     "tied_at_20_cut": 0.6,
+     "plan_tied_at_10_cut": 0.9,
+     "plan_tied_at_20_cut": 0.4
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 84.0,
+     "tied_at_20_cut": 84.0,
+     "plan_tied_at_10_cut": 209.0,
+     "plan_tied_at_20_cut": 209.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 26.0,
+     "tied_at_20_cut": 20.0,
+     "plan_tied_at_10_cut": 53.0,
+     "plan_tied_at_20_cut": 62.0
+    }
+   },
+   {
+    "project": "own::Update 01-09-2010",
+    "source": "own",
+    "labelled": 11,
+    "plan_activities": 58,
+    "eligible": false,
+    "grew_rate": 0.182,
+    "model": {
+     "top10_grew_rate": 0.4,
+     "lift": 2.2,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 18.0,
+     "plan_tied_at_20_cut": 18.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 5.0
+    }
+   },
+   {
+    "project": "own::rehab-2",
+    "source": "own",
+    "labelled": 2035,
+    "plan_activities": 6973,
+    "eligible": true,
+    "grew_rate": 0.617,
+    "model": {
+     "top10_grew_rate": 0.619,
+     "lift": 1.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.544,
+     "lift": 0.88,
+     "tied_at_10_cut": 876.0,
+     "tied_at_20_cut": 876.0,
+     "plan_tied_at_10_cut": 447.0,
+     "plan_tied_at_20_cut": 1808.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.539,
+     "lift": 0.87,
+     "tied_at_10_cut": 56.0,
+     "tied_at_20_cut": 164.0,
+     "plan_tied_at_10_cut": 251.0,
+     "plan_tied_at_20_cut": 309.0
+    }
+   },
+   {
+    "project": "own::update of jungle 20-07-2010",
+    "source": "own",
+    "labelled": 25,
+    "plan_activities": 843,
+    "eligible": false,
+    "grew_rate": 0.6,
+    "model": {
+     "top10_grew_rate": 0.85,
+     "lift": 1.42,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 1.6,
+     "plan_tied_at_10_cut": 3.5,
+     "plan_tied_at_20_cut": 0.9
+    },
+    "successors": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.67,
+     "tied_at_10_cut": 25.0,
+     "tied_at_20_cut": 25.0,
+     "plan_tied_at_10_cut": 161.0,
+     "plan_tied_at_20_cut": 161.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 0.83,
+     "tied_at_10_cut": 6.0,
+     "tied_at_20_cut": 6.0,
+     "plan_tied_at_10_cut": 29.0,
+     "plan_tied_at_20_cut": 39.0
+    }
+   }
+  ],
+  "bands_on_the_whole_plan": {
+   "model": {
+    "all": {
+     "labelled_activities": 6408,
+     "grew_rate": 0.528,
+     "share_flagged": 0.402,
+     "high": {
+      "share_of_labelled": 0.23,
+      "grew_rate": 0.656,
+      "median_ratio_to_project_rate": 0.97,
+      "projects_with_the_band": 32
+     },
+     "medium": {
+      "share_of_labelled": 0.172,
+      "grew_rate": 0.6,
+      "median_ratio_to_project_rate": 1.01,
+      "projects_with_the_band": 31
+     },
+     "low": {
+      "share_of_labelled": 0.598,
+      "grew_rate": 0.458,
+      "median_ratio_to_project_rate": 1.02,
+      "projects_with_the_band": 32
+     }
+    },
+    "dslib": {
+     "labelled_activities": 1564,
+     "grew_rate": 0.205,
+     "share_flagged": 0.199,
+     "high": {
+      "share_of_labelled": 0.1,
+      "grew_rate": 0.227,
+      "median_ratio_to_project_rate": 0.74,
+      "projects_with_the_band": 25
+     },
+     "medium": {
+      "share_of_labelled": 0.099,
+      "grew_rate": 0.177,
+      "median_ratio_to_project_rate": 0.88,
+      "projects_with_the_band": 24
+     },
+     "low": {
+      "share_of_labelled": 0.801,
+      "grew_rate": 0.205,
+      "median_ratio_to_project_rate": 1.05,
+      "projects_with_the_band": 25
+     }
+    },
+    "bhd": {
+     "labelled_activities": 4844,
+     "grew_rate": 0.633,
+     "share_flagged": 0.467,
+     "high": {
+      "share_of_labelled": 0.272,
+      "grew_rate": 0.707,
+      "median_ratio_to_project_rate": 1.07,
+      "projects_with_the_band": 7
+     },
+     "medium": {
+      "share_of_labelled": 0.196,
+      "grew_rate": 0.67,
+      "median_ratio_to_project_rate": 1.1,
+      "projects_with_the_band": 7
+     },
+     "low": {
+      "share_of_labelled": 0.533,
+      "grew_rate": 0.581,
+      "median_ratio_to_project_rate": 0.96,
+      "projects_with_the_band": 7
+     }
+    }
+   },
+   "duration": {
+    "all": {
+     "labelled_activities": 6408,
+     "grew_rate": 0.528,
+     "share_flagged": 0.154,
+     "high": {
+      "share_of_labelled": 0.081,
+      "grew_rate": 0.393,
+      "median_ratio_to_project_rate": 0.89,
+      "projects_with_the_band": 32
+     },
+     "medium": {
+      "share_of_labelled": 0.073,
+      "grew_rate": 0.491,
+      "median_ratio_to_project_rate": 0.83,
+      "projects_with_the_band": 30
+     },
+     "low": {
+      "share_of_labelled": 0.846,
+      "grew_rate": 0.544,
+      "median_ratio_to_project_rate": 1.01,
+      "projects_with_the_band": 32
+     }
+    },
+    "dslib": {
+     "labelled_activities": 1564,
+     "grew_rate": 0.205,
+     "share_flagged": 0.199,
+     "high": {
+      "share_of_labelled": 0.1,
+      "grew_rate": 0.255,
+      "median_ratio_to_project_rate": 1.07,
+      "projects_with_the_band": 25
+     },
+     "medium": {
+      "share_of_labelled": 0.099,
+      "grew_rate": 0.181,
+      "median_ratio_to_project_rate": 0.73,
+      "projects_with_the_band": 24
+     },
+     "low": {
+      "share_of_labelled": 0.801,
+      "grew_rate": 0.201,
+      "median_ratio_to_project_rate": 1.02,
+      "projects_with_the_band": 25
+     }
+    },
+    "bhd": {
+     "labelled_activities": 4844,
+     "grew_rate": 0.633,
+     "share_flagged": 0.14,
+     "high": {
+      "share_of_labelled": 0.075,
+      "grew_rate": 0.452,
+      "median_ratio_to_project_rate": 0.67,
+      "projects_with_the_band": 7
+     },
+     "medium": {
+      "share_of_labelled": 0.064,
+      "grew_rate": 0.646,
+      "median_ratio_to_project_rate": 1.04,
+      "projects_with_the_band": 6
+     },
+     "low": {
+      "share_of_labelled": 0.86,
+      "grew_rate": 0.647,
+      "median_ratio_to_project_rate": 1.01,
+      "projects_with_the_band": 7
+     }
+    }
+   }
+  },
+  "single_candidates_description_only": [
+   {
+    "candidate": "lr|A|C=0.01",
+    "median_within_project_auc": 0.5426,
+    "times_chosen": 6
+   },
+   {
+    "candidate": "lr|A|C=0.1",
+    "median_within_project_auc": 0.5411,
+    "times_chosen": 6
+   },
+   {
+    "candidate": "lr|A|C=1.0",
+    "median_within_project_auc": 0.5422,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "lr|B|C=0.01",
+    "median_within_project_auc": 0.5165,
+    "times_chosen": 1
+   },
+   {
+    "candidate": "lr|B|C=0.1",
+    "median_within_project_auc": 0.5187,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "lr|B|C=1.0",
+    "median_within_project_auc": 0.5191,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "rf|A|min_samples_leaf=20,max_depth=4",
+    "median_within_project_auc": 0.5364,
+    "times_chosen": 18
+   },
+   {
+    "candidate": "rf|A|min_samples_leaf=20,max_depth=None",
+    "median_within_project_auc": 0.5622,
+    "times_chosen": 7
+   },
+   {
+    "candidate": "rf|A|min_samples_leaf=5,max_depth=4",
+    "median_within_project_auc": 0.5314,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "rf|A|min_samples_leaf=5,max_depth=None",
+    "median_within_project_auc": 0.5631,
+    "times_chosen": 3
+   },
+   {
+    "candidate": "rf|B|min_samples_leaf=20,max_depth=4",
+    "median_within_project_auc": 0.5304,
+    "times_chosen": 4
+   },
+   {
+    "candidate": "rf|B|min_samples_leaf=20,max_depth=None",
+    "median_within_project_auc": 0.5221,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "rf|B|min_samples_leaf=5,max_depth=4",
+    "median_within_project_auc": 0.5278,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "rf|B|min_samples_leaf=5,max_depth=None",
+    "median_within_project_auc": 0.5343,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|A|max_depth=2,min_child_weight=20",
+    "median_within_project_auc": 0.5631,
+    "times_chosen": 4
+   },
+   {
+    "candidate": "xgb|A|max_depth=2,min_child_weight=5",
+    "median_within_project_auc": 0.5486,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|A|max_depth=3,min_child_weight=20",
+    "median_within_project_auc": 0.5756,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|A|max_depth=3,min_child_weight=5",
+    "median_within_project_auc": 0.5489,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|A|max_depth=4,min_child_weight=20",
+    "median_within_project_auc": 0.5728,
+    "times_chosen": 1
+   },
+   {
+    "candidate": "xgb|A|max_depth=4,min_child_weight=5",
+    "median_within_project_auc": 0.5635,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|B|max_depth=2,min_child_weight=20",
+    "median_within_project_auc": 0.5248,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|B|max_depth=2,min_child_weight=5",
+    "median_within_project_auc": 0.5187,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|B|max_depth=3,min_child_weight=20",
+    "median_within_project_auc": 0.5244,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|B|max_depth=3,min_child_weight=5",
+    "median_within_project_auc": 0.5201,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|B|max_depth=4,min_child_weight=20",
+    "median_within_project_auc": 0.5272,
+    "times_chosen": 0
+   },
+   {
+    "candidate": "xgb|B|max_depth=4,min_child_weight=5",
+    "median_within_project_auc": 0.5121,
+    "times_chosen": 0
+   }
+  ],
+  "c_index_on_the_ratio": {
+   "model": {
+    "n": 16,
+    "median": 0.4713,
+    "ci95": [
+     0.4284,
+     0.5184
+    ]
+   },
+   "successors": {
+    "n": 16,
+    "median": 0.5099,
+    "ci95": [
+     0.4742,
+     0.5303
+    ]
+   },
+   "duration": {
+    "n": 16,
+    "median": 0.4495,
+    "ci95": [
+     0.4178,
+     0.4882
+    ]
+   }
+  },
+  "S4_without_rehab2": {
+   "eligible_projects": [
+    "dslib::C2013-03",
+    "dslib::C2013-06",
+    "dslib::C2013-08",
+    "dslib::C2014-01",
+    "dslib::C2014-08",
+    "dslib::C2015-04",
+    "dslib::C2015-05",
+    "dslib::C2015-06",
+    "dslib::C2015-29",
+    "own::129 trial",
+    "own::130 TRIAL",
+    "own::CCA R03 dt 24Oct11SC",
+    "own::PORTO MATROUH"
+   ],
+   "eligible_families": 10,
+   "within_project_auc": {
+    "model": {
+     "all": {
+      "n": 13,
+      "median": 0.513,
+      "ci95": [
+       0.473,
+       0.6173
+      ],
+      "activities": 3732
+     },
+     "by_source": {
+      "dslib": {
+       "n": 9,
+       "median": 0.4754,
+       "ci95": [
+        0.4504,
+        0.662
+       ],
+       "activities": 959
+      },
+      "bhd": {
+       "n": 4,
+       "median": 0.5667,
+       "ci95": [
+        0.4848,
+        0.6358
+       ],
+       "activities": 2773
+      }
+     },
+     "each_family_once": {
+      "n": 10,
+      "median": 0.5145,
+      "ci95": [
+       0.473,
+       0.5934
+      ]
+     }
+    },
+    "duration": {
+     "all": {
+      "n": 13,
+      "median": 0.5221,
+      "ci95": [
+       0.4788,
+       0.6279
+      ],
+      "activities": 3732
+     },
+     "by_source": {
+      "dslib": {
+       "n": 9,
+       "median": 0.5608,
+       "ci95": [
+        0.4788,
+        0.6754
+       ],
+       "activities": 959
+      },
+      "bhd": {
+       "n": 4,
+       "median": 0.4515,
+       "ci95": [
+        0.2368,
+        0.6279
+       ],
+       "activities": 2773
+      }
+     },
+     "each_family_once": {
+      "n": 10,
+      "median": 0.5415,
+      "ci95": [
+       0.4411,
+       0.6279
+      ]
+     }
+    },
+    "successors": {
+     "all": {
+      "n": 13,
+      "median": 0.5413,
+      "ci95": [
+       0.4856,
+       0.5652
+      ],
+      "activities": 3732
+     },
+     "by_source": {
+      "dslib": {
+       "n": 9,
+       "median": 0.5372,
+       "ci95": [
+        0.4766,
+        0.6744
+       ],
+       "activities": 959
+      },
+      "bhd": {
+       "n": 4,
+       "median": 0.5532,
+       "ci95": [
+        0.3718,
+        0.6986
+       ],
+       "activities": 2773
+      }
+     },
+     "each_family_once": {
+      "n": 10,
+      "median": 0.5312,
+      "ci95": [
+       0.4766,
+       0.5921
+      ]
+     }
+    },
+    "project_only": {
+     "all": {
+      "n": 13,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 3732
+     },
+     "by_source": {
+      "dslib": {
+       "n": 9,
+       "median": 0.5,
+       "ci95": [
+        0.5,
+        0.5
+       ],
+       "activities": 959
+      },
+      "bhd": {
+       "n": 4,
+       "median": 0.5,
+       "ci95": [
+        0.5,
+        0.5
+       ],
+       "activities": 2773
+      }
+     },
+     "each_family_once": {
+      "n": 10,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ]
+     }
+    },
+    "source": {
+     "all": {
+      "n": 13,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 3732
+     },
+     "by_source": {
+      "dslib": {
+       "n": 9,
+       "median": 0.5,
+       "ci95": [
+        0.5,
+        0.5
+       ],
+       "activities": 959
+      },
+      "bhd": {
+       "n": 4,
+       "median": 0.5,
+       "ci95": [
+        0.5,
+        0.5
+       ],
+       "activities": 2773
+      }
+     },
+     "each_family_once": {
+      "n": 10,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ]
+     }
+    }
+   },
+   "rule": {
+    "chosen": "successors",
+    "medians": {
+     "successors": 0.5413,
+     "duration": 0.5221
+    },
+    "how": "higher median within-project AUC of the two rules; number of successors if equal"
+   },
+   "gate": {
+    "passes": false,
+    "a_model_lower_bound_above_0.5": false,
+    "a_model_median": 0.513,
+    "a_model_ci95": [
+     0.473,
+     0.6173
+    ],
+    "b_paired_lower_bound_above_0": false,
+    "b_median_diff": -0.0218,
+    "b_ci95": [
+     -0.0771,
+     0.03
+    ],
+    "b_projects_model_better": 5,
+    "n_projects": 13
+   },
+   "gate_as_written_on_2_12_description_only": {
+    "what": "the unpaired wording that the entry of 16.12.2026 replaced: the lower bound of the model's interval above 0.5 and above the median of the strongest of the four baselines",
+    "strongest_baseline": "successors",
+    "its_median": 0.5413,
+    "model_lower_bound": 0.473,
+    "would_pass": false
+   },
+   "paired": {
+    "model - successors": {
+     "projects": {
+      "n": 13,
+      "median_diff": -0.0218,
+      "ci95": [
+       -0.0771,
+       0.03
+      ],
+      "a_better": 5,
+      "equal": 0
+     },
+     "each_family_once": {
+      "n": 10,
+      "median_diff": -0.023,
+      "ci95": [
+       -0.0689,
+       0.0525
+      ],
+      "a_better": 4,
+      "equal": 0
+     }
+    },
+    "model - duration": {
+     "projects": {
+      "n": 13,
+      "median_diff": -0.0091,
+      "ci95": [
+       -0.0139,
+       0.0742
+      ],
+      "a_better": 6,
+      "equal": 0
+     },
+     "each_family_once": {
+      "n": 10,
+      "median_diff": -0.0041,
+      "ci95": [
+       -0.0878,
+       0.0742
+      ],
+      "a_better": 5,
+      "equal": 0
+     }
+    }
+   }
+  }
+ },
+ "S1_tolerance_label": {
+  "label": "tol",
+  "projects": 32,
+  "labelled_activities": 6397,
+  "eligible_projects": [
+   "dslib::C2013-03",
+   "dslib::C2013-06",
+   "dslib::C2013-08",
+   "dslib::C2014-08",
+   "dslib::C2015-04",
+   "dslib::C2015-05",
+   "dslib::C2015-06",
+   "own::129 trial",
+   "own::130 TRIAL",
+   "own::CCA R03 dt 24Oct11SC",
+   "own::PORTO MATROUH",
+   "own::rehab-2"
+  ],
+  "eligible_families": 9,
+  "within_project_auc": {
+   "model": {
+    "all": {
+     "n": 12,
+     "median": 0.582,
+     "ci95": [
+      0.5,
+      0.639
+     ],
+     "activities": 5511
+    },
+    "by_source": {
+     "dslib": {
+      "n": 7,
+      "median": 0.5611,
+      "ci95": [
+       0.4785,
+       0.7039
+      ],
+      "activities": 714
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5847,
+      "ci95": [
+       0.4816,
+       0.644
+      ],
+      "activities": 4797
+     }
+    },
+    "each_family_once": {
+     "n": 9,
+     "median": 0.5792,
+     "ci95": [
+      0.4785,
+      0.6341
+     ]
+    }
+   },
+   "duration": {
+    "all": {
+     "n": 12,
+     "median": 0.5268,
+     "ci95": [
+      0.4756,
+      0.5982
+     ],
+     "activities": 5511
+    },
+    "by_source": {
+     "dslib": {
+      "n": 7,
+      "median": 0.5258,
+      "ci95": [
+       0.4888,
+       0.6573
+      ],
+      "activities": 714
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5277,
+      "ci95": [
+       0.2162,
+       0.5872
+      ],
+      "activities": 4797
+     }
+    },
+    "each_family_once": {
+     "n": 9,
+     "median": 0.5258,
+     "ci95": [
+      0.401,
+      0.6092
+     ]
+    }
+   },
+   "successors": {
+    "all": {
+     "n": 12,
+     "median": 0.5418,
+     "ci95": [
+      0.4998,
+      0.6203
+     ],
+     "activities": 5511
+    },
+    "by_source": {
+     "dslib": {
+      "n": 7,
+      "median": 0.5603,
+      "ci95": [
+       0.4769,
+       0.6762
+      ],
+      "activities": 714
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5416,
+      "ci95": [
+       0.3798,
+       0.6807
+      ],
+      "activities": 4797
+     }
+    },
+    "each_family_once": {
+     "n": 9,
+     "median": 0.5314,
+     "ci95": [
+      0.4553,
+      0.6112
+     ]
+    }
+   },
+   "project_only": {
+    "all": {
+     "n": 12,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "activities": 5511
+    },
+    "by_source": {
+     "dslib": {
+      "n": 7,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 714
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 4797
+     }
+    },
+    "each_family_once": {
+     "n": 9,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "source": {
+    "all": {
+     "n": 12,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "activities": 5511
+    },
+    "by_source": {
+     "dslib": {
+      "n": 7,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 714
+     },
+     "bhd": {
+      "n": 5,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 4797
+     }
+    },
+    "each_family_once": {
+     "n": 9,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  "rule": {
+   "chosen": "successors",
+   "medians": {
+    "successors": 0.5418,
+    "duration": 0.5268
+   },
+   "how": "higher median within-project AUC of the two rules; number of successors if equal"
+  },
+  "gate": {
+   "passes": false,
+   "a_model_lower_bound_above_0.5": true,
+   "a_model_median": 0.582,
+   "a_model_ci95": [
+    0.5,
+    0.639
+   ],
+   "b_paired_lower_bound_above_0": false,
+   "b_median_diff": 0.0217,
+   "b_ci95": [
+    -0.0236,
+    0.1155
+   ],
+   "b_projects_model_better": 7,
+   "n_projects": 12
+  },
+  "gate_as_written_on_2_12_description_only": {
+   "what": "the unpaired wording that the entry of 16.12.2026 replaced: the lower bound of the model's interval above 0.5 and above the median of the strongest of the four baselines",
+   "strongest_baseline": "successors",
+   "its_median": 0.5418,
+   "model_lower_bound": 0.5,
+   "would_pass": false
+  },
+  "paired": {
+   "model - successors": {
+    "projects": {
+     "n": 12,
+     "median_diff": 0.0217,
+     "ci95": [
+      -0.0236,
+      0.1155
+     ],
+     "a_better": 7,
+     "equal": 0
+    },
+    "each_family_once": {
+     "n": 9,
+     "median_diff": 0.0427,
+     "ci95": [
+      -0.0442,
+      0.1572
+     ],
+     "a_better": 5,
+     "equal": 0
+    }
+   },
+   "model - duration": {
+    "projects": {
+     "n": 12,
+     "median_diff": 0.0514,
+     "ci95": [
+      -0.0207,
+      0.1308
+     ],
+     "a_better": 9,
+     "equal": 0
+    },
+    "each_family_once": {
+     "n": 9,
+     "median_diff": 0.0365,
+     "ci95": [
+      -0.0905,
+      0.1837
+     ],
+     "a_better": 6,
+     "equal": 0
+    }
+   }
+  },
+  "selection": {
+   "splits": 50,
+   "by_algorithm": {
+    "rf": 37,
+    "xgb": 8,
+    "lr": 5
+   },
+   "by_feature_version": {
+    "A": 47,
+    "B": 3
+   },
+   "by_candidate": {
+    "rf|A|min_samples_leaf=20,max_depth=4": 18,
+    "rf|A|min_samples_leaf=20,max_depth=None": 16,
+    "xgb|A|max_depth=2,min_child_weight=20": 5,
+    "lr|A|C=0.1": 3,
+    "lr|A|C=0.01": 2,
+    "xgb|A|max_depth=3,min_child_weight=20": 1,
+    "rf|B|min_samples_leaf=20,max_depth=None": 1,
+    "xgb|A|max_depth=4,min_child_weight=20": 1,
+    "rf|B|min_samples_leaf=20,max_depth=4": 1,
+    "rf|A|min_samples_leaf=5,max_depth=None": 1,
+    "xgb|B|max_depth=4,min_child_weight=5": 1
+   },
+   "inner_score_chosen_median": 0.6188,
+   "inner_score_best_median": 0.6298,
+   "candidates_within_tie_of_best_median": 5.0
+  },
+  "pooled_auc_median_over_splits": {
+   "model": {
+    "all": 0.652,
+    "dslib": 0.6112,
+    "bhd": 0.6323
+   },
+   "duration": {
+    "all": 0.6109,
+    "dslib": 0.5882,
+    "bhd": 0.5742
+   },
+   "successors": {
+    "all": 0.5367,
+    "dslib": 0.472,
+    "bhd": 0.5238
+   },
+   "project_only": {
+    "all": 0.5917,
+    "dslib": 0.601,
+    "bhd": 0.5
+   },
+   "source": {
+    "all": 0.5183,
+    "dslib": 0.5,
+    "bhd": 0.5
+   }
+  },
+  "calibration_report_only": {
+   "dslib": {
+    "mean_predicted_calibrated": 0.367,
+    "mean_predicted_uncalibrated": 0.26,
+    "observed_rate": 0.131
+   },
+   "bhd": {
+    "mean_predicted_calibrated": 0.418,
+    "mean_predicted_uncalibrated": 0.455,
+    "observed_rate": 0.527
+   }
+  },
+  "top10_per_project": [
+   {
+    "project": "dslib::C2013-03",
+    "source": "dslib",
+    "labelled": 55,
+    "plan_activities": 55,
+    "eligible": true,
+    "grew_rate": 0.2,
+    "model": {
+     "top10_grew_rate": 0.167,
+     "lift": 0.83,
+     "tied_at_10_cut": 0.5,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.5,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.167,
+     "lift": 0.83,
+     "tied_at_10_cut": 8.0,
+     "tied_at_20_cut": 47.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 47.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-04",
+    "source": "dslib",
+    "labelled": 252,
+    "plan_activities": 252,
+    "eligible": false,
+    "grew_rate": 0.008,
+    "model": {
+     "top10_grew_rate": 0.008,
+     "lift": 1.01,
+     "tied_at_10_cut": 0.7,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.7,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.04,
+     "lift": 5.04,
+     "tied_at_10_cut": 29.0,
+     "tied_at_20_cut": 32.0,
+     "plan_tied_at_10_cut": 29.0,
+     "plan_tied_at_20_cut": 32.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.08,
+     "lift": 10.08,
+     "tied_at_10_cut": 20.0,
+     "tied_at_20_cut": 28.0,
+     "plan_tied_at_10_cut": 20.0,
+     "plan_tied_at_20_cut": 28.0
+    }
+   },
+   {
+    "project": "dslib::C2013-06",
+    "source": "dslib",
+    "labelled": 275,
+    "plan_activities": 275,
+    "eligible": true,
+    "grew_rate": 0.175,
+    "model": {
+     "top10_grew_rate": 0.218,
+     "lift": 1.25,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.071,
+     "lift": 0.41,
+     "tied_at_10_cut": 21.0,
+     "tied_at_20_cut": 50.0,
+     "plan_tied_at_10_cut": 21.0,
+     "plan_tied_at_20_cut": 50.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.143,
+     "lift": 0.82,
+     "tied_at_10_cut": 8.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-07",
+    "source": "dslib",
+    "labelled": 46,
+    "plan_activities": 46,
+    "eligible": false,
+    "grew_rate": 0.043,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 8.0,
+     "tied_at_20_cut": 8.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 8.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 5.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 5.0
+    }
+   },
+   {
+    "project": "dslib::C2013-08",
+    "source": "dslib",
+    "labelled": 41,
+    "plan_activities": 41,
+    "eligible": true,
+    "grew_rate": 0.146,
+    "model": {
+     "top10_grew_rate": 0.5,
+     "lift": 3.42,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 3.42,
+     "tied_at_10_cut": 7.0,
+     "tied_at_20_cut": 7.0,
+     "plan_tied_at_10_cut": 7.0,
+     "plan_tied_at_20_cut": 7.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 3.42,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2013-12",
+    "source": "dslib",
+    "labelled": 27,
+    "plan_activities": 27,
+    "eligible": false,
+    "grew_rate": 0.296,
+    "model": {
+     "top10_grew_rate": 0.3,
+     "lift": 1.01,
+     "tied_at_10_cut": 0.4,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.4,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 1.12,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 3.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 3.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-15",
+    "source": "dslib",
+    "labelled": 17,
+    "plan_activities": 17,
+    "eligible": false,
+    "grew_rate": 0.176,
+    "model": {
+     "top10_grew_rate": 0.05,
+     "lift": 0.28,
+     "tied_at_10_cut": 2.3,
+     "tied_at_20_cut": 1.5,
+     "plan_tied_at_10_cut": 2.3,
+     "plan_tied_at_20_cut": 1.5
+    },
+    "successors": {
+     "top10_grew_rate": 1.0,
+     "lift": 5.67,
+     "tied_at_10_cut": 7.0,
+     "tied_at_20_cut": 7.0,
+     "plan_tied_at_10_cut": 7.0,
+     "plan_tied_at_20_cut": 7.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-16",
+    "source": "dslib",
+    "labelled": 7,
+    "plan_activities": 7,
+    "eligible": false,
+    "grew_rate": 0.429,
+    "model": {
+     "top10_grew_rate": 0.3,
+     "lift": 0.7,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2014-01",
+    "source": "dslib",
+    "labelled": 41,
+    "plan_activities": 41,
+    "eligible": false,
+    "grew_rate": 0.049,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.25,
+     "lift": 5.12,
+     "tied_at_10_cut": 11.0,
+     "tied_at_20_cut": 11.0,
+     "plan_tied_at_10_cut": 11.0,
+     "plan_tied_at_20_cut": 11.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.25,
+     "lift": 5.12,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2014-05",
+    "source": "dslib",
+    "labelled": 25,
+    "plan_activities": 25,
+    "eligible": false,
+    "grew_rate": 0.36,
+    "model": {
+     "top10_grew_rate": 0.3,
+     "lift": 0.83,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.4,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.4
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.39,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2014-06",
+    "source": "dslib",
+    "labelled": 29,
+    "plan_activities": 29,
+    "eligible": false,
+    "grew_rate": 0.103,
+    "model": {
+     "top10_grew_rate": 0.3,
+     "lift": 2.9,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 4.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 3.0
+    }
+   },
+   {
+    "project": "dslib::C2014-07",
+    "source": "dslib",
+    "labelled": 25,
+    "plan_activities": 25,
+    "eligible": false,
+    "grew_rate": 0.44,
+    "model": {
+     "top10_grew_rate": 0.85,
+     "lift": 1.93,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2014-08",
+    "source": "dslib",
+    "labelled": 39,
+    "plan_activities": 39,
+    "eligible": true,
+    "grew_rate": 0.513,
+    "model": {
+     "top10_grew_rate": 0.35,
+     "lift": 0.68,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 0.98,
+     "tied_at_10_cut": 13.0,
+     "tied_at_20_cut": 13.0,
+     "plan_tied_at_10_cut": 13.0,
+     "plan_tied_at_20_cut": 13.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.95,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 13.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 13.0
+    }
+   },
+   {
+    "project": "dslib::C2015-01",
+    "source": "dslib",
+    "labelled": 27,
+    "plan_activities": 27,
+    "eligible": false,
+    "grew_rate": 0.296,
+    "model": {
+     "top10_grew_rate": 0.333,
+     "lift": 1.12,
+     "tied_at_10_cut": 0.3,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.3,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 17.0,
+     "tied_at_20_cut": 17.0,
+     "plan_tied_at_10_cut": 17.0,
+     "plan_tied_at_20_cut": 17.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 4.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2015-04",
+    "source": "dslib",
+    "labelled": 56,
+    "plan_activities": 56,
+    "eligible": true,
+    "grew_rate": 0.161,
+    "model": {
+     "top10_grew_rate": 0.15,
+     "lift": 0.93,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 3.11,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 35.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 35.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 55.0,
+     "tied_at_20_cut": 55.0,
+     "plan_tied_at_10_cut": 55.0,
+     "plan_tied_at_20_cut": 55.0
+    }
+   },
+   {
+    "project": "dslib::C2015-05",
+    "source": "dslib",
+    "labelled": 64,
+    "plan_activities": 64,
+    "eligible": true,
+    "grew_rate": 0.172,
+    "model": {
+     "top10_grew_rate": 0.2,
+     "lift": 1.16,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 1.94,
+     "tied_at_10_cut": 10.0,
+     "tied_at_20_cut": 41.0,
+     "plan_tied_at_10_cut": 10.0,
+     "plan_tied_at_20_cut": 41.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 60.0,
+     "tied_at_20_cut": 60.0,
+     "plan_tied_at_10_cut": 60.0,
+     "plan_tied_at_20_cut": 60.0
+    }
+   },
+   {
+    "project": "dslib::C2015-06",
+    "source": "dslib",
+    "labelled": 184,
+    "plan_activities": 184,
+    "eligible": true,
+    "grew_rate": 0.109,
+    "model": {
+     "top10_grew_rate": 0.333,
+     "lift": 3.07,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 3.07,
+     "tied_at_10_cut": 27.0,
+     "tied_at_20_cut": 126.0,
+     "plan_tied_at_10_cut": 27.0,
+     "plan_tied_at_20_cut": 126.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.222,
+     "lift": 2.04,
+     "tied_at_10_cut": 69.0,
+     "tied_at_20_cut": 69.0,
+     "plan_tied_at_10_cut": 69.0,
+     "plan_tied_at_20_cut": 69.0
+    }
+   },
+   {
+    "project": "dslib::C2015-29",
+    "source": "dslib",
+    "labelled": 204,
+    "plan_activities": 204,
+    "eligible": false,
+    "grew_rate": 0.005,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 39.0,
+     "tied_at_20_cut": 39.0,
+     "plan_tied_at_10_cut": 39.0,
+     "plan_tied_at_20_cut": 39.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.05,
+     "lift": 10.2,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2015-31",
+    "source": "dslib",
+    "labelled": 29,
+    "plan_activities": 29,
+    "eligible": false,
+    "grew_rate": 0.0,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": null,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.4,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.4
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": null,
+     "tied_at_10_cut": 3.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 3.0,
+     "plan_tied_at_20_cut": 4.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": null,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2015-35",
+    "source": "dslib",
+    "labelled": 10,
+    "plan_activities": 10,
+    "eligible": false,
+    "grew_rate": 0.4,
+    "model": {
+     "top10_grew_rate": 0.4,
+     "lift": 1.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 2.5,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 3.0
+    }
+   },
+   {
+    "project": "dslib::C2016-27",
+    "source": "dslib",
+    "labelled": 16,
+    "plan_activities": 16,
+    "eligible": false,
+    "grew_rate": 0.188,
+    "model": {
+     "top10_grew_rate": 0.25,
+     "lift": 1.33,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 5.0,
+     "tied_at_20_cut": 5.0,
+     "plan_tied_at_10_cut": 5.0,
+     "plan_tied_at_20_cut": 5.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2016-28",
+    "source": "dslib",
+    "labelled": 19,
+    "plan_activities": 19,
+    "eligible": false,
+    "grew_rate": 0.158,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 17.0,
+     "tied_at_20_cut": 17.0,
+     "plan_tied_at_10_cut": 17.0,
+     "plan_tied_at_20_cut": 17.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 5.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 5.0
+    }
+   },
+   {
+    "project": "dslib::C2016-33",
+    "source": "dslib",
+    "labelled": 23,
+    "plan_activities": 23,
+    "eligible": false,
+    "grew_rate": 0.304,
+    "model": {
+     "top10_grew_rate": 0.05,
+     "lift": 0.16,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 10.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 10.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.64,
+     "tied_at_10_cut": 3.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 3.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2016-34",
+    "source": "dslib",
+    "labelled": 23,
+    "plan_activities": 23,
+    "eligible": false,
+    "grew_rate": 0.391,
+    "model": {
+     "top10_grew_rate": 0.25,
+     "lift": 0.64,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.28,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2023-01",
+    "source": "dslib",
+    "labelled": 30,
+    "plan_activities": 30,
+    "eligible": false,
+    "grew_rate": 0.067,
+    "model": {
+     "top10_grew_rate": 0.067,
+     "lift": 1.0,
+     "tied_at_10_cut": 1.5,
+     "tied_at_20_cut": 1.3,
+     "plan_tied_at_10_cut": 1.5,
+     "plan_tied_at_20_cut": 1.3
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 9.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 9.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 3.0
+    }
+   },
+   {
+    "project": "own::129 trial",
+    "source": "own",
+    "labelled": 766,
+    "plan_activities": 2016,
+    "eligible": true,
+    "grew_rate": 0.521,
+    "model": {
+     "top10_grew_rate": 0.748,
+     "lift": 1.44,
+     "tied_at_10_cut": 1.3,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.5,
+     "plan_tied_at_20_cut": 0.4
+    },
+    "successors": {
+     "top10_grew_rate": 0.727,
+     "lift": 1.4,
+     "tied_at_10_cut": 214.0,
+     "tied_at_20_cut": 214.0,
+     "plan_tied_at_10_cut": 154.0,
+     "plan_tied_at_20_cut": 600.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.545,
+     "lift": 1.05,
+     "tied_at_10_cut": 13.0,
+     "tied_at_20_cut": 28.0,
+     "plan_tied_at_10_cut": 42.0,
+     "plan_tied_at_20_cut": 73.0
+    }
+   },
+   {
+    "project": "own::130 TRIAL",
+    "source": "own",
+    "labelled": 82,
+    "plan_activities": 382,
+    "eligible": true,
+    "grew_rate": 0.902,
+    "model": {
+     "top10_grew_rate": 0.812,
+     "lift": 0.9,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.3,
+     "plan_tied_at_10_cut": 0.9,
+     "plan_tied_at_20_cut": 1.1
+    },
+    "successors": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.11,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 65.0,
+     "plan_tied_at_10_cut": 357.0,
+     "plan_tied_at_20_cut": 357.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.625,
+     "lift": 0.69,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 15.0,
+     "plan_tied_at_10_cut": 14.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "own::CCA R03 dt 24Oct11SC",
+    "source": "own",
+    "labelled": 1533,
+    "plan_activities": 15248,
+    "eligible": true,
+    "grew_rate": 0.753,
+    "model": {
+     "top10_grew_rate": 0.834,
+     "lift": 1.11,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 1.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.837,
+     "lift": 1.11,
+     "tied_at_10_cut": 27.0,
+     "tied_at_20_cut": 49.0,
+     "plan_tied_at_10_cut": 346.0,
+     "plan_tied_at_20_cut": 2238.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.562,
+     "lift": 0.75,
+     "tied_at_10_cut": 13.0,
+     "tied_at_20_cut": 31.0,
+     "plan_tied_at_10_cut": 93.0,
+     "plan_tied_at_20_cut": 381.0
+    }
+   },
+   {
+    "project": "own::PORTO MATROUH",
+    "source": "own",
+    "labelled": 381,
+    "plan_activities": 1057,
+    "eligible": true,
+    "grew_rate": 0.05,
+    "model": {
+     "top10_grew_rate": 0.039,
+     "lift": 0.79,
+     "tied_at_10_cut": 1.1,
+     "tied_at_20_cut": 0.9,
+     "plan_tied_at_10_cut": 1.3,
+     "plan_tied_at_20_cut": 2.6
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 80.0,
+     "tied_at_20_cut": 80.0,
+     "plan_tied_at_10_cut": 209.0,
+     "plan_tied_at_20_cut": 209.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 26.0,
+     "tied_at_20_cut": 23.0,
+     "plan_tied_at_10_cut": 53.0,
+     "plan_tied_at_20_cut": 62.0
+    }
+   },
+   {
+    "project": "own::Update 01-09-2010",
+    "source": "own",
+    "labelled": 11,
+    "plan_activities": 58,
+    "eligible": false,
+    "grew_rate": 0.182,
+    "model": {
+     "top10_grew_rate": 0.7,
+     "lift": 3.85,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 18.0,
+     "plan_tied_at_20_cut": 18.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 5.0
+    }
+   },
+   {
+    "project": "own::rehab-2",
+    "source": "own",
+    "labelled": 2035,
+    "plan_activities": 6973,
+    "eligible": true,
+    "grew_rate": 0.44,
+    "model": {
+     "top10_grew_rate": 0.493,
+     "lift": 1.12,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.5,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.397,
+     "lift": 0.9,
+     "tied_at_10_cut": 876.0,
+     "tied_at_20_cut": 876.0,
+     "plan_tied_at_10_cut": 447.0,
+     "plan_tied_at_20_cut": 1808.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.348,
+     "lift": 0.79,
+     "tied_at_10_cut": 56.0,
+     "tied_at_20_cut": 164.0,
+     "plan_tied_at_10_cut": 251.0,
+     "plan_tied_at_20_cut": 309.0
+    }
+   },
+   {
+    "project": "own::update of jungle 20-07-2010",
+    "source": "own",
+    "labelled": 25,
+    "plan_activities": 843,
+    "eligible": false,
+    "grew_rate": 0.2,
+    "model": {
+     "top10_grew_rate": 0.8,
+     "lift": 4.0,
+     "tied_at_10_cut": 0.4,
+     "tied_at_20_cut": 1.6,
+     "plan_tied_at_10_cut": 3.3,
+     "plan_tied_at_20_cut": 2.4
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 2.5,
+     "tied_at_10_cut": 25.0,
+     "tied_at_20_cut": 25.0,
+     "plan_tied_at_10_cut": 161.0,
+     "plan_tied_at_20_cut": 161.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 6.0,
+     "tied_at_20_cut": 6.0,
+     "plan_tied_at_10_cut": 29.0,
+     "plan_tied_at_20_cut": 39.0
+    }
+   }
+  ],
+  "bands_on_the_whole_plan": {
+   "model": {
+    "all": {
+     "labelled_activities": 6397,
+     "grew_rate": 0.431,
+     "share_flagged": 0.364,
+     "high": {
+      "share_of_labelled": 0.21,
+      "grew_rate": 0.586,
+      "median_ratio_to_project_rate": 1.0,
+      "projects_with_the_band": 30
+     },
+     "medium": {
+      "share_of_labelled": 0.154,
+      "grew_rate": 0.473,
+      "median_ratio_to_project_rate": 1.13,
+      "projects_with_the_band": 30
+     },
+     "low": {
+      "share_of_labelled": 0.636,
+      "grew_rate": 0.369,
+      "median_ratio_to_project_rate": 0.94,
+      "projects_with_the_band": 31
+     }
+    },
+    "dslib": {
+     "labelled_activities": 1564,
+     "grew_rate": 0.131,
+     "share_flagged": 0.199,
+     "high": {
+      "share_of_labelled": 0.1,
+      "grew_rate": 0.166,
+      "median_ratio_to_project_rate": 0.97,
+      "projects_with_the_band": 24
+     },
+     "medium": {
+      "share_of_labelled": 0.099,
+      "grew_rate": 0.148,
+      "median_ratio_to_project_rate": 1.07,
+      "projects_with_the_band": 23
+     },
+     "low": {
+      "share_of_labelled": 0.801,
+      "grew_rate": 0.125,
+      "median_ratio_to_project_rate": 0.99,
+      "projects_with_the_band": 24
+     }
+    },
+    "bhd": {
+     "labelled_activities": 4833,
+     "grew_rate": 0.527,
+     "share_flagged": 0.418,
+     "high": {
+      "share_of_labelled": 0.246,
+      "grew_rate": 0.641,
+      "median_ratio_to_project_rate": 1.16,
+      "projects_with_the_band": 6
+     },
+     "medium": {
+      "share_of_labelled": 0.172,
+      "grew_rate": 0.533,
+      "median_ratio_to_project_rate": 1.28,
+      "projects_with_the_band": 7
+     },
+     "low": {
+      "share_of_labelled": 0.582,
+      "grew_rate": 0.478,
+      "median_ratio_to_project_rate": 0.94,
+      "projects_with_the_band": 7
+     }
+    }
+   },
+   "successors": {
+    "all": {
+     "labelled_activities": 6397,
+     "grew_rate": 0.431,
+     "share_flagged": 0.258,
+     "high": {
+      "share_of_labelled": 0.088,
+      "grew_rate": 0.489,
+      "median_ratio_to_project_rate": 0.2,
+      "projects_with_the_band": 30
+     },
+     "medium": {
+      "share_of_labelled": 0.169,
+      "grew_rate": 0.486,
+      "median_ratio_to_project_rate": 0.7,
+      "projects_with_the_band": 28
+     },
+     "low": {
+      "share_of_labelled": 0.742,
+      "grew_rate": 0.411,
+      "median_ratio_to_project_rate": 1.01,
+      "projects_with_the_band": 31
+     }
+    },
+    "dslib": {
+     "labelled_activities": 1564,
+     "grew_rate": 0.131,
+     "share_flagged": 0.199,
+     "high": {
+      "share_of_labelled": 0.1,
+      "grew_rate": 0.146,
+      "median_ratio_to_project_rate": 0.0,
+      "projects_with_the_band": 24
+     },
+     "medium": {
+      "share_of_labelled": 0.099,
+      "grew_rate": 0.129,
+      "median_ratio_to_project_rate": 0.0,
+      "projects_with_the_band": 23
+     },
+     "low": {
+      "share_of_labelled": 0.801,
+      "grew_rate": 0.129,
+      "median_ratio_to_project_rate": 1.05,
+      "projects_with_the_band": 24
+     }
+    },
+    "bhd": {
+     "labelled_activities": 4833,
+     "grew_rate": 0.527,
+     "share_flagged": 0.277,
+     "high": {
+      "share_of_labelled": 0.085,
+      "grew_rate": 0.621,
+      "median_ratio_to_project_rate": 0.84,
+      "projects_with_the_band": 6
+     },
+     "medium": {
+      "share_of_labelled": 0.192,
+      "grew_rate": 0.545,
+      "median_ratio_to_project_rate": 1.02,
+      "projects_with_the_band": 5
+     },
+     "low": {
+      "share_of_labelled": 0.723,
+      "grew_rate": 0.512,
+      "median_ratio_to_project_rate": 0.99,
+      "projects_with_the_band": 7
+     }
+    }
+   }
+  }
+ },
+ "S2_running_overruns": {
+  "label": "grew_s2",
+  "projects": 32,
+  "labelled_activities": 8139,
+  "eligible_projects": [
+   "dslib::C2013-03",
+   "dslib::C2013-06",
+   "dslib::C2013-08",
+   "dslib::C2014-01",
+   "dslib::C2014-08",
+   "dslib::C2015-04",
+   "dslib::C2015-05",
+   "dslib::C2015-06",
+   "dslib::C2015-29",
+   "own::129 trial",
+   "own::130 TRIAL",
+   "own::CCA R03 dt 24Oct11SC",
+   "own::PORTO MATROUH",
+   "own::rehab-2",
+   "own::update of jungle 20-07-2010"
+  ],
+  "eligible_families": 12,
+  "within_project_auc": {
+   "model": {
+    "all": {
+     "n": 15,
+     "median": 0.5476,
+     "ci95": [
+      0.5098,
+      0.5731
+     ],
+     "activities": 7523
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.5217,
+      "ci95": [
+       0.4836,
+       0.6616
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 6,
+      "median": 0.5697,
+      "ci95": [
+       0.4795,
+       0.622
+      ],
+      "activities": 6564
+     }
+    },
+    "each_family_once": {
+     "n": 12,
+     "median": 0.5369,
+     "ci95": [
+      0.5095,
+      0.5697
+     ]
+    }
+   },
+   "duration": {
+    "all": {
+     "n": 15,
+     "median": 0.5608,
+     "ci95": [
+      0.4894,
+      0.6103
+     ],
+     "activities": 7523
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.5608,
+      "ci95": [
+       0.4788,
+       0.6754
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 6,
+      "median": 0.5503,
+      "ci95": [
+       0.4003,
+       0.6211
+      ],
+      "activities": 6564
+     }
+    },
+    "each_family_once": {
+     "n": 12,
+     "median": 0.5637,
+     "ci95": [
+      0.5057,
+      0.6211
+     ]
+    }
+   },
+   "successors": {
+    "all": {
+     "n": 15,
+     "median": 0.546,
+     "ci95": [
+      0.4856,
+      0.5859
+     ],
+     "activities": 7523
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.5372,
+      "ci95": [
+       0.4766,
+       0.6744
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 6,
+      "median": 0.5659,
+      "ci95": [
+       0.4577,
+       0.6457
+      ],
+      "activities": 6564
+     }
+    },
+    "each_family_once": {
+     "n": 12,
+     "median": 0.5312,
+     "ci95": [
+      0.4811,
+      0.5784
+     ]
+    }
+   },
+   "project_only": {
+    "all": {
+     "n": 15,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "activities": 7523
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 6,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 6564
+     }
+    },
+    "each_family_once": {
+     "n": 12,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "source": {
+    "all": {
+     "n": 15,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "activities": 7523
+    },
+    "by_source": {
+     "dslib": {
+      "n": 9,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 959
+     },
+     "bhd": {
+      "n": 6,
+      "median": 0.5,
+      "ci95": [
+       0.5,
+       0.5
+      ],
+      "activities": 6564
+     }
+    },
+    "each_family_once": {
+     "n": 12,
+     "median": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  "rule": {
+   "chosen": "duration",
+   "medians": {
+    "successors": 0.546,
+    "duration": 0.5608
+   },
+   "how": "higher median within-project AUC of the two rules; number of successors if equal"
+  },
+  "gate": {
+   "passes": false,
+   "a_model_lower_bound_above_0.5": true,
+   "a_model_median": 0.5476,
+   "a_model_ci95": [
+    0.5098,
+    0.5731
+   ],
+   "b_paired_lower_bound_above_0": false,
+   "b_median_diff": 0.005,
+   "b_ci95": [
+    -0.0373,
+    0.0475
+   ],
+   "b_projects_model_better": 8,
+   "n_projects": 15
+  },
+  "gate_as_written_on_2_12_description_only": {
+   "what": "the unpaired wording that the entry of 16.12.2026 replaced: the lower bound of the model's interval above 0.5 and above the median of the strongest of the four baselines",
+   "strongest_baseline": "duration",
+   "its_median": 0.5608,
+   "model_lower_bound": 0.5098,
+   "would_pass": false
+  },
+  "paired": {
+   "model - successors": {
+    "projects": {
+     "n": 15,
+     "median_diff": -0.0126,
+     "ci95": [
+      -0.037,
+      0.0496
+     ],
+     "a_better": 7,
+     "equal": 0
+    },
+    "each_family_once": {
+     "n": 12,
+     "median_diff": 0.0071,
+     "ci95": [
+      -0.0305,
+      0.058
+     ],
+     "a_better": 6,
+     "equal": 0
+    }
+   },
+   "model - duration": {
+    "projects": {
+     "n": 15,
+     "median_diff": 0.005,
+     "ci95": [
+      -0.0373,
+      0.0475
+     ],
+     "a_better": 8,
+     "equal": 0
+    },
+    "each_family_once": {
+     "n": 12,
+     "median_diff": 0.0023,
+     "ci95": [
+      -0.0423,
+      0.0432
+     ],
+     "a_better": 6,
+     "equal": 0
+    }
+   }
+  },
+  "selection": {
+   "splits": 50,
+   "by_algorithm": {
+    "rf": 21,
+    "lr": 16,
+    "xgb": 13
+   },
+   "by_feature_version": {
+    "A": 47,
+    "B": 3
+   },
+   "by_candidate": {
+    "lr|A|C=0.01": 15,
+    "rf|A|min_samples_leaf=20,max_depth=None": 10,
+    "rf|A|min_samples_leaf=20,max_depth=4": 8,
+    "xgb|A|max_depth=3,min_child_weight=20": 6,
+    "rf|B|min_samples_leaf=20,max_depth=None": 2,
+    "xgb|A|max_depth=2,min_child_weight=5": 2,
+    "xgb|A|max_depth=4,min_child_weight=20": 2,
+    "xgb|A|max_depth=2,min_child_weight=20": 2,
+    "lr|A|C=0.1": 1,
+    "rf|A|min_samples_leaf=5,max_depth=None": 1,
+    "xgb|B|max_depth=2,min_child_weight=20": 1
+   },
+   "inner_score_chosen_median": 0.5981,
+   "inner_score_best_median": 0.6072,
+   "candidates_within_tie_of_best_median": 3.0
+  },
+  "pooled_auc_median_over_splits": {
+   "model": {
+    "all": 0.5895,
+    "dslib": 0.5186,
+    "bhd": 0.62
+   },
+   "duration": {
+    "all": 0.598,
+    "dslib": 0.5483,
+    "bhd": 0.6114
+   },
+   "successors": {
+    "all": 0.5545,
+    "dslib": 0.511,
+    "bhd": 0.5476
+   },
+   "project_only": {
+    "all": 0.5436,
+    "dslib": 0.5375,
+    "bhd": 0.5
+   },
+   "source": {
+    "all": 0.528,
+    "dslib": 0.5,
+    "bhd": 0.5
+   }
+  },
+  "calibration_report_only": {
+   "dslib": {
+    "mean_predicted_calibrated": 0.521,
+    "mean_predicted_uncalibrated": 0.389,
+    "observed_rate": 0.205
+   },
+   "bhd": {
+    "mean_predicted_calibrated": 0.548,
+    "mean_predicted_uncalibrated": 0.588,
+    "observed_rate": 0.729
+   }
+  },
+  "top10_per_project": [
+   {
+    "project": "dslib::C2013-03",
+    "source": "dslib",
+    "labelled": 55,
+    "plan_activities": 55,
+    "eligible": true,
+    "grew_rate": 0.291,
+    "model": {
+     "top10_grew_rate": 0.167,
+     "lift": 0.57,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.167,
+     "lift": 0.57,
+     "tied_at_10_cut": 8.0,
+     "tied_at_20_cut": 47.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 47.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-04",
+    "source": "dslib",
+    "labelled": 252,
+    "plan_activities": 252,
+    "eligible": false,
+    "grew_rate": 0.016,
+    "model": {
+     "top10_grew_rate": 0.052,
+     "lift": 3.28,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.04,
+     "lift": 2.52,
+     "tied_at_10_cut": 29.0,
+     "tied_at_20_cut": 32.0,
+     "plan_tied_at_10_cut": 29.0,
+     "plan_tied_at_20_cut": 32.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.12,
+     "lift": 7.56,
+     "tied_at_10_cut": 20.0,
+     "tied_at_20_cut": 28.0,
+     "plan_tied_at_10_cut": 20.0,
+     "plan_tied_at_20_cut": 28.0
+    }
+   },
+   {
+    "project": "dslib::C2013-06",
+    "source": "dslib",
+    "labelled": 275,
+    "plan_activities": 275,
+    "eligible": true,
+    "grew_rate": 0.178,
+    "model": {
+     "top10_grew_rate": 0.143,
+     "lift": 0.8,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.071,
+     "lift": 0.4,
+     "tied_at_10_cut": 21.0,
+     "tied_at_20_cut": 50.0,
+     "plan_tied_at_10_cut": 21.0,
+     "plan_tied_at_20_cut": 50.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.143,
+     "lift": 0.8,
+     "tied_at_10_cut": 8.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-07",
+    "source": "dslib",
+    "labelled": 46,
+    "plan_activities": 46,
+    "eligible": false,
+    "grew_rate": 0.087,
+    "model": {
+     "top10_grew_rate": 0.24,
+     "lift": 2.76,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.4,
+     "lift": 4.6,
+     "tied_at_10_cut": 8.0,
+     "tied_at_20_cut": 8.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 8.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.4,
+     "lift": 4.6,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 5.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 5.0
+    }
+   },
+   {
+    "project": "dslib::C2013-08",
+    "source": "dslib",
+    "labelled": 41,
+    "plan_activities": 41,
+    "eligible": true,
+    "grew_rate": 0.244,
+    "model": {
+     "top10_grew_rate": 0.75,
+     "lift": 3.08,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.75,
+     "lift": 3.08,
+     "tied_at_10_cut": 7.0,
+     "tied_at_20_cut": 7.0,
+     "plan_tied_at_10_cut": 7.0,
+     "plan_tied_at_20_cut": 7.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.75,
+     "lift": 3.08,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2013-12",
+    "source": "dslib",
+    "labelled": 27,
+    "plan_activities": 27,
+    "eligible": false,
+    "grew_rate": 0.296,
+    "model": {
+     "top10_grew_rate": 0.2,
+     "lift": 0.68,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.6,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.6
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 1.12,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 3.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 3.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-15",
+    "source": "dslib",
+    "labelled": 17,
+    "plan_activities": 17,
+    "eligible": false,
+    "grew_rate": 0.176,
+    "model": {
+     "top10_grew_rate": 0.25,
+     "lift": 1.42,
+     "tied_at_10_cut": 0.9,
+     "tied_at_20_cut": 0.6,
+     "plan_tied_at_10_cut": 0.9,
+     "plan_tied_at_20_cut": 0.6
+    },
+    "successors": {
+     "top10_grew_rate": 1.0,
+     "lift": 5.67,
+     "tied_at_10_cut": 7.0,
+     "tied_at_20_cut": 7.0,
+     "plan_tied_at_10_cut": 7.0,
+     "plan_tied_at_20_cut": 7.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2013-16",
+    "source": "dslib",
+    "labelled": 7,
+    "plan_activities": 7,
+    "eligible": false,
+    "grew_rate": 0.429,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2014-01",
+    "source": "dslib",
+    "labelled": 41,
+    "plan_activities": 41,
+    "eligible": true,
+    "grew_rate": 0.171,
+    "model": {
+     "top10_grew_rate": 0.075,
+     "lift": 0.44,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 2.93,
+     "tied_at_10_cut": 11.0,
+     "tied_at_20_cut": 11.0,
+     "plan_tied_at_10_cut": 11.0,
+     "plan_tied_at_20_cut": 11.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.25,
+     "lift": 1.46,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2014-05",
+    "source": "dslib",
+    "labelled": 25,
+    "plan_activities": 25,
+    "eligible": false,
+    "grew_rate": 0.44,
+    "model": {
+     "top10_grew_rate": 0.45,
+     "lift": 1.02,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.14,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2014-06",
+    "source": "dslib",
+    "labelled": 29,
+    "plan_activities": 29,
+    "eligible": false,
+    "grew_rate": 0.31,
+    "model": {
+     "top10_grew_rate": 0.6,
+     "lift": 1.93,
+     "tied_at_10_cut": 0.4,
+     "tied_at_20_cut": 0.4,
+     "plan_tied_at_10_cut": 0.4,
+     "plan_tied_at_20_cut": 0.4
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 1.07,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 4.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 3.22,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 3.0
+    }
+   },
+   {
+    "project": "dslib::C2014-07",
+    "source": "dslib",
+    "labelled": 25,
+    "plan_activities": 25,
+    "eligible": false,
+    "grew_rate": 0.6,
+    "model": {
+     "top10_grew_rate": 0.9,
+     "lift": 1.5,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.67,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2014-08",
+    "source": "dslib",
+    "labelled": 39,
+    "plan_activities": 39,
+    "eligible": true,
+    "grew_rate": 0.538,
+    "model": {
+     "top10_grew_rate": 0.45,
+     "lift": 0.84,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 0.93,
+     "tied_at_10_cut": 13.0,
+     "tied_at_20_cut": 13.0,
+     "plan_tied_at_10_cut": 13.0,
+     "plan_tied_at_20_cut": 13.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.86,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 13.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 13.0
+    }
+   },
+   {
+    "project": "dslib::C2015-01",
+    "source": "dslib",
+    "labelled": 27,
+    "plan_activities": 27,
+    "eligible": false,
+    "grew_rate": 0.37,
+    "model": {
+     "top10_grew_rate": 0.2,
+     "lift": 0.54,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 17.0,
+     "tied_at_20_cut": 17.0,
+     "plan_tied_at_10_cut": 17.0,
+     "plan_tied_at_20_cut": 17.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 4.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2015-04",
+    "source": "dslib",
+    "labelled": 56,
+    "plan_activities": 56,
+    "eligible": true,
+    "grew_rate": 0.161,
+    "model": {
+     "top10_grew_rate": 0.183,
+     "lift": 1.14,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 3.11,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 35.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 35.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 55.0,
+     "tied_at_20_cut": 55.0,
+     "plan_tied_at_10_cut": 55.0,
+     "plan_tied_at_20_cut": 55.0
+    }
+   },
+   {
+    "project": "dslib::C2015-05",
+    "source": "dslib",
+    "labelled": 64,
+    "plan_activities": 64,
+    "eligible": true,
+    "grew_rate": 0.172,
+    "model": {
+     "top10_grew_rate": 0.1,
+     "lift": 0.58,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 1.94,
+     "tied_at_10_cut": 10.0,
+     "tied_at_20_cut": 41.0,
+     "plan_tied_at_10_cut": 10.0,
+     "plan_tied_at_20_cut": 41.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 60.0,
+     "tied_at_20_cut": 60.0,
+     "plan_tied_at_10_cut": 60.0,
+     "plan_tied_at_20_cut": 60.0
+    }
+   },
+   {
+    "project": "dslib::C2015-06",
+    "source": "dslib",
+    "labelled": 184,
+    "plan_activities": 184,
+    "eligible": true,
+    "grew_rate": 0.114,
+    "model": {
+     "top10_grew_rate": 0.383,
+     "lift": 3.36,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.7,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.7
+    },
+    "successors": {
+     "top10_grew_rate": 0.333,
+     "lift": 2.92,
+     "tied_at_10_cut": 27.0,
+     "tied_at_20_cut": 126.0,
+     "plan_tied_at_10_cut": 27.0,
+     "plan_tied_at_20_cut": 126.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.278,
+     "lift": 2.43,
+     "tied_at_10_cut": 69.0,
+     "tied_at_20_cut": 69.0,
+     "plan_tied_at_10_cut": 69.0,
+     "plan_tied_at_20_cut": 69.0
+    }
+   },
+   {
+    "project": "dslib::C2015-29",
+    "source": "dslib",
+    "labelled": 204,
+    "plan_activities": 204,
+    "eligible": true,
+    "grew_rate": 0.279,
+    "model": {
+     "top10_grew_rate": 0.285,
+     "lift": 1.02,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.3,
+     "lift": 1.07,
+     "tied_at_10_cut": 39.0,
+     "tied_at_20_cut": 39.0,
+     "plan_tied_at_10_cut": 39.0,
+     "plan_tied_at_20_cut": 39.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.3,
+     "lift": 1.07,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2015-31",
+    "source": "dslib",
+    "labelled": 29,
+    "plan_activities": 29,
+    "eligible": false,
+    "grew_rate": 0.069,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 3.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 3.0,
+     "plan_tied_at_20_cut": 4.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2015-35",
+    "source": "dslib",
+    "labelled": 10,
+    "plan_activities": 10,
+    "eligible": false,
+    "grew_rate": 0.6,
+    "model": {
+     "top10_grew_rate": 0.6,
+     "lift": 1.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.67,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 3.0
+    }
+   },
+   {
+    "project": "dslib::C2016-27",
+    "source": "dslib",
+    "labelled": 16,
+    "plan_activities": 16,
+    "eligible": false,
+    "grew_rate": 0.625,
+    "model": {
+     "top10_grew_rate": 0.55,
+     "lift": 0.88,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 0.8,
+     "tied_at_10_cut": 5.0,
+     "tied_at_20_cut": 5.0,
+     "plan_tied_at_10_cut": 5.0,
+     "plan_tied_at_20_cut": 5.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2016-28",
+    "source": "dslib",
+    "labelled": 19,
+    "plan_activities": 19,
+    "eligible": false,
+    "grew_rate": 0.474,
+    "model": {
+     "top10_grew_rate": 0.45,
+     "lift": 0.95,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.06,
+     "tied_at_10_cut": 17.0,
+     "tied_at_20_cut": 17.0,
+     "plan_tied_at_10_cut": 17.0,
+     "plan_tied_at_20_cut": 17.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.06,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 5.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 5.0
+    }
+   },
+   {
+    "project": "dslib::C2016-33",
+    "source": "dslib",
+    "labelled": 23,
+    "plan_activities": 23,
+    "eligible": false,
+    "grew_rate": 0.435,
+    "model": {
+     "top10_grew_rate": 0.4,
+     "lift": 0.92,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 10.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 10.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.15,
+     "tied_at_10_cut": 3.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 3.0,
+     "plan_tied_at_20_cut": 0.0
+    }
+   },
+   {
+    "project": "dslib::C2016-34",
+    "source": "dslib",
+    "labelled": 23,
+    "plan_activities": 23,
+    "eligible": false,
+    "grew_rate": 0.478,
+    "model": {
+     "top10_grew_rate": 0.2,
+     "lift": 0.42,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.5,
+     "lift": 1.05,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "dslib::C2023-01",
+    "source": "dslib",
+    "labelled": 30,
+    "plan_activities": 30,
+    "eligible": false,
+    "grew_rate": 0.133,
+    "model": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 1.4,
+     "tied_at_20_cut": 1.3,
+     "plan_tied_at_10_cut": 1.4,
+     "plan_tied_at_20_cut": 1.3
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 9.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 9.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.667,
+     "lift": 5.0,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 3.0
+    }
+   },
+   {
+    "project": "own::129 trial",
+    "source": "own",
+    "labelled": 870,
+    "plan_activities": 2016,
+    "eligible": true,
+    "grew_rate": 0.648,
+    "model": {
+     "top10_grew_rate": 0.771,
+     "lift": 1.19,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.2,
+     "plan_tied_at_20_cut": 0.6
+    },
+    "successors": {
+     "top10_grew_rate": 0.908,
+     "lift": 1.4,
+     "tied_at_10_cut": 230.0,
+     "tied_at_20_cut": 230.0,
+     "plan_tied_at_10_cut": 154.0,
+     "plan_tied_at_20_cut": 600.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.667,
+     "lift": 1.03,
+     "tied_at_10_cut": 11.0,
+     "tied_at_20_cut": 32.0,
+     "plan_tied_at_10_cut": 42.0,
+     "plan_tied_at_20_cut": 73.0
+    }
+   },
+   {
+    "project": "own::130 TRIAL",
+    "source": "own",
+    "labelled": 119,
+    "plan_activities": 382,
+    "eligible": true,
+    "grew_rate": 0.916,
+    "model": {
+     "top10_grew_rate": 0.8,
+     "lift": 0.87,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.917,
+     "lift": 1.0,
+     "tied_at_10_cut": 102.0,
+     "tied_at_20_cut": 102.0,
+     "plan_tied_at_10_cut": 357.0,
+     "plan_tied_at_20_cut": 357.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.75,
+     "lift": 0.82,
+     "tied_at_10_cut": 5.0,
+     "tied_at_20_cut": 3.0,
+     "plan_tied_at_10_cut": 14.0,
+     "plan_tied_at_20_cut": 4.0
+    }
+   },
+   {
+    "project": "own::CCA R03 dt 24Oct11SC",
+    "source": "own",
+    "labelled": 2972,
+    "plan_activities": 15248,
+    "eligible": true,
+    "grew_rate": 0.895,
+    "model": {
+     "top10_grew_rate": 0.935,
+     "lift": 1.04,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 2.9,
+     "plan_tied_at_20_cut": 1.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.912,
+     "lift": 1.02,
+     "tied_at_10_cut": 51.0,
+     "tied_at_20_cut": 152.0,
+     "plan_tied_at_10_cut": 346.0,
+     "plan_tied_at_20_cut": 2238.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.97,
+     "lift": 1.08,
+     "tied_at_10_cut": 17.0,
+     "tied_at_20_cut": 11.0,
+     "plan_tied_at_10_cut": 93.0,
+     "plan_tied_at_20_cut": 381.0
+    }
+   },
+   {
+    "project": "own::PORTO MATROUH",
+    "source": "own",
+    "labelled": 414,
+    "plan_activities": 1057,
+    "eligible": true,
+    "grew_rate": 0.143,
+    "model": {
+     "top10_grew_rate": 0.146,
+     "lift": 1.03,
+     "tied_at_10_cut": 2.0,
+     "tied_at_20_cut": 0.8,
+     "plan_tied_at_10_cut": 2.0,
+     "plan_tied_at_20_cut": 0.2
+    },
+    "successors": {
+     "top10_grew_rate": 0.024,
+     "lift": 0.17,
+     "tied_at_10_cut": 88.0,
+     "tied_at_20_cut": 88.0,
+     "plan_tied_at_10_cut": 209.0,
+     "plan_tied_at_20_cut": 209.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.024,
+     "lift": 0.17,
+     "tied_at_10_cut": 26.0,
+     "tied_at_20_cut": 26.0,
+     "plan_tied_at_10_cut": 53.0,
+     "plan_tied_at_20_cut": 62.0
+    }
+   },
+   {
+    "project": "own::Update 01-09-2010",
+    "source": "own",
+    "labelled": 11,
+    "plan_activities": 58,
+    "eligible": false,
+    "grew_rate": 0.182,
+    "model": {
+     "top10_grew_rate": 0.9,
+     "lift": 4.95,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 0.0,
+     "plan_tied_at_20_cut": 0.3
+    },
+    "successors": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 4.0,
+     "tied_at_20_cut": 4.0,
+     "plan_tied_at_10_cut": 18.0,
+     "plan_tied_at_20_cut": 18.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.0,
+     "lift": 0.0,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 0.0,
+     "plan_tied_at_10_cut": 8.0,
+     "plan_tied_at_20_cut": 5.0
+    }
+   },
+   {
+    "project": "own::rehab-2",
+    "source": "own",
+    "labelled": 2157,
+    "plan_activities": 6973,
+    "eligible": true,
+    "grew_rate": 0.639,
+    "model": {
+     "top10_grew_rate": 0.744,
+     "lift": 1.16,
+     "tied_at_10_cut": 1.0,
+     "tied_at_20_cut": 0.2,
+     "plan_tied_at_10_cut": 0.4,
+     "plan_tied_at_20_cut": 1.4
+    },
+    "successors": {
+     "top10_grew_rate": 0.602,
+     "lift": 0.94,
+     "tied_at_10_cut": 913.0,
+     "tied_at_20_cut": 913.0,
+     "plan_tied_at_10_cut": 447.0,
+     "plan_tied_at_20_cut": 1808.0
+    },
+    "duration": {
+     "top10_grew_rate": 0.569,
+     "lift": 0.89,
+     "tied_at_10_cut": 90.0,
+     "tied_at_20_cut": 170.0,
+     "plan_tied_at_10_cut": 251.0,
+     "plan_tied_at_20_cut": 309.0
+    }
+   },
+   {
+    "project": "own::update of jungle 20-07-2010",
+    "source": "own",
+    "labelled": 32,
+    "plan_activities": 843,
+    "eligible": true,
+    "grew_rate": 0.688,
+    "model": {
+     "top10_grew_rate": 0.833,
+     "lift": 1.21,
+     "tied_at_10_cut": 0.2,
+     "tied_at_20_cut": 0.5,
+     "plan_tied_at_10_cut": 5.1,
+     "plan_tied_at_20_cut": 3.3
+    },
+    "successors": {
+     "top10_grew_rate": 0.667,
+     "lift": 0.97,
+     "tied_at_10_cut": 32.0,
+     "tied_at_20_cut": 32.0,
+     "plan_tied_at_10_cut": 161.0,
+     "plan_tied_at_20_cut": 161.0
+    },
+    "duration": {
+     "top10_grew_rate": 1.0,
+     "lift": 1.45,
+     "tied_at_10_cut": 0.0,
+     "tied_at_20_cut": 8.0,
+     "plan_tied_at_10_cut": 29.0,
+     "plan_tied_at_20_cut": 39.0
+    }
+   }
+  ],
+  "bands_on_the_whole_plan": {
+   "model": {
+    "all": {
+     "labelled_activities": 8139,
+     "grew_rate": 0.628,
+     "share_flagged": 0.245,
+     "high": {
+      "share_of_labelled": 0.131,
+      "grew_rate": 0.707,
+      "median_ratio_to_project_rate": 1.01,
+      "projects_with_the_band": 32
+     },
+     "medium": {
+      "share_of_labelled": 0.115,
+      "grew_rate": 0.672,
+      "median_ratio_to_project_rate": 1.0,
+      "projects_with_the_band": 31
+     },
+     "low": {
+      "share_of_labelled": 0.755,
+      "grew_rate": 0.608,
+      "median_ratio_to_project_rate": 1.0,
+      "projects_with_the_band": 32
+     }
+    },
+    "dslib": {
+     "labelled_activities": 1564,
+     "grew_rate": 0.205,
+     "share_flagged": 0.199,
+     "high": {
+      "share_of_labelled": 0.1,
+      "grew_rate": 0.235,
+      "median_ratio_to_project_rate": 0.92,
+      "projects_with_the_band": 25
+     },
+     "medium": {
+      "share_of_labelled": 0.099,
+      "grew_rate": 0.187,
+      "median_ratio_to_project_rate": 0.94,
+      "projects_with_the_band": 24
+     },
+     "low": {
+      "share_of_labelled": 0.801,
+      "grew_rate": 0.203,
+      "median_ratio_to_project_rate": 1.02,
+      "projects_with_the_band": 25
+     }
+    },
+    "bhd": {
+     "labelled_activities": 6575,
+     "grew_rate": 0.729,
+     "share_flagged": 0.256,
+     "high": {
+      "share_of_labelled": 0.138,
+      "grew_rate": 0.789,
+      "median_ratio_to_project_rate": 1.09,
+      "projects_with_the_band": 7
+     },
+     "medium": {
+      "share_of_labelled": 0.118,
+      "grew_rate": 0.769,
+      "median_ratio_to_project_rate": 1.18,
+      "projects_with_the_band": 7
+     },
+     "low": {
+      "share_of_labelled": 0.744,
+      "grew_rate": 0.712,
+      "median_ratio_to_project_rate": 0.96,
+      "projects_with_the_band": 7
+     }
+    }
+   },
+   "duration": {
+    "all": {
+     "labelled_activities": 8139,
+     "grew_rate": 0.628,
+     "share_flagged": 0.214,
+     "high": {
+      "share_of_labelled": 0.133,
+      "grew_rate": 0.708,
+      "median_ratio_to_project_rate": 1.03,
+      "projects_with_the_band": 32
+     },
+     "medium": {
+      "share_of_labelled": 0.08,
+      "grew_rate": 0.637,
+      "median_ratio_to_project_rate": 0.91,
+      "projects_with_the_band": 31
+     },
+     "low": {
+      "share_of_labelled": 0.786,
+      "grew_rate": 0.614,
+      "median_ratio_to_project_rate": 0.99,
+      "projects_with_the_band": 32
+     }
+    },
+    "dslib": {
+     "labelled_activities": 1564,
+     "grew_rate": 0.205,
+     "share_flagged": 0.199,
+     "high": {
+      "share_of_labelled": 0.1,
+      "grew_rate": 0.255,
+      "median_ratio_to_project_rate": 1.07,
+      "projects_with_the_band": 25
+     },
+     "medium": {
+      "share_of_labelled": 0.099,
+      "grew_rate": 0.181,
+      "median_ratio_to_project_rate": 0.73,
+      "projects_with_the_band": 24
+     },
+     "low": {
+      "share_of_labelled": 0.801,
+      "grew_rate": 0.201,
+      "median_ratio_to_project_rate": 1.02,
+      "projects_with_the_band": 25
+     }
+    },
+    "bhd": {
+     "labelled_activities": 6575,
+     "grew_rate": 0.729,
+     "share_flagged": 0.217,
+     "high": {
+      "share_of_labelled": 0.141,
+      "grew_rate": 0.785,
+      "median_ratio_to_project_rate": 0.87,
+      "projects_with_the_band": 7
+     },
+     "medium": {
+      "share_of_labelled": 0.076,
+      "grew_rate": 0.779,
+      "median_ratio_to_project_rate": 1.21,
+      "projects_with_the_band": 7
+     },
+     "low": {
+      "share_of_labelled": 0.783,
+      "grew_rate": 0.715,
+      "median_ratio_to_project_rate": 0.98,
+      "projects_with_the_band": 7
+     }
+    }
+   }
+  }
+ },
+ "final_model": {
+  "candidate": "rf|A|min_samples_leaf=20,max_depth=4",
+  "algorithm": "rf",
+  "feature_version": "A",
+  "features": [
+   "planned_duration_days",
+   "rel_position",
+   "n_pred",
+   "n_succ",
+   "upstream_cnt",
+   "downstream_cnt"
+  ],
+  "trained_on": {
+   "projects": 32,
+   "activities": 6408
+  },
+  "inner_score_chosen": 0.603,
+  "inner_score_best": 0.6162,
+  "inner_scores": {
+   "lr|A|C=0.01": 0.5503,
+   "lr|A|C=0.1": 0.5633,
+   "lr|A|C=1.0": 0.565,
+   "lr|B|C=0.01": 0.5049,
+   "lr|B|C=0.1": 0.4981,
+   "lr|B|C=1.0": 0.4975,
+   "rf|A|min_samples_leaf=20,max_depth=4": 0.603,
+   "rf|A|min_samples_leaf=20,max_depth=None": 0.6085,
+   "rf|A|min_samples_leaf=5,max_depth=4": 0.5997,
+   "rf|A|min_samples_leaf=5,max_depth=None": 0.595,
+   "rf|B|min_samples_leaf=20,max_depth=4": 0.5343,
+   "rf|B|min_samples_leaf=20,max_depth=None": 0.5206,
+   "rf|B|min_samples_leaf=5,max_depth=4": 0.5556,
+   "rf|B|min_samples_leaf=5,max_depth=None": 0.501,
+   "xgb|A|max_depth=2,min_child_weight=20": 0.6162,
+   "xgb|A|max_depth=2,min_child_weight=5": 0.5789,
+   "xgb|A|max_depth=3,min_child_weight=20": 0.6055,
+   "xgb|A|max_depth=3,min_child_weight=5": 0.5714,
+   "xgb|A|max_depth=4,min_child_weight=20": 0.5912,
+   "xgb|A|max_depth=4,min_child_weight=5": 0.5552,
+   "xgb|B|max_depth=2,min_child_weight=20": 0.5361,
+   "xgb|B|max_depth=2,min_child_weight=5": 0.5305,
+   "xgb|B|max_depth=3,min_child_weight=20": 0.5577,
+   "xgb|B|max_depth=3,min_child_weight=5": 0.5406,
+   "xgb|B|max_depth=4,min_child_weight=20": 0.5428,
+   "xgb|B|max_depth=4,min_child_weight=5": 0.5166
+  },
+  "candidates_within_tie_of_best": [
+   "rf|A|min_samples_leaf=20,max_depth=4",
+   "rf|A|min_samples_leaf=20,max_depth=None",
+   "rf|A|min_samples_leaf=5,max_depth=4",
+   "xgb|A|max_depth=2,min_child_weight=20",
+   "xgb|A|max_depth=3,min_child_weight=20"
+  ],
+  "file": "e3_final_model.joblib",
+  "note": "the selection procedure run once on all the development projects; never refitted"
+ }
+}
