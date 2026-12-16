@@ -99,7 +99,11 @@ export default function RoomView({ zone, zones, onNavigate, onExit }) {
   const idxInWing = sameWing.findIndex((z) => z.id === zone.id);
   const up = sameWing[idxInWing + 1];
   const down = sameWing[idxInWing - 1];
-  const across = zones.find((z) => z.floor === zone.floor && z.zoneIndex !== zone.zoneIndex);
+  // The next zone on the same floor, or the previous one at the end of the row
+  // (with two wings this is simply the other wing, as before).
+  const across =
+    zones.find((z) => z.floor === zone.floor && z.zoneIndex === zone.zoneIndex + 1)
+    ?? zones.find((z) => z.floor === zone.floor && z.zoneIndex === zone.zoneIndex - 1);
 
   return (
     <div style={{ position: 'relative', height: '100%' }} dir="rtl">
