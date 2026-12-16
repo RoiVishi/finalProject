@@ -57,9 +57,9 @@ DATES = ["target_start_date", "target_end_date", "act_start_date", "act_end_date
 
 
 # ---------------------------------------------------------------- raw BHD
-def read_bhd(project: str) -> pd.DataFrame:
+def read_bhd(project: str, raw_dir: Path = RAW_BHD) -> pd.DataFrame:
     def table(name):
-        t = pd.read_csv(RAW_BHD / project / f"{name}.csv", encoding="utf-8", encoding_errors="replace",
+        t = pd.read_csv(Path(raw_dir) / project / f"{name}.csv", encoding="utf-8", encoding_errors="replace",
                         on_bad_lines="skip", low_memory=False)
         t.columns = [c.strip().lower() for c in t.columns]
         return t
