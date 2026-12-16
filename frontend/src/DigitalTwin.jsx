@@ -10,11 +10,11 @@ import React, { useEffect, useMemo, useRef, useState, Suspense } from 'react';
 import * as THREE from 'three';
 import { RoomSet } from './furniture.jsx';
 import { floorY, partitionXs, widthAt, zoneCenterX, zoneSide, zoneWidth } from './twin/geometry.js';
-import { RISK_COLORS, RISK_LABELS_HE, RISK_TITLE_HE } from './ar/riskBands.js';
+import { RISK_LABELS_HE, RISK_TITLE_HE, colorFor, hasBand } from './ar/riskBands.js';
 
 // AR-4 / PRED-11: the risk colour scale has exactly one definition, shared
-// with the AR renderer. Changing a colour or a band there changes both views.
-const COLORS = RISK_COLORS;
+// with the AR renderer (ar/riskBands.js, colorFor). Changing a colour or a band
+// there changes both views.
 const WINGS = ['מזרח', 'מערב'];
 const ROOM_TYPES = ['living', 'bedroom', 'dining', 'office'];
 
@@ -274,7 +274,7 @@ function ZoneHotspot({ spec, zone, selected, hovered, onHover, onSelect }) {
   const cx = zoneCenterX(spec, zone.floor, zone.zoneIndex);
   const y = floorY(spec, zone.floor) + FH / 2;
   const side = zoneSide(spec, zone.zoneIndex);
-  const color = COLORS[zone.risk];
+  const color = colorFor(zone.risk);
   const opacity = selected ? 0.01 : hovered ? 0.28 : 0.08;
   return (
     <group>
@@ -318,7 +318,7 @@ function ZoneHotspot({ spec, zone, selected, hovered, onHover, onSelect }) {
             }}
           >
             {zone.label}
-            {zone.prob != null ? ` · ${RISK_TITLE_HE}: ${RISK_LABELS_HE[zone.risk]}` : ''}
+            {hasBand(zone.risk) ? ` · ${RISK_TITLE_HE}: ${RISK_LABELS_HE[zone.risk]}` : ''}
           </div>
         </Html>
       )}
@@ -496,7 +496,7 @@ function CameraDirector({ spec, selected, controls }) {
   return null;
 }
 
-function DigitalTwinInner({ spec, selected, onSelect }) {
+function DigitalTwinInner({ spec, zones: liveZones, selected, onSelect }) {
   const controls = useRef();
   const [hoveredId, setHoveredId] = useState(null);
 
@@ -507,7 +507,9 @@ function DigitalTwinInner({ spec, selected, onSelect }) {
     parquet: '/assets/parquet_wood.png',
   });
 
-  const zones = useMemo(() => zonesFor(spec), [spec]);
+  // TWIN-3: a project passes its live zones (twin/liveZones.js); the demo specs
+  // of projects.js still derive theirs from zonesFor().
+  const zones = useMemo(() => liveZones ?? zonesFor(spec), [liveZones, spec]);
   const H = spec.floors * spec.floorHeight;
 
   useEffect(() => {
@@ -563,7 +565,7 @@ function DigitalTwinInner({ spec, selected, onSelect }) {
   );
 }
 
-export default function DigitalTwin({ spec, selected, onSelect }) {
+export default function DigitalTwin({ spec, zones, selected, onSelect }) {
   const H = spec.floors * spec.floorHeight;
   const dist = Math.max(spec.baseWidth * 2.2, H * 1.2);
 
@@ -574,7 +576,7 @@ export default function DigitalTwin({ spec, selected, onSelect }) {
       onPointerMissed={() => onSelect(null)}
     >
       <Suspense fallback={null}>
-        <DigitalTwinInner spec={spec} selected={selected} onSelect={onSelect} />
+        <DigitalTwinInner spec={spec} zones={zones} selected={selected} onSelect={onSelect} />
       </Suspense>
     </Canvas>
   );

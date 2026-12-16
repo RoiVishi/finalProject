@@ -1,0 +1,27 @@
+/* TWIN-3 step 2b — the project's Twin tab. Built on the tokens in theme.css. */
+.pt-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+.pt-viewport {
+  position: relative; height: 560px; border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--border); background: linear-gradient(#eef3f8, #dfe7ef);
+}
+.pt-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 84px; }
+.pt-panel { display: flex; flex-direction: column; gap: 12px; }
+.pt-zone-title { font-size: 17px; font-weight: 800; margin: 4px 0 0; }
+.pt-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pt-row {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  text-align: start; font: inherit; color: inherit; cursor: pointer;
+  padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+  border-inline-start: 4px solid var(--border-strong);
+}
+.pt-row:hover { background: #f6f8fa; }
+.pt-row.blocked { border-inline-start-color: var(--warning); }
+.pt-row:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-soft); border-color: var(--primary); }
+.pt-row-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pt-unplaced { color: #9a6a0d; }
+@media (max-width: 900px) {
+  .pt-layout { grid-template-columns: minmax(0, 1fr); }
+  .pt-viewport { height: 420px; }
+  .pt-side { position: static; }
+}

@@ -123,3 +123,16 @@ a.project-card:focus-visible { outline: 3px solid var(--primary-soft); border-co
 .invite-project { font-weight: 700; }
 .invite-actions { display: flex; gap: 8px; }
 .invite-actions .cta, .invite-actions .back-btn { width: auto; padding-inline: 16px; }
+
+/* TWIN-3: Tasks / Twin tabs of the project page. */
+.project-tabs {
+  display: flex; gap: 4px; padding: 4px; align-self: flex-start;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-soft);
+}
+.project-tab {
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--fg); background: none; cursor: pointer;
+  border: 0; border-radius: 9px; padding: 8px 16px;
+}
+.project-tab:hover { background: #f2f5f9; }
+.project-tab.active { background: var(--primary-soft); color: var(--primary); }
+.project-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-soft); }

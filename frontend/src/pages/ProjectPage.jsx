@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { projectsApi } from '../api/projects.js';
 import { tasksApi } from '../api/tasks.js';
 import { useAuth } from '../auth/AuthContext.jsx';
@@ -9,6 +9,9 @@ import TaskList from '../tasks/TaskList.jsx';
 import { defaultView, myRoleIn } from '../tasks/taskView.js';
 import { Alert } from './AuthLayout.jsx';
 import { AppShell, formatDate, useApi } from './AppShell.jsx';
+
+// TWIN-3: the Twin (three.js) is a large chunk, loaded only when its tab is opened.
+const ProjectTwin = React.lazy(() => import('../twin/ProjectTwin.jsx'));
 
 /**
  * Project page: details and layout from GET /projects/:id, then the project's
@@ -38,6 +41,9 @@ export default function ProjectPage({ id }) {
 
   const [view, setView] = useState(null); // { filters, sort } once the role is known
   const [selectedId, setSelectedId] = useState(null);
+  const [tab, setTab] = useState('tasks'); // 'tasks' | 'twin'
+  // From the Twin's zone panel: show the activity in the list.
+  const openTask = (taskId) => { setTab('tasks'); setSelectedId(taskId); };
   useEffect(() => { if (viewer && !view) setView(defaultView(viewer.role)); }, [viewer, view]);
 
   const rows = tasks.data ?? [];
@@ -80,6 +86,27 @@ export default function ProjectPage({ id }) {
             <div className="project-card skeleton" style={{ height: 220 }} />
           )}
           {tasks.data && view && (
+            <div className="project-tabs" role="tablist" aria-label={p.name}>
+              {['tasks', 'twin'].map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === k}
+                  className={`project-tab${tab === k ? ' active' : ''}`}
+                  onClick={() => setTab(k)}
+                >
+                  {t.tabs[k]}
+                </button>
+              ))}
+            </div>
+          )}
+          {tasks.data && view && tab === 'twin' && (
+            <Suspense fallback={<div className="project-card skeleton" style={{ height: 420 }} aria-label={he.twin.loading} />}>
+              <ProjectTwin project={p} zones={zones.data} tasks={rows} viewer={viewer} onOpenTask={openTask} />
+            </Suspense>
+          )}
+          {tasks.data && view && tab === 'tasks' && (
             <div className={`tasks-layout${selected ? ' with-detail' : ''}`}>
               <TaskList
                 tasks={rows}

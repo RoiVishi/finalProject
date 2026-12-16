@@ -18,7 +18,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { LEGEND, RISK_COLORS, RISK_LABELS_HE, RISK_TITLE_HE } from './riskBands.js';
+import { LEGEND, RISK_COLORS, RISK_LABELS_HE, RISK_TITLE_HE, hasBand, riskLabelFor } from './riskBands.js';
 import { panelScale } from './arSizing.js';
 
 const PX = 2.5; // canvas pixels per layout unit — texture crispness
@@ -106,7 +106,7 @@ export function ZonePanel3D({ zone, position, side = 1 }) {
     y += 24;
 
     // v6: show the band, never the percentage (upper bands over-state the observed rate)
-    const level = zone.prob != null ? ({ low: 1, medium: 2, high: 3 }[zone.risk] ?? null) : null;
+    const level = hasBand(zone.risk) ? { low: 1, medium: 2, high: 3 }[zone.risk] : null;
     if (level != null) {
       ctx.fillStyle = 'rgba(255,255,255,0.72)';
       ctx.font = '13px system-ui, Arial';
@@ -129,13 +129,17 @@ export function ZonePanel3D({ zone, position, side = 1 }) {
     } else {
       ctx.fillStyle = 'rgba(255,255,255,0.72)';
       ctx.font = '14px system-ui, Arial';
-      ctx.fillText(RISK_LABELS_HE.unknown, R, y);
+      ctx.fillText(riskLabelFor(zone.risk) || RISK_LABELS_HE.unknown, R, y);
       y += 26;
     }
 
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     ctx.font = '13px system-ui, Arial';
-    (zone.tasks ?? []).slice(0, 3).forEach((t) => {
+    // A live zone lists its activities (twin/liveZones.js); a demo zone its task names.
+    const lines = zone.activities
+      ? zone.activities.map((a) => (a.blocked ? `${a.name} (חסומה)` : a.name))
+      : (zone.tasks ?? []);
+    lines.slice(0, 3).forEach((t) => {
       const line = t.length > 34 ? `${t.slice(0, 33)}…` : t;
       ctx.fillText(`· ${line}`, R, y);
       y += 18;
