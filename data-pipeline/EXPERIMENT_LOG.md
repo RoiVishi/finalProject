@@ -1049,3 +1049,71 @@ Data, folds, features, candidates, selection and tie rule, calibration, the head
 - Whatever E3 shows, the frozen set will give a number for the rule the user sees, and one comparison of the model with that rule.
 
 How this was recorded: her answers are summarised from her Telegram message of 15.12.2026, not quoted. The original text, in Hebrew, is kept in `data-pipeline/advisor/2026-12-15_answer_on_E3_plan.md`. The decisions on the model measured on the frozen set (change 2), on the median of the differences and on the rule in the paired comparison (change 5) are Roi's and Shira's. The text was drafted with an AI assistant (Claude) and is to be read by both students before it is merged.
+
+---
+
+## Code — 16.12.2026 — E3: the script, its tests, and the choices the plan left open (before any run)
+
+**Why this entry.** The plan entry of 2.12.2026 says that the E3 script and its tests come in a separate change. This is that change. Writing the code showed several details that neither the plan nor the entry of 16.12.2026 fixes. They are written here before E3 is run, so that none of them can be chosen after a result.
+
+**What has been run, and what has not.** No model has been fitted on the development data, and the AUC of no rule has been computed on it. Two things were run on the real data, and neither uses a model: the plan table (features and labels of the development projects) and the fold plan (generated once from the list of families). The frozen projects were not read. All the tests use made-up plans.
+
+### What was added
+
+| File | What it does |
+|---|---|
+| `src/e3_features.py` | The six features as they are (version A) and as a percentile inside the project (version B). |
+| `src/e3_dataset.py` | The plan table: every work activity with a planned duration above zero in the 32 development projects, with the labels of the main analysis, of S1 and S2, and the ratio. Writes `outputs/e3_plan_dev.csv` (not in git) and `outputs/e3_dataset_summary.json`. |
+| `src/e3_folds.py` | The fold plan, generated once: `outputs/e3_fold_plan.json` (outer folds, the inner folds of every outer split, and the inner folds of the final model). |
+| `src/e3_metrics.py` | The measures: within-project AUC, the platform's order and bands, ties at a cut-off, the bootstrap, the paired gate, the C-index. |
+| `src/e3_model.py` | The experiment: selection inside the training folds, the baselines, the gate, calibration, the sensitivities, the final model. |
+| `tests/test_e3_*.py` | 52 tests, all on made-up plans (`tests/e3_synthetic.py`). |
+
+`src/e2_data_audit.py`: `read_bhd` takes the folder of the raw tables as an optional argument. Its default is unchanged.
+
+### Facts from the plan table (no model)
+
+- 28,141 plan activities: DSLIB 1,564, all labelled; BHD 26,577, of which 4,844 are labelled (18.2%) and 1,731 are running overruns (the number of D2).
+- **Correction.** The plan entry says that 21% of the BHD work activities are labelled. That is the number of E2 for the 9 building projects. In the 7 development projects, with a planned duration above zero, it is 18.2%.
+- The labelled rows are exactly the 6,408 development rows of corpus v4, with the same six features and the same label. No feature value is missing in any plan activity.
+- Eligible projects: 14 in the main analysis (11 families); 12 with the tolerance label (S1: 7 DSLIB, 5 BHD); 15 with the running overruns (S2: jungle joins); 16 for the C-index (11 DSLIB, 5 BHD). The S1 and C-index counts were compared with `outputs/e2c_eligibility.json`, which other code computed, and agree.
+- The fold plan: 25 families, 5 in every test fold. The eligible projects are not spread evenly: a test fold holds between 0 and 6 of them, and one fold of the third repeat holds none. The plan was generated once and is not regenerated.
+
+### Choices the plan left open
+
+They were proposed while the code was written, and Roi and Shira accept them by merging this entry.
+
+1. **Logistic regression.** Version A: log(1 + x) of the five features other than `rel_position`, after clipping at 0, then every input standardised. Version B: standardised only.
+2. **No imputation.** No feature value is missing in the development plans. The script stops if one appears.
+3. **The Platt curve** is a logistic curve fitted to the log-odds of the chosen candidate's score. One curve for both sources.
+4. **The "project features only" baseline** is XGBoost with the v6 settings, as in E1–E2b.
+5. **Each family once.** A family's value is the median of its eligible projects; in the paired result, the median of its projects' differences.
+6. **Top 10% in two views.** (a) The labelled activities ranked among themselves, as in the top-10% table of E2b. (b) The whole plan ranked as the platform does, with the bands read on the labelled activities. In BHD the two differ, because most of the plan is not labelled. Both use the platform's tie-break. View (b) is where "the share of activities flagged" comes from.
+7. **Cut-offs.** High = the first max(1, round(10% of n)) activities; flagged = the first round(20% of n). Activities still tied after `rel_position` are ordered by task id, only so that the order is the same on every machine.
+8. **Ties at a cut-off.** When the cut-off falls inside a group of activities with the same score, the size of that group is reported, and how many of them are above the cut-off. Otherwise 0.
+9. **Single candidates.** Their results on the outer folds are written for the main analysis only. S1 and S2 run the selection procedure and report the model.
+10. **S4** is read from the main run by leaving rehab-2 out of the summaries. Nothing is retrained.
+11. **S1 and S2 choose the stronger rule again**, inside the sensitivity. The rule the platform shows comes from the main analysis only.
+12. **The C-index** is computed in the main analysis only.
+13. **The gate as written on 2.12.2026** is also reported, as description, so that a reader can see what the unpaired wording would have given.
+14. **The final model** is saved to `outputs/e3_final_model.joblib` and committed, with its checksum in `outputs/e3_final_model.json`. The frozen evaluation will load this file.
+
+### Not done here
+
+- The parity test between the service and `e3_features.py` (plan, section 3). The service does not compute version B yet. The test is needed before a model that uses version B can be served.
+- PRED-23 (the rule under a descriptive name in the service and the interface).
+
+### How to run
+
+```
+python3 src/build_corpus_v4.py      # only if outputs/corpus_v4.csv is missing
+python3 src/e3_dataset.py           # the plan table; a few seconds; needs data_bhd
+python3 -m pytest -q tests          # 116 tests (one needs the ETL outputs)
+python3 src/e3_model.py             # E3: about 15 minutes on 8 cores, an hour on 2
+```
+
+`e3_model.py` writes `outputs/e3_results.json`, `outputs/e3_per_project.csv`, the model file and its checksum. Roi runs it; Shira reruns it and compares the first two files. The bytes of a saved model can differ between machines even when every number agrees, so the checksum is kept in its own file, and the committed model is the one from Roi's run.
+
+**How this was checked.** The tests run on made-up plans: the percentile by hand, the fold plan (no family on both sides, no frozen project), the tie rule, that every inner prediction comes from a model that did not see the family, the guard against frozen projects, the AUC and the C-index by counting pairs, the paired gate on the advisor's example, and the whole procedure end to end. The rules' scores in the end-to-end test are recomputed independently. A dry run on made-up plans with the sizes of the development set gave the timing above. `ruff` passes.
+
+How this entry was written: the code, the tests and this text were written with an AI assistant (Claude). The choices are to be read by both students before the merge; E3 is run only after it.
