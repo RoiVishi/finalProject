@@ -1470,3 +1470,65 @@ python3 -m pytest -q tests/test_e4_cuts.py     # 10 passed
 The committed `outputs/e4_cuts.json` is from a run with an AI assistant on the same input files; Roi reruns the script and the file must come out unchanged.
 
 How this entry was written: the seven decisions are Roi's and Shira's. The counting script, the choices of section 9 and this text were drafted with an AI assistant (Claude) and are to be read by both students before the merge.
+
+---
+
+## Code — 20.12.2026 — E4: the script, its tests, and the choices the plan left open (before any run)
+
+**Why this entry.** The plan entry of 20.12.2026 says that the E4 script and its tests come in a separate change. This is that change. Writing the code showed details that the plan does not fix. They are written here before E4 is run, so that none of them can be chosen after a result.
+
+**What has been run, and what has not.** No model of E4 has been fitted on the development data, and the AUC of no rule has been computed at any time cut. The only thing run on the real data is the count of the plan entry (`src/e4_cuts.py`, no model). The frozen projects were not read. All the tests use made-up projects.
+
+**When it was written.** The script was drafted on 20.12.2026, after the pull request of the plan entry was opened and before it was merged, on made-up data only. It was handed over after the merge. The plan entry was not changed in between.
+
+### What was added
+
+| File | What it does |
+|---|---|
+| `src/e4_asof.py` | The experiment: at every measured cut of `outputs/e4_cuts.json`, the candidate of E3 with and without the project's own finished activities, ten seeds each, the two rules, and the reading rules of sections 7 and 8 of the plan. |
+| `tests/test_e4_asof.py` | 20 tests on made-up projects. |
+| `.gitignore` | `outputs/e4_fixed_cut_activities.csv` is not committed (a table of single activities, for the check by hand). |
+
+The script writes `outputs/e4_results.json` and `outputs/e4_per_cut.csv`, which are committed with the results entry.
+
+### Choices the plan left open
+
+They were proposed while the code was written, and Roi and Shira accept them by merging this entry.
+
+1. **The "new project" model is fitted once per project and seed** and used at every cut of that project. Its training rows do not depend on the cut, so it is the same model.
+2. **The order of the training rows.** The updating model is trained on the rows of the "new project" model in the same order, followed by the project's finished activities in the order of the plan table. A Random Forest depends on the order of its rows, so the order is fixed.
+3. **The difference is taken seed by seed:** updating with seed s minus "new project" with seed s. The mean, the smallest and the largest are over these ten values.
+4. **"Above zero" is strict.** A difference of exactly zero does not count as above zero. Two models that give the same ranking are therefore not "better".
+5. **The AUC of a model at a cut** is the mean of its ten AUCs, one per seed, not the AUC of its mean score.
+6. **Each family once:** the value of F15 is the median of its three projects, as in E3 (code entry of 16.12.2026, choice 5).
+7. **"Above the rule"** compares the mean AUC of a model with the AUC of the number-of-successors rule, strictly.
+8. **The later cuts.** The reading rule of section 8 takes the projects that have more than one measured cut. "The last cut" is the measured cut with the latest tracking period.
+9. **The script does not choose its cuts.** It reads them from `outputs/e4_cuts.json`, recomputes the counts of every cut (finished, running, not started, how many of each grew, and the training rows), and stops if any of them differs from the file or if the tested activities are not an eligible set.
+10. **Numbers in the output files** are rounded to six decimals. The ten AUCs of each model at each cut are kept in `e4_results.json`.
+
+### Guards
+
+Each of these stops the script, and each has a test that breaks it on purpose:
+
+- an activity of the tested project that is not finished at T among the training rows;
+- a project of the tested project's family among the training rows;
+- an activity that has started among the tested activities, or one activity both trained on and tested;
+- a finished activity whose label at T differs from its final label;
+- a frozen project anywhere;
+- a candidate other than the one that E3 committed.
+
+One more test changes the final label of every activity that is not finished at T and checks that no score of either model moves. It is the direct check that nothing from after T reaches a prediction.
+
+### How to run
+
+```
+python3 src/e4_cuts.py --no-write       # the counts of the plan entry; must print the same lines as before
+python3 -m pytest -q tests              # 154 tests
+python3 src/e4_asof.py                  # E4: 250 fits of a small forest, a few minutes
+```
+
+Roi runs it; Shira reruns it and compares `outputs/e4_results.json` and `outputs/e4_per_cut.csv`. For the check by hand of the plan entry (C2015-04 at tracking period 3), `outputs/e4_fixed_cut_activities.csv` lists every activity of the five projects at its fixed cut with its status, its label and its number of successors.
+
+**How this was checked.** The tests run on a made-up set of projects with both sources, a family of three projects and tracking periods. The rules' AUCs in the end-to-end test are recomputed from the plan table alone. The reading rules are tested on numbers written by hand. Eight deliberate errors were put into the script one at a time (running activities trained on, running activities tested, the family kept in training, the final label used, one seed for every fit, seven seeds accepted, the added rows dropped, the difference with the wrong sign); each made a test fail. `ruff` passes.
+
+How this entry was written: the code, the tests and this text were written with an AI assistant (Claude). The choices are to be read by both students before the merge; E4 is run only after it.
