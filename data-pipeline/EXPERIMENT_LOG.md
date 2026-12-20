@@ -1117,3 +1117,118 @@ python3 src/e3_model.py             # E3: about 15 minutes on 8 cores, an hour o
 **How this was checked.** The tests run on made-up plans: the percentile by hand, the fold plan (no family on both sides, no frozen project), the tie rule, that every inner prediction comes from a model that did not see the family, the guard against frozen projects, the AUC and the C-index by counting pairs, the paired gate on the advisor's example, and the whole procedure end to end. The rules' scores in the end-to-end test are recomputed independently. A dry run on made-up plans with the sizes of the development set gave the timing above. `ruff` passes.
 
 How this entry was written: the code, the tests and this text were written with an AI assistant (Claude). The choices are to be read by both students before the merge; E3 is run only after it.
+
+---
+
+## E3 — 16.12.2026 — Results: the model does not pass the gate
+
+**What was run.** `python3 src/e3_model.py`, once, by Roi, on `main` at 0b4d29c (the merge of the E3 code, PR #74), right after that merge: the merge is at 16:58 and the output files were written at 17:13 (Israel time). 10 cores, about 11 minutes. Nothing was changed between the merge and the run, and the run was not repeated. The frozen projects were not read. The outputs are committed as they came out (commit 2637ec6): `outputs/e3_results.json`, `outputs/e3_per_project.csv`, `outputs/e3_final_model.joblib`, `outputs/e3_final_model.json`.
+
+**In one paragraph.** On a project it has not seen, the model does not rank the activities better than a simple rule, and it is not distinguishable from guessing. The gate (PRED-22) fails on both conditions. This is the outcome the plan entry expected. By the reading rules of the plan, the platform shows the simple rule, and the gate, the features, the candidates and the folds are not changed.
+
+### 1. Main analysis (`grew`, completed activities)
+
+32 projects, 6,408 activities. 14 eligible projects in 11 families, 5,767 activities in them.
+
+| | Median within-project AUC | 95% interval | DSLIB (9) | BHD (5) | Each family once (11) |
+|---|---|---|---|---|---|
+| Model (the selection procedure) | 0.5145 | [0.473, 0.594] | 0.475 | 0.562 | 0.516 |
+| Planned duration | 0.5415 | [0.479, 0.628] | 0.561 | 0.510 | 0.561 |
+| Number of successors | 0.5392 | [0.503, 0.565] | 0.537 | 0.541 | 0.529 |
+| Project features only; source | 0.5 | by construction | | | |
+
+**The gate.**
+- (a) The lower bound of the model's interval is 0.473. It is not above 0.5. **Not met.**
+- (b) Model minus the rule, per project: median −0.0105, interval [−0.036, +0.057]. The lower bound is not above 0. The model is better in 6 of the 14 projects. **Not met.**
+- With each family once (11 units): −0.009 [−0.088, +0.074], better in 5 of 11. Against the other rule (successors): −0.017 [−0.067, +0.033], better in 6 of 14.
+- The gate as written on 2.12.2026 (description only) would also fail: 0.473 is below the rule's median, 0.5415.
+
+**The rule.** By the criterion of the plan (the higher median within-project AUC of the two rules on these 14 projects), the rule is **planned duration**: 0.5415 against 0.5392. The margin is 0.0023. See section 6.
+
+### 2. The selection
+
+- Chosen in the 50 outer splits: Random Forest 32, logistic regression 13, XGBoost 5. Version A (the features as they are) 45, version B (percentile inside the project) 5. Nine different candidates were chosen at least once; the most frequent one, `rf|A|min_samples_leaf=20,max_depth=4`, 18 times. A median of 5 candidates were within 0.02 of the best inner score.
+- The inner score of the chosen candidate has a median of 0.592. On the outer folds the same procedure gives 0.5145. So the score used for the selection is optimistic, as the plan warned (about 11 eligible projects per fold, 26 candidates).
+- Single candidates on the outer folds, as description only: version A between 0.531 and 0.576 (the highest: `xgb|A|max_depth=3,min_child_weight=20`), version B between 0.512 and 0.534. The percentile version did not help. The procedure (0.5145) is below every single version-A candidate. No candidate is picked from this list (plan, section 4).
+- **The final model** (the same procedure on all 32 projects): `rf|A|min_samples_leaf=20,max_depth=4`. Its inner score is 0.603; the best was 0.616 (`xgb|A|max_depth=2,min_child_weight=20`); five candidates were within 0.02 and this is the simplest of them. It is saved and is not refitted.
+
+### 3. What the user would see: the top 10%, with the platform's tie-break
+
+The 14 eligible projects. Lift = the `grew` rate of the top 10% divided by the project's own rate. Here the labelled activities are ranked among themselves.
+
+| | Median lift | Projects with lift above 1 | DSLIB (9): median, above 1 | BHD (5): median, above 1 |
+|---|---|---|---|---|
+| Model | 0.96 | 6 of 14 | 0.73, 4 | 0.99, 2 |
+| Planned duration | 0.85 | 5 of 14 | 1.07, 5 | 0.82, 0 |
+| Number of successors | 1.12 | 9 of 14 | 1.94, 6 | 1.10, 3 |
+
+- In the small DSLIB projects the top 10% is 4 to 6 activities, so a single activity moves the lift a lot (several projects have a lift of 0 or of about 3).
+- **Ties.** The 10% cut-off falls inside a group of activities with the same score in 10 of the 14 projects for planned duration and in 12 of 14 for the number of successors. The median number of tied activities over the 14 projects is 10.5 and 17. In those projects the order inside the group is set by the planned position, not by the rule. Extreme cases: in C2015-04, 55 of the 56 activities have the same planned duration; in rehab-2, 876 of the 2,035 labelled activities share the number of successors that sits on the cut-off. Over all 32 projects, 17 (duration) and 24 (successors) have a tie on the 10% cut-off. The per-project counts, for both cut-offs and both views, are in `e3_results.json` (`top10_per_project`).
+
+Bands set on the whole plan as the platform does, read on the labelled activities:
+
+| | `grew` rate, all labelled | Share flagged | "High" band | "Medium" band |
+|---|---|---|---|---|
+| Planned duration, DSLIB | 0.205 | 0.199 | 0.255 | 0.181 |
+| Planned duration, BHD | 0.633 | 0.140 | 0.452 | 0.646 |
+| Number of successors, DSLIB | 0.205 | 0.199 | 0.229 | 0.226 |
+| Number of successors, BHD | 0.633 | 0.277 | 0.668 | 0.675 |
+| Model, DSLIB | 0.205 | 0.199 | 0.227 | 0.177 |
+| Model, BHD | 0.633 | 0.467 | 0.707 | 0.670 |
+
+- The two sources must be read apart. Pooled, the "high" band of the duration rule has a rate of 0.393 against 0.528 over all the labelled activities, but that figure mixes two sources with very different rates. In DSLIB the band is a little above the source's rate; in BHD it is clearly below it.
+- In BHD the model flags 47% of the labelled activities although it flags 20% of the plan: it ranks early activities high, and the labelled ones are the early ones. Inside a project this gives almost no advantage (median ratio of the "high" band to the project's rate: 1.07).
+- The rows for the number of successors are computed from `e3_per_project.csv`; `e3_results.json` holds the bands of the model and of the chosen rule only.
+
+### 4. Secondary measures
+
+- **Pooled AUC** (median over the 50 splits): model 0.589 (DSLIB 0.512, BHD 0.615), planned duration 0.575, successors 0.539, project features only 0.545, source 0.527. The pooled number is higher than the within-project one, as in E1–E2b: part of it is the difference between projects.
+- **Calibration** (report only): DSLIB mean predicted 0.43 against an observed rate of 0.205; BHD 0.49 against 0.633. One curve for both sources cannot repair the difference in level between them, and the model has no feature that tells the sources apart.
+- **C-index on the ratio** (16 projects): model 0.471 [0.428, 0.518]; successors 0.510 [0.474, 0.530]; planned duration 0.4495 [0.418, 0.488]. The duration rule is below 0.5 here: longer activities overrun less in relative terms, although they are a little more often longer than planned.
+
+### 5. Sensitivities
+
+| | Eligible | Model | Planned duration | Successors | Rule there | Model − rule | (a) | (b) |
+|---|---|---|---|---|---|---|---|---|
+| Main | 14 | 0.5145 [0.473, 0.594] | 0.5415 | 0.5392 | duration | −0.0105 [−0.036, +0.057], 6/14 | no | no |
+| S1, tolerance label | 12 | 0.582 [0.500, 0.639] | 0.527 | 0.542 | successors | +0.022 [−0.024, +0.116], 7/12 | yes | no |
+| S2, running overruns | 15 | 0.548 [0.510, 0.573] | 0.561 | 0.546 | duration | +0.005 [−0.037, +0.048], 8/15 | yes | no |
+| S4, without rehab-2 | 13 | 0.513 [0.473, 0.617] | 0.522 | 0.541 | successors | −0.022 [−0.077, +0.030] | no | no |
+
+- **S1 (reading rule of D1).** The gate fails under both labels, so the conclusion is the same: no demonstrated advantage over the rule. What does depend on the label: with the tolerance label the model's median is above the rule's and its lower bound is just above 0.5; with `grew` it is below on both. Both are reported.
+- **S2 (reading rule of D2).** The model does not beat the rule with or without the running overruns, so there is no advantage to attribute to them.
+- **S4.** Without rehab-2 nothing changes for the model.
+- **The choice of the rule is not stable.** Planned duration wins in the main analysis, by 0.0023, and in S2; the number of successors wins in S1 and in S4.
+
+### 6. What follows
+
+- The platform is to show the simple rule, not the model, under a descriptive name and without the words of risk (PRED-23; entry of 16.12.2026, change 7). PRED-23 is not implemented yet: until it is, the service still shows the output of v6.
+- No further attempt at a model is planned. The advisor's answer of 15.12.2026: after E4 the work moves to the core system and AR.
+- Next by the order of work: the E4 plan entry and E4; then the frozen set is opened once for the final model of E3.
+
+**Open: which rule the platform shows.** The written criterion gives planned duration, by 0.0023 of AUC. In the top-10% lift (the first table of section 3), which is the kind of measure the advisor called the most important for the product, the number of successors is ahead in both sources, and in BHD the duration rule's top 10% is below the project's rate in all 5 projects. The choice also changes in S1 and S4. Changing the rule now would be a decision taken after a result, so it is not ours to take alone. The question was put to the advisor in the project's Telegram group on 16.12.2026, before Shira's rerun was finished. The first message quoted the pooled figure of the "high" band (39% against 53%), which mixes the two sources (section 3). A correction was sent in the same group on the same day, with the figures per source, the lifts, and the note that with either rule much of the top 10% is decided by the tie-break. Until she answers, the rule stays as the criterion gives it, and nothing on the frozen set depends on it yet. Her answer will be written in this log before E4 is run.
+
+### Limits on validity
+
+- 14 eligible projects in 11 families. Every interval above is wide; a real but small advantage of the model would not have shown.
+- These projects took part in E1–E2c and in the decisions that followed. Only the frozen set is untouched.
+- The selection inside the folds is noisy (section 2). The result describes the procedure that was fixed in advance, not the best that these features could give.
+- The top-10% numbers of the small DSLIB projects rest on 4 to 6 activities each.
+- BHD: labels against the plan as exported, and 18.2% of the plan labelled, mostly early activities.
+
+### How this was checked, and what is still to do
+
+- The two rules were recomputed with separate code from the plan table: the within-project AUC of each of the 14 projects, the medians, the intervals and the top-10% rates with the tie-break. The same numbers as in the output files. This was done with an AI assistant.
+- By hand, in Excel, by Roi on 16.12.2026 (the two checks named in the plan):
+  - The AUC of the successors rule in C2013-08 (41 activities, 10 of them `grew`), by counting the 310 pairs with a tie as half: 0.72903226. The output file has 0.729032.
+  - The percentile of the planned duration in Medor (`Update 01-09-2010`), from a copy of the raw `TASK.csv`: the 58 work activities with planned hours above zero, the duration in days from the two planned dates, and the percentile by the definition of the plan. All 58 values equal `pct_planned_duration_days` in the plan table to nine decimals (29 of the 58 have a duration of 0 days and a percentile of 0.25).
+- **Shira's rerun, 16.12.2026, on her machine**, with the same package versions. `e3_dataset.py` gives the committed summary file again, unchanged. `e3_model.py` was run once and written to a folder outside the repository, then compared with the committed files. `e3_results.json`: 3,492 values, one differs. `e3_per_project.csv`: 10,080 numeric cells, the same one differs. It is the number of activities tied on the 20% cut-off of the whole plan for the model's score, in jungle, in S2, averaged over the 10 repeats: 3.3 in Roi's run and 3.4 in hers. So in one repeat one group of tied scores is larger by one activity; the likely cause is two model scores that are equal on one machine and differ in the last digit on the other. Every AUC, interval, gate result, paired difference, selection count and the final model are the same, and nothing in the main analysis or in S1 differs. The committed files are those of Roi's run.
+- The saved model file was not compared between the two machines: its bytes can differ when every number agrees (entry of the E3 code).
+
+**Verify yourself** (from `data-pipeline`):
+```
+python3 -c "import json; m = json.load(open('outputs/e3_results.json'))['main']; print(m['within_project_auc']['model']['all']); print(m['rule']['chosen'], m['rule']['medians']); print(m['gate']['passes'], m['gate']['b_median_diff'], m['gate']['b_ci95'])"
+```
+It prints the model's median 0.5145 with the interval [0.473, 0.5944]; `duration` with the two medians 0.5392 and 0.5415; and `False -0.0105 [-0.0356, 0.0574]`.
+
+How this entry was written: the numbers come from the committed output files. The text was drafted with an AI assistant (Claude) and is to be read by both students before it is merged.
