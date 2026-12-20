@@ -1232,3 +1232,95 @@ python3 -c "import json; m = json.load(open('outputs/e3_results.json'))['main'];
 It prints the model's median 0.5145 with the interval [0.473, 0.5944]; `duration` with the two medians 0.5392 and 0.5415; and `False -0.0105 [-0.0356, 0.0574]`.
 
 How this entry was written: the numbers come from the committed output files. The text was drafted with an AI assistant (Claude) and is to be read by both students before it is merged.
+
+---
+
+## Decisions — 20.12.2026 — The advisor's answer of 16.12.2026: the rule shown is the number of successors (a departure from the plan, taken after the results)
+
+**Why this entry.** The results entry of E3 left one question open: which simple rule the platform shows while no model passes the gate. The criterion written in the plan gave planned duration, by 0.0023 of AUC. The question was put to the advisor (research and AI) on 16.12.2026, with a correction the same day. She answered on 16.12.2026 in the project's Telegram group. This entry records her decision, what it fixes for the frozen set, and the descriptive numbers she asked for. She asked that all of it be in the log before E4 and before the frozen set is opened. Her original text, in Hebrew, is in `data-pipeline/advisor/2026-12-16_answer_on_the_rule.md`.
+
+**When it was written.** 20.12.2026. Between the results entry and this one no experiment was run and no model was fitted. One script was run, `src/e3_rule_description.py`: it describes the rules on the development projects from the plan table, without a model, and does not rerun E3. The output files of E3 are unchanged.
+
+### The decision
+
+- **From 16.12.2026 the rule the platform shows is the number of successors**, with the tie-break fixed in the plan (earlier planned position).
+- **This is a departure from the plan, and it was taken after the results of E3 had been seen.** Section 7 of the plan chooses the rule by the higher median within-project AUC on the 14 eligible development projects, and that criterion gives planned duration (0.5415 against 0.5392). `outputs/e3_results.json` therefore still names `duration` as the chosen rule: it reports the criterion. The decision is recorded here.
+- Her reasons:
+  1. The two rules differ by 0.002 of AUC. By our own reading (E2b and the tie rule of the candidates) differences of about 0.02 are noise, so the rules are in effect equal, and for a tie the plan names the number of successors.
+  2. The AUC does not measure what the user sees. In the top 10% inside a project the number of successors is ahead in both sources (median lift 1.12 against 0.85), and in BHD the "high" band of the duration rule overruns less than the average.
+  3. The choice of planned duration reverses in S1 and in S4.
+- For balance, from the results entry: in S2 planned duration is ahead (0.561 against 0.546). The sensitivities do not all point the same way.
+
+### What does not change
+
+- **The gate.** It was judged against planned duration and failed. Against the number of successors it fails as well: model minus rule −0.017 [−0.067, +0.033], better in 6 of 14 (results entry, section 1). The change of the rule does not touch the result of E3.
+- The output files of E3, the final model, the tie-break and the cut-offs.
+
+### a. Fixed from now
+
+- The rule shown is the number of successors, with the tie-break of the plan. **It will not be changed after the frozen set is opened, whatever the results there.**
+- The check on the frozen set (plan, section 8: the final model against the rule, over 5 units) uses the number of successors. The model has failed the gate on the development projects, so this check is description only (entry of 16.12.2026, change 4).
+
+### b. What is measured on the frozen set
+
+Fixed now, before the set is opened:
+
+- The number of successors against 0.5: within-project AUC, the median with a 95% bootstrap interval, over the 8 eligible projects and over the 5 units, with the value of each unit.
+- The top-10% lift of the number of successors, with the tie-break the platform uses, with the same intervals over the same 8 projects and 5 units.
+- Planned duration: the same numbers, as description only.
+- The two descriptive numbers of the section on ties below: the share of the "high" band decided by the tie-break in each project, and the lift of a ranking by planned position alone.
+- Every frozen project is from DSLIB, where every plan activity is labelled, so the two views of the top 10% are the same there.
+
+### c. The top-10% lift on the development projects, with its interval
+
+Lift = the `grew` rate of the top 10% divided by the project's own rate; the labelled activities ranked among themselves, with the platform's tie-break; the median over projects, with a 95% bootstrap interval over projects.
+
+| | All 14 | DSLIB (9) | BHD (5) | Each family once (11) |
+|---|---|---|---|---|
+| Number of successors | 1.12 [0.88, 2.43] | 1.94 [0.57, 3.08] | 1.10 [0.00, 1.28] | 1.07 [0.57, 2.92] |
+| Planned duration | 0.85 [0.36, 1.46] | 1.07 [0.00, 2.43] | 0.82 [0.00, 0.95] | 0.83 [0.00, 1.46] |
+| Planned position alone (description) | 0.70 [0.00, 1.20] | 0.89 [0.00, 1.39] | 0.57 [0.00, 1.23] | 0.83 [0.00, 1.20] |
+| Model | 0.96 [0.70, 1.08] | 0.73 [0.52, 2.97] | 0.99 [0.92, 1.28] | 0.99 [0.70, 1.08] |
+
+- **The interval of the number of successors includes 1**, over all 14 projects, in each source, and with each family once. **So this rule too was not found better than guessing in what the user sees.** The move to it is not a finding that "successors works".
+- Its AUC says the same: 0.5392 [0.503, 0.565] over the 14 projects, and 0.529 [0.477, 0.565] with each family once, an interval that includes 0.5.
+- On these data neither the model nor either rule is shown to pick out the activities that will overrun. What the platform shows is a description of the structure of the plan, not a prediction.
+- With the bands set on the whole plan as the platform does: the number of successors 1.09 [0.81, 2.43], planned duration 0.80 [0.28, 1.46]. In BHD these rest on few labelled activities in some projects: in the "high" band of the successors rule, 8 of 202 activities are labelled in 129 trial and 17 of 697 in rehab-2.
+
+### d. Planned duration in BHD: a hypothesis, not a finding
+
+Her explanation: survivorship. Most of the long activities in BHD are not labelled, and the labelled ones are those that had finished by the data date. Facts that bear on it (the top 10% of each BHD plan by planned duration, 2,658 activities in the 7 projects):
+
+- 365 of them are labelled (13.7%; in the whole plan 18.2%). 564 are running overruns, which the main analysis does not label (21.2%; in the whole plan 6.5%). 1,729 are neither.
+- Almost all of this is CCA: of its 1,525 longest activities 41 are labelled (2.7%; in its whole plan 10.1%) and 510 are running overruns. When the running overruns are labelled (S2), the within-project AUC of the duration rule in CCA goes from 0.393 to 0.571; that of the successors rule from 0.565 to 0.592.
+- In 129 trial, PORTO MATROUH and rehab-2 the picture is different: the longest activities are labelled about as often as the rest of the plan (38.1% against 38.0%, 44.3% against 37.1%, 26.5% against 29.2%), few of them are running overruns (17, 1 and 24), and the labelled ones still grew less often than their project (0.571 against 0.601, 0.000 against 0.094, 0.497 against 0.617). S2 moves the duration rule there by 0.02 or less.
+- Reading: the hypothesis fits CCA well. These counts do not show it in the other three projects. It was not tested, and it stays a hypothesis.
+
+### Ties: what decides what the user sees
+
+The tie-break is not changed; it was fixed in advance. Two descriptive numbers, on the 14 eligible development projects:
+
+1. **The share of the "high" band that is decided by the tie-break**, that is, activities that are in the band only because they come earlier in the plan than others with the same score. For the number of successors the median over the projects is 0.61 [0.25, 0.83]. In 13 of the 14 projects some of the band is decided this way, in 8 half of it or more, and in 3 all of it (C2013-03, C2014-08, C2015-05). The two sources are alike (DSLIB 0.60, BHD 0.62). For planned duration the median is 0.15, and in one project half or more.
+2. **The lift of a ranking by planned position alone, earliest first** (the third row of the table in c): 0.70 [0.00, 1.20]. Its median is below 1 in both sources, and its lift is above 1 in 4 of the 14 projects. So the tie-break on its own does not explain the lift of the successors rule: in most of these projects the earliest activities did not overrun more often than the rest.
+
+Position alone is not a candidate and changes no choice. Both numbers will be computed on the frozen set as well (b).
+
+### In the system (PRED-23)
+
+The rule is shown as what it is, under the advisor's wording: "פעילויות שהכי הרבה עבודה תלויה בהן" (activities that the most work depends on), and not as a level of risk. The words risk, high, medium and low are not used (entry of 16.12.2026, change 7). PRED-23 is not implemented yet.
+
+### Limits on validity
+
+- The rule was chosen after the results. Its numbers on the development projects are the numbers that led to the choice, so they are not evidence for it. The frozen set is the only place where the rule is measured after the choice.
+- Every interval here is wide. In the small DSLIB projects the top 10% is 4 to 6 activities.
+- The plan-wide view in BHD rests on the labelled activities only, 18.2% of the plan.
+- With the number of successors, most of the "high" band is decided by the tie-break in more than half of the projects. The name shown to the user describes the rule, not the tie-break.
+
+### How this was checked
+
+- `python3 src/e3_rule_description.py` writes `outputs/e3_rule_description.json`; every number of sections c, d (the counts) and of the section on ties is in that file. The S2 numbers of section d are from `outputs/e3_per_project.csv`.
+- The script recomputes the two rules of E3 from the plan table and stops unless they equal `outputs/e3_per_project.csv`: 448 values, the same.
+- 8 unit tests on made-up plans (`tests/test_e3_rule_description.py`).
+- The committed output is from a run with an AI assistant on the same input files; Roi reruns the script and the file must come out unchanged.
+
+How this entry was written: the decision is the advisor's; her text is kept as she wrote it. The definitions of the two descriptive numbers and of the counts in section d are ours. The script and this text were drafted with an AI assistant (Claude) and are to be read by both students before the merge.
