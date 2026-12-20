@@ -1532,3 +1532,114 @@ Roi runs it; Shira reruns it and compares `outputs/e4_results.json` and `outputs
 **How this was checked.** The tests run on a made-up set of projects with both sources, a family of three projects and tracking periods. The rules' AUCs in the end-to-end test are recomputed from the plan table alone. The reading rules are tested on numbers written by hand. Eight deliberate errors were put into the script one at a time (running activities trained on, running activities tested, the family kept in training, the final label used, one seed for every fit, seven seeds accepted, the added rows dropped, the difference with the wrong sign); each made a test fail. `ruff` passes.
 
 How this entry was written: the code, the tests and this text were written with an AI assistant (Claude). The choices are to be read by both students before the merge; E4 is run only after it.
+
+---
+
+## E4 — 20.12.2026 — Results: adding the project's own finished activities did not improve the ranking
+
+**What was run.** `python3 src/e4_asof.py`, once, by Roi, on `main` at d47f310 (the merge of the E4 code, PR #80), right after that merge: the merge is at 20:02 and the output files were written at 20:06 (Israel time). Nothing was changed between the merge and the run. The frozen projects were not read. The outputs are committed as they came out (commit 069ad46): `outputs/e4_results.json` and `outputs/e4_per_cut.csv`.
+
+**In one paragraph.** At the five fixed cuts, the model that also saw the project's finished activities ranks the not-started activities almost exactly as the model that never saw the project. The differences in AUC are between −0.006 and +0.018, and their median is +0.0005. By the rule written in advance the updating model is "better" in 2 of the 5 projects, and 3 were needed. The reading is therefore: in these data, adding the project's finished activities did not improve the ranking. This is the outcome the plan entry expected. Because of the limitation written in the plan (no weights), it is not evidence that a project's history cannot help. Nothing in the system changes.
+
+### 1. The five fixed cuts (the main result)
+
+5 projects in 3 families, 637 tested activities, of which 131 grew. "New" is the model that never saw the project; "updating" also saw its finished activities. Each AUC is the mean over the ten seeds; the difference is taken seed by seed. In brackets after a count: how many of the activities grew.
+
+| Project | Family | Tracking period | Finished | Tested | New | Updating | Difference | Smallest, largest | Seeds above zero | Better |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C2013-06 | F02 | 6 | 22 (5) | 250 (43) | 0.5115 | 0.5164 | +0.0048 | [−0.0064, +0.0143] | 8 of 10 | yes |
+| C2015-04 | F15 | 3 | 26 (0) | 30 (9) | 0.4841 | 0.4780 | −0.0061 | [−0.0317, +0.0053] | 2 of 10 | no |
+| C2015-05 | F15 | 2 | 27 (1) | 35 (10) | 0.5618 | 0.5802 | +0.0184 | [+0.0080, +0.0320] | 10 of 10 | yes |
+| C2015-06 | F15 | 2 | 39 (0) | 141 (18) | 0.6693 | 0.6663 | −0.0030 | [−0.0140, +0.0086] | 4 of 10 | no |
+| C2015-29 | F17 | 3 | 22 (6) | 181 (51) | 0.5116 | 0.5122 | +0.0005 | [−0.0016, +0.0045] | 5 of 10 | no |
+
+- Medians over the five: new 0.5116, updating 0.5164, difference +0.0005. With the F15 family counted once (3 units) the three medians are the same.
+- "Better" (mean difference above zero, and above zero in at least 8 of the 10 seeds): C2013-06 and C2015-05, two projects of different families. C2015-29 has a mean above zero but only 5 seeds.
+- How small the differences are: in C2015-05, where the difference is largest, the 35 tested activities make 250 pairs of one that grew and one that did not, so +0.018 is between four and five pairs that change order.
+- **Reading, by section 7 of the plan:** better in 2 of the 5 projects, fewer than 3: in these data, adding the project's finished activities did not improve the ranking.
+
+### 2. Next to the simple rules (description)
+
+| Project | New | Updating | Number of successors | Planned duration |
+|---|---|---|---|---|
+| C2013-06 | 0.5115 | 0.5164 | 0.4752 | 0.4525 |
+| C2015-04 | 0.4841 | 0.4780 | 0.5635 | 0.4762 |
+| C2015-05 | 0.5618 | 0.5802 | 0.6400 | 0.5000 |
+| C2015-06 | 0.6693 | 0.6663 | 0.6660 | 0.6705 |
+| C2015-29 | 0.5116 | 0.5122 | 0.5474 | 0.5231 |
+
+- Medians: number of successors 0.5635 (0.5474 with F15 once), planned duration 0.5000.
+- Each of the two models is above the number-of-successors rule in 2 of the 5 projects: C2013-06, and C2015-06 by 0.003 (new) and 0.0003 (updating). The rule's median is above both models' medians. This agrees with E3 and decides nothing: E3 already settled what the platform shows.
+- The median of the planned-duration rule is exactly 0.5 because in C2015-05 all 35 tested activities have the same planned duration, and that project is the middle one of the five.
+
+### 3. The later cuts (description only)
+
+All 20 measured cuts, none chosen. By condition 4 of the plan only the difference between the two models at the same cut is read.
+
+| Project | Tracking period | Finished | Tested | New | Updating | Difference | Seeds above zero (of 10) | Number of successors |
+|---|---|---|---|---|---|---|---|---|
+| C2013-06 | 6 (fixed) | 22 (5) | 250 (43) | 0.5115 | 0.5164 | +0.0048 | 8 | 0.4752 |
+| C2013-06 | 7 | 26 (6) | 245 (43) | 0.5235 | 0.5250 | +0.0015 | 5 | 0.4759 |
+| C2013-06 | 8 | 30 (6) | 242 (43) | 0.5310 | 0.5321 | +0.0011 | 8 | 0.4787 |
+| C2013-06 | 9 | 47 (6) | 217 (41) | 0.5146 | 0.5129 | −0.0016 | 2 | 0.4557 |
+| C2013-06 | 10 | 69 (8) | 203 (41) | 0.5279 | 0.5214 | −0.0065 | 2 | 0.4629 |
+| C2013-06 | 11 | 88 (9) | 177 (40) | 0.5247 | 0.5172 | −0.0075 | 1 | 0.4625 |
+| C2013-06 | 12 | 126 (9) | 136 (39) | 0.5874 | 0.5623 | −0.0251 | 0 | 0.4985 |
+| C2013-06 | 13 | 150 (12) | 117 (36) | 0.6259 | 0.6081 | −0.0178 | 1 | 0.5269 |
+| C2013-06 | 14 | 184 (20) | 80 (23) | 0.7387 | 0.7741 | +0.0355 | 10 | 0.6404 |
+| C2013-06 | 15 | 234 (36) | 30 (9) | 0.9444 | 0.9492 | +0.0048 | 6 | 0.8175 |
+| C2015-04 | 3 (fixed) | 26 (0) | 30 (9) | 0.4841 | 0.4780 | −0.0061 | 2 | 0.5635 |
+| C2015-05 | 2 (fixed) | 27 (1) | 35 (10) | 0.5618 | 0.5802 | +0.0184 | 10 | 0.6400 |
+| C2015-06 | 2 (fixed) | 39 (0) | 141 (18) | 0.6693 | 0.6663 | −0.0030 | 4 | 0.6660 |
+| C2015-06 | 3 | 69 (3) | 106 (10) | 0.7247 | 0.7354 | +0.0107 | 9 | 0.7365 |
+| C2015-06 | 4 | 93 (10) | 89 (9) | 0.7489 | 0.7662 | +0.0174 | 10 | 0.7104 |
+| C2015-06 | 5 | 107 (10) | 70 (6) | 0.7495 | 0.7560 | +0.0065 | 7 | 0.7526 |
+| C2015-06 | 6 | 132 (13) | 48 (6) | 0.8008 | 0.7972 | −0.0036 | 3 | 0.7619 |
+| C2015-29 | 3 (fixed) | 22 (6) | 181 (51) | 0.5116 | 0.5122 | +0.0005 | 5 | 0.5474 |
+| C2015-29 | 4 | 58 (15) | 146 (42) | 0.4987 | 0.4991 | +0.0004 | 6 | 0.5395 |
+| C2015-29 | 5 | 138 (35) | 63 (21) | 0.4855 | 0.5009 | +0.0153 | 10 | 0.5839 |
+
+The reading rule of section 8, per project with later cuts:
+
+| Project | Measured cuts | Difference at the fixed cut | Difference at the last cut | Seeds above zero at the last cut | Tested at the last cut | Rule holds |
+|---|---|---|---|---|---|---|
+| C2013-06 | 10 | +0.0048 | +0.0048 | 6 of 10 | 30 (9) | no |
+| C2015-06 | 5 | −0.0030 | −0.0036 | 3 of 10 | 48 (6) | no |
+| C2015-29 | 3 | +0.0005 | +0.0153 | 10 of 10 | 63 (21) | yes |
+
+- **Reading: no pattern.** The rule holds in C2015-29 only, and it needed all three projects.
+- The difference changes sign along the same project. In C2013-06 the updating model is "better" at tracking periods 6, 8 and 14, and at tracking periods 9 to 13 its mean difference is below zero with at most 2 of the 10 seeds above zero. Over the 20 cuts it is "better" at 7, and below zero in that sense at 6.
+- **Not to be read as a result:** late in C2013-06 and C2015-06 every ranking has a high AUC. At the last cut of C2013-06 (30 tested activities, 9 grew) the model that never saw the project has 0.944, the updating model 0.949 and the number-of-successors rule 0.817. The tested activities there are the last 30 of the plan, a different set from the 250 of the fixed cut, and the model without the project rises as much as the one with it. Nothing here is attributed to the project's history, and these values are not quoted outside this table.
+
+### 4. What follows
+
+- No further variant is run: no weights, no other threshold, no other model, no other cuts (sections 7 and 8 of the plan).
+- Nothing in the system changes. The platform is to show the number-of-successors rule under its descriptive name (PRED-23). PRED-23 is not implemented yet: until it is, the service still shows the output of v6.
+- Next by the order of work: the frozen set is opened once, for the final model of E3. Its script, its tests and a log entry come first.
+
+### Limits on validity
+
+- **No weights** (section 3 of the plan). At the fixed cuts the project's own activities were 0.35% to 0.63% of the training rows. The comparison tested whether adding them, without emphasis, changes the ranking. It did not test whether a project's history can help in general.
+- Five projects in three families, all from DSLIB, three of them one family. Nothing here bears on BHD-like projects.
+- The finished activities at a cut are not a fair sample of the project: at the five fixed cuts 12 of the 136 finished activities grew, against 4 of the 10 running ones, which were left out.
+- Two of the five tested sets are small (30 and 35 activities). There one pair that changes order moves the AUC by 0.004 to 0.005.
+- The candidate model was selected in E3 on these same projects, on all their activities. This is the same for both models and does not favour either.
+- **A fact about the data, seen in the check by hand.** In C2015-04 the last two activities (55 and 56) have an actual duration of one hour in the last tracking period, against 5 and 20 planned days. That is what the raw workbook says, and they are labelled as not grown. In the 25 development DSLIB projects 5 of the 1,564 labelled activities have an actual duration under one working day against at least one planned day (C2014-01: 1, C2015-01: 2, C2015-04: 2). They were not removed, here or in E3. We did not look into why they are recorded so.
+
+### How this was checked
+
+- **Shira's rerun, 20.12.2026, on her machine**, on the branch with the committed outputs: `e4_cuts.py` printed the same lines, 154 tests passed, `e4_asof.py` printed the same five lines and the same summary, and `git status` was clean afterwards. Her two output files are the same as Roi's, byte for byte.
+- **By hand, in Excel, by Roi on 20.12.2026** (the check named in the plan), from a copy of the raw workbook `C2015-04 Apartment Building (5).xlsx` alone:
+  - Sheet TP3, status date 24/05/2013: 26 activities are "Finished", 30 are "Not Started", and the finished ones are IDs 1 to 26. The script's list is the same.
+  - For the 30 not-started activities (IDs 27 to 56): the number of successors counted from the Successors column of the baseline sheet, and `grew` from the actual duration in the last tracking period (TP8) against the baseline duration. All 30 values of each equal the script's list.
+  - 9 of the 30 grew and 21 did not. Counting the 189 pairs with a tie as half gives 106.5, so the AUC of the number-of-successors rule is 0.56349206. The output file has 0.563492.
+- **A third run, by an AI assistant on Linux** with the same package versions, written outside the repository. It printed the same lines. Of the 871 values of `e4_results.json`, 4 differ, all at one later cut (C2013-06, tracking period 11): two of the ten AUCs of the updating model differ by 0.00018 and their mean by 0.00004. Nothing of the main result and no reading differs.
+- The two rules were recomputed with separate code, from the plan table and the tracking periods, at all 20 cuts: the same numbers as in the output file.
+
+**Verify yourself** (from `data-pipeline`):
+```
+python3 -c "import json; m = json.load(open('outputs/e4_results.json')); print(m['main']['better_in'], m['main']['reading']); print(m['main']['median']); print(m['later_cuts']['reading'])"
+```
+It prints `2 no improvement in these data`, the medians (new 0.511637, updating 0.516369, difference 0.000543, successors 0.563492, duration 0.5) and `no pattern`.
+
+How this entry was written: the numbers come from the committed output files. The text was drafted with an AI assistant (Claude) and is to be read by both students before it is merged.
