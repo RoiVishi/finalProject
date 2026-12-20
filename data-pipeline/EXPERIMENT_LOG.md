@@ -1324,3 +1324,149 @@ The rule is shown as what it is, under the advisor's wording: "פעילויות 
 - The committed output is from a run with an AI assistant on the same input files; Roi reruns the script and the file must come out unchanged.
 
 How this entry was written: the decision is the advisor's; her text is kept as she wrote it. The definitions of the two descriptive numbers and of the counts in section d are ours. The script and this text were drafted with an AI assistant (Claude) and are to be read by both students before the merge.
+
+---
+
+## Plan — 20.12.2026 — E4: does a running project's own history help? An as-of comparison on DSLIB (written before any run)
+
+**Why this entry.** E4 answers the advisor's item 2. The "temporal" split of v6 ordered the activities by planned start, so the model was trained on outcomes that were not yet known at the moment it was supposed to predict. E4 repeats the idea without that: at a date T it trains only on what was known at T and tests only on what happened after T. Everything that could be chosen after a result is fixed here first (item 9). Nothing of E4 has been run and no E4 model script exists; it comes with its tests in a separate change, after this entry is merged. The counts in this entry come from `src/e4_cuts.py`, which reads the tracking periods and the plan table of E3 and fits no model.
+
+**The question.** On a project that is already running, does a model that also sees the project's own finished activities rank the activities that have not started yet better than the same model that never saw the project?
+
+**Who decided.** Roi and Shira, on 20.12.2026, in seven decisions. The proposals and the counts were prepared with an AI assistant (Claude); on decisions 2 and 3 Shira's review changed what is written here (the limitation of section 3 and the conditions of section 8). Section 9 lists what had to be fixed while writing this entry and is not one of the seven. The advisor is not asked and not informed before the run: by her answer recorded in D1 any reasonable decision is accepted if it is documented with its limits, and by her answer of 15.12.2026 E4 stays and the work moves on after it. She reads this entry in the log.
+
+### 1. Already fixed in the log, not reopened
+
+- DSLIB only. BHD has one export per project, so the plan as it stood at a date T cannot be rebuilt there (advisor's answer 3 of 18.11.2026).
+- Development projects only. E4 is not measured on the frozen set; the frozen set is opened once, after E4, for the final model of E3 (entry of 16.12.2026, changes 1 and 2).
+- No gate, and nothing in the system changes after E4. The model did not pass the gate in E3; a model replaces the fallback only through the development gate and the check on the frozen set, and only the final model of E3 is measured there. No further attempt at a model is planned.
+- C2013-12 is excluded and C2023-01 and C2015-35 are flagged (feasibility check of 17.11.2026). Neither flagged project is among the projects E4 measures (section 4).
+- Label `grew`; within-project AUC; a set of activities is eligible with at least 30 activities and at least 5 in each class (D1).
+- The simple rule is the number of successors (entry of 20.12.2026).
+
+### 2. Data and time cuts
+
+- Activities: the labelled work activities of corpus v4 in the 24 development DSLIB projects (25 minus C2013-12), 1,537 activities, with the features of the E3 plan table (`outputs/e3_plan_dev.csv`). The features come from the baseline plan and are the same at every date.
+- A time cut is one tracking period of a project, other than its last one: 263 cuts. At a cut every activity is finished, running or not started, as the tracking period records it (`outputs/dslib_snapshots.csv`).
+- A cut is eligible when its not-started activities are an eligible set: 58 cuts, in 9 projects of 7 families.
+
+### 3. Who is tested and what each model is trained on (decisions 1 and 2)
+
+- **Tested at a cut: only the activities that have not started.** Their outcome lies entirely after T.
+- **Running activities are neither trained on nor tested.** An activity that is running and has already passed its planned duration has a label that is known at T; measuring on it is not prediction. This is the link that D2 said E4 has to deal with: in D2, adding such activities raised a rule that knows nothing but the planned position by about 0.1. The cost is small: at the eligible cuts the median share of running activities is 2.4%. The alternative, testing everything not finished, would give 64 eligible cuts in the same 9 projects and bring the bias back.
+- **The "new project" model** is trained on the labelled development activities of all the other families, from both sources, as in E3. For the five projects of section 4 that is 6,104 to 6,204 activities.
+- **The updating model** is trained on the same rows plus the tested project's activities that are finished at T, with the label as the tracking period itself records it (section 9, choice 5). **No weights**: every activity counts the same.
+- Projects of the tested project's family stay out of both models, as in E3. When C2015-04 is tested, C2015-05 and C2015-06 are out too.
+- So the two models differ in one thing only, the added activities of the project itself.
+
+**The limitation of "no weights", written before the run.** At the fixed cuts of section 4 the project's own finished activities are 0.35% to 0.63% of the training rows (22 to 39 activities next to more than 6,100), and at the latest cut of the largest project they are 3.68%. A Random Forest whose leaves hold at least 20 activities will hardly change when so few rows are added. The comparison therefore tests a narrow question: whether adding these activities, without any emphasis, changes the ranking. It does not test whether a project's history can help in general, and a result of "no difference" is not evidence that it cannot. Weights were not used because a weight is one more setting and there are no data to tune it on: choosing it on these five projects would be tuning on the tested projects. A version with one fixed weight (the project's activities weighing together as much as all the others) was proposed and not adopted.
+
+### 4. One fixed cut per project (decision 3)
+
+The cut of a project is its first eligible cut with at least 20 finished activities. A project without such a cut is not measured.
+
+| At least … finished | Projects | Families | Which |
+|---|---|---|---|
+| 10 | 6 | 4 | the five below and C2013-03 |
+| 20 | 5 | 3 | the five below |
+| 30 | 3 | 3 | C2013-06, C2015-06, C2015-29 |
+
+The five projects and their cuts. In brackets: how many of the activities grew.
+
+| Project | Family | Tracking period | Status date | Finished | Running | Not started (tested) | Own activities as a share of the training rows |
+|---|---|---|---|---|---|---|---|
+| C2013-06 | F02 | 6 | 2009-05-31 | 22 (5) | 3 (1) | 250 (43) | 0.36% |
+| C2015-04 | F15 | 3 | 2013-05-24 | 26 (0) | 0 (0) | 30 (9) | 0.42% |
+| C2015-05 | F15 | 2 | 2013-04-12 | 27 (1) | 2 (0) | 35 (10) | 0.44% |
+| C2015-06 | F15 | 2 | 2013-04-12 | 39 (0) | 4 (3) | 141 (18) | 0.63% |
+| C2015-29 | F17 | 3 | 2010-11-30 | 22 (6) | 1 (0) | 181 (51) | 0.35% |
+
+- Why 20: with 10, five of the six projects would be measured with only 10 to 16 finished activities to learn from; with 30 three projects remain. The threshold is a judgement between the two, and it is ours, not the advisor's. It was chosen from these counts, before any model result of E4 exists.
+- Three of the five projects are one family (F15). In three of the five almost no finished activity grew (0, 1 and 0), so the updating model has very little to learn from there.
+
+### 5. The model (decision 4)
+
+- The candidate that E3 selected as its final model, with the same settings: Random Forest, 300 trees, `min_samples_leaf` 20, `max_depth` 4, feature version A (the six features as they are). No tuning and no new selection.
+- The saved model file of E3 cannot be used: it was trained on every development project, including the activities tested here. Each model is fitted anew for each tested project and cut.
+- The alternative, running the whole selection of E3 (26 candidates) at every cut, was not taken: it is heavy, and E3 showed that the selection itself is noisy.
+- Ten forest seeds, 42 to 51 (section 9, choice 1). At every cut both models are fitted once with each seed, so 20 fits per cut.
+
+### 6. What is compared and reported (decisions 5 and 6)
+
+On the not-started activities of each fixed cut:
+
+- the within-project AUC of the updating model and of the "new project" model, each as the mean over the ten seeds;
+- the difference, updating minus "new project": its mean over the seeds, its smallest and largest value, and in how many of the ten seeds it is above zero;
+- the AUC of the number-of-successors rule, and of planned duration as description. A rule has no seed. Among the tested activities of a cut the number of successors takes only 3 to 9 different values; tied pairs count as half, as in every AUC of this log;
+- over the five projects: the median of each of these, and the same with the F15 family counted once, by the median of its three projects (3 units).
+
+No interval and no gate: five projects in three families carry neither. Next to every number: the number of tested activities and how many of them grew. Top-10% measures are not reported: with 30 or 35 tested activities the top 10% is 3 or 4 activities.
+
+### 7. Reading rules, written in advance
+
+- **The updating model is "better in a project"** when its mean difference is above zero and the difference is above zero in at least 8 of the 10 seeds.
+- **Better in at least 3 of the 5 projects:** written as a sign that the project's own history may help, to be checked in future with more data. If the three are the three F15 projects, that is written next to it. Nothing in the system changes.
+- **Otherwise:** written that in these data, adding the project's finished activities did not improve the ranking; with the limitation of section 3, this is not evidence that history cannot help.
+- **Against the rule:** in how many of the five projects each model is above the number-of-successors rule. Description only; E3 already settled what the platform shows.
+- **In both cases no further variant is run:** no weights, no other threshold, no other model, no other cuts.
+- We expect a small and inconsistent difference: E3 found no signal across projects, and at the fixed cuts the project adds very little.
+
+### 8. The later cuts: description only (decision 3, second part)
+
+The same computation is repeated at every eligible cut with at least 20 finished activities: 20 cuts, of which 5 are the fixed cuts. C2015-04 and C2015-05 have no later cut, so the 15 later cuts are in three projects.
+
+| Project | Cuts | Tracking periods | Finished: first cut → last cut | Not started at the last cut | Own activities as a share of the training rows |
+|---|---|---|---|---|---|
+| C2013-06 | 10 | 6 to 15 | 22 (5) → 234 (36) | 30 (9) | 0.36% → 3.68% |
+| C2015-06 | 5 | 2 to 6 | 39 (0) → 132 (13) | 48 (6) | 0.63% → 2.12% |
+| C2015-29 | 3 | 3 to 5 | 22 (6) → 138 (35) | 63 (21) | 0.35% → 2.18% |
+
+Why it is added: at the later cuts the updating model has 3 to 11 times as many of the project's activities to learn from, 13 to 36 of which grew. If the project's history can help, this is where it has the best chance to show. At every cut both models are tested on the same activities, so their difference still measures the added history alone.
+
+The conditions, fixed now:
+
+1. The main result is the five fixed cuts. Nothing is concluded from the later cuts that the main result does not show.
+2. Every one of the 20 cuts is reported; none is chosen.
+3. Per project: the mean difference at each cut against the number of finished activities, with the number of tested activities and how many of them grew. No interval, and no median over the cuts together.
+4. Only the difference between the two models at the same cut is read. The tested activities change from cut to cut (late in a project only the last activities of the plan are left), so a rise or fall of the AUC of all the models along the project is not attributed to the history.
+5. Reading rule: if in all three projects the mean difference at the last cut is above zero, is above zero in at least 8 of the 10 seeds, and is larger than the mean difference at the fixed cut, it is written as a sign worth checking in future with more data. Otherwise it is written that no pattern was seen.
+6. No further variant after the result.
+
+What the later cuts cannot give: they add no project (the three are among the five), and the cuts of one project share most of their activities, so there are three pieces of evidence here and not 20. Even at the last cut the project's activities are under 4% of the training rows.
+
+### 9. Choices made while writing this entry (not among the seven decisions; to be read before the merge)
+
+1. **Ten forest seeds.** A Random Forest draws its trees at random, and adding even one training row changes every draw. With one seed, the difference between the two models would be partly the difference between two random forests. Ten seeds (42 to 51, starting from the seed of E3) and the count of seeds in which the difference is above zero separate the two. The number ten is a judgement.
+2. **"Better in a project"** is defined in section 7 (mean above zero, and above zero in at least 8 of the 10 seeds), and **"most of the projects"** is at least 3 of the 5.
+3. **The fixed cut** is the first *eligible* cut with at least 20 finished activities, not the first cut with 20 finished activities whatever its test set. For these five projects the two wordings give the same cut.
+4. **The later cuts** are defined for all five projects by one rule (every eligible cut with at least 20 finished activities) and not by naming three projects.
+5. **The label of a finished activity in training** is computed from the duration that the tracking period at T records, not from the final table, and the script stops if the two differ. Counted in advance: at the 20 cuts, 1,687 finished rows, none with a duration different from the final one.
+6. **The other projects enter the training whole**, whatever their calendar dates, as in E3. E4 is as-of inside the tested project only.
+7. **Top-10% measures are left out** (section 6).
+
+### Limits on validity known in advance
+
+- Five projects in three families, all from DSLIB, three of them one family. E4 can describe what happened in them. It cannot show that an updating model helps or that it does not, and it says nothing about BHD-like projects.
+- No weights: section 3. The comparison is narrow by construction.
+- The finished activities at a cut are not a fair sample of the project. An activity that started and overran is often still running at T, and running activities are left out. At the five fixed cuts 12 of the 136 finished activities grew (9%), against 4 of the 10 running ones. In C2015-06 none of the 39 finished activities grew, and 3 of the 4 running ones did. The updating model therefore sees fewer overruns than the project had by T; this is the price of keeping every label honest.
+- Little to learn from: in three of the five projects 0, 1 and 0 finished activities grew.
+- The tracking periods: the check of 17.11.2026 showed that they are consistent and contain no visible future information. It does not show that they were recorded live.
+- The same development projects took part in E1 to E3, and the candidate model was selected on them, on all their activities. Its settings therefore already "saw" the activities tested here. With a shallow forest and six features the effect is small, and it is the same for both models, so it does not favour either side of the comparison.
+- The threshold of 20, the ten seeds, the 8-of-10 rule and "3 of 5" are our judgement, fixed before the run.
+- v6 reported for its scenario B a within-project median of 0.628 on 7 eligible test projects (`ai-service/model/registry/v6/meta.json`), with the split that item 2 criticised. E4's numbers are not comparable with it one to one: other projects, another tested population and another model.
+
+### How E4 will be run and checked
+
+- `src/e4_cuts.py` → `outputs/e4_cuts.json`: every count of this entry. 10 unit tests on made-up projects (`tests/test_e4_cuts.py`); one of them reads the committed output and fails if the five fixed cuts or the 20 cuts change, so the cuts cannot move without an amendment to this entry.
+- The E4 script will take its cuts from that file. Its tests, on made-up data, include guards: no activity of the tested project that is not finished at T in the training rows; no project of the tested family other than the tested one; no frozen project; only not-started activities in the test set; the two models trained on the same rows except the added ones.
+- Roi runs it; Shira reruns it on her machine and compares the committed outputs.
+- By hand: for C2015-04 at tracking period 3, the lists of finished and not-started activities from the raw workbook against the script's lists (26 and 30), and the AUC of the number-of-successors rule on the 30 tested activities by counting pairs in Excel.
+
+Verify the counts yourself (from `data-pipeline`, after the DSLIB ETL and `python src/e3_dataset.py`):
+```
+python3 src/e4_cuts.py                         # projects: 24  cuts: 263  eligible: 58 in 9 projects, 7 families
+python3 -m pytest -q tests/test_e4_cuts.py     # 10 passed
+```
+The committed `outputs/e4_cuts.json` is from a run with an AI assistant on the same input files; Roi reruns the script and the file must come out unchanged.
+
+How this entry was written: the seven decisions are Roi's and Shira's. The counting script, the choices of section 9 and this text were drafted with an AI assistant (Claude) and are to be read by both students before the merge.
