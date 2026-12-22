@@ -41,5 +41,7 @@ data-pipeline/outputs/jpf_labeled_tasks.csv
 data-pipeline/outputs/e3_plan_dev.csv
 # E4 (plan entry of 20.12.2026): the activities of the five fixed cuts with their scores, for the check by hand — regenerate: python src/e4_asof.py
 data-pipeline/outputs/e4_fixed_cut_activities.csv
+# The frozen evaluation: the activities of the frozen projects with the model's score, for the check by hand — written once by python src/frozen_evaluation.py
+data-pipeline/outputs/frozen_evaluation_activities.csv
 # E3 final model: committed with its checksum (outputs/e3_final_model.json); the frozen evaluation loads this file
 !data-pipeline/outputs/e3_final_model.joblib
