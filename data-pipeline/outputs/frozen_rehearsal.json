@@ -1,0 +1,47 @@
+{
+ "what": "the frozen-evaluation code on the development projects: the rules against the numbers already in the log; the model is loaded and scored but never measured; no frozen project was read",
+ "passed": true,
+ "values_compared": 18236,
+ "tolerance": "1e-5 for a value of one project (the E3 file is rounded to six decimals), 1e-4 for a median or an interval bound (rounded to four)",
+ "development_projects": 32,
+ "dslib_projects_built_here": 25,
+ "eligible_projects": 14,
+ "units": 11,
+ "model": {
+  "file": "e3_final_model.joblib",
+  "sha256": "6e66a0acb7ed07340ca5bf1c61595092ff06c5bb4a896c3150fd5431d8cced53",
+  "candidate": "rf|A|min_samples_leaf=20,max_depth=4",
+  "features": [
+   "planned_duration_days",
+   "rel_position",
+   "n_pred",
+   "n_succ",
+   "upstream_cnt",
+   "downstream_cnt"
+  ],
+  "trained_on": {
+   "projects": 32,
+   "activities": 6408
+  },
+  "activities_scored": 28141,
+  "scores_valid": true,
+  "compared_with_labels": false
+ },
+ "code": {
+  "advisor_checks.py": "f0b978ea068bdaca14bd46d5acf849b849748f64f9bc9c55b091e5f807e9733f",
+  "buildings.py": "3d1741b7fff4129c24504ea234ffb0f301fb4f25144a6441e2e83a41fcb6aa3b",
+  "e2_data_audit.py": "55b0184b8310c57a5b75c4e91ef2df0bf280cc10fd1dac995e50a2bb99dfd4c1",
+  "e2b_followups.py": "7ab3720bd047f6e81666f4b2912ae086ad29203193594a938631bc64e936a56d",
+  "e3_dataset.py": "ff32dd04c386eeb1bd1bcc25c7305cfc7a3416868c5ab1181968183b5f6d5581",
+  "e3_features.py": "d97c1150472edaf2b04679db045794c3813ae4efcfb31b4b43f9f8a23ad73620",
+  "e3_folds.py": "09f77fa7a00227f8b6ebe38cbcad529eaaec78738af13e12f4db91719c45e240",
+  "e3_metrics.py": "afa9c5a7979e60c18221284d80db3713e3eb2a1c95717b77740c537037f9f854",
+  "e3_model.py": "d84ef324ca2b0b7526c5f2ed89a85d2e73f380ca6412e01adbf255c284ba68db",
+  "e3_rule_description.py": "2dab624283cac5e48225e96633dc0708e85782f72eb5498db8f1054d558cc1ad",
+  "frozen.py": "93270577d6b024637b57eecbbd78e1c595bc11cb908280022c1edbee76ff87db",
+  "frozen_evaluation.py": "9c77eb581bf4073fb27b1af76328ca7cff9ff2f70b45e2e3ad91cba1219c75bf",
+  "leakage.py": "e0484119db7f93a2d2044f3c3b1c69e3f4a30d536e87ac39c50114ce42834dc8",
+  "p6_calendar.py": "7a9b68fbd06ec0535b54d30e1bc90766b1a2d8ac3882b71ace453ae967f1445e",
+  "train_compare.py": "19737e205c190f826db3aeec81664e24b43e090df632e4f444843ab32d6add51"
+ }
+}

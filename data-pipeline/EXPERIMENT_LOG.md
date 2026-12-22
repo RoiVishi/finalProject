@@ -1643,3 +1643,115 @@ python3 -c "import json; m = json.load(open('outputs/e4_results.json')); print(m
 It prints `2 no improvement in these data`, the medians (new 0.511637, updating 0.516369, difference 0.000543, successors 0.563492, duration 0.5) and `no pattern`.
 
 How this entry was written: the numbers come from the committed output files. The text was drafted with an AI assistant (Claude) and is to be read by both students before it is merged.
+
+---
+
+## Plan — 22.12.2026 — The frozen evaluation: what is measured and how it is run (written before the opening)
+
+**Why this entry.** E4 is finished (results entry of 20.12.2026), so by the advisor's answer of 15.12.2026 the frozen test set is opened now, once. This entry gathers in one place what earlier entries fixed, adds the few things they left open, names the exact model, and writes the reading rules and what we expect, before anything of the frozen set is read. The script and its tests come with this entry.
+
+**What has been read, and what has not.** No frozen project has been read, by anyone, in the writing of this entry or of the script. Since the draw of 15.11.2026 no decision has used the frozen projects. The script was run on the development projects only (the rehearsal, section 6), and its tests use made-up projects.
+
+**Who decided.** Roi and Shira, on 22.12.2026, on eight items prepared with an AI assistant (Claude). Shira's review corrected three points of that preparation, and the corrections are in this entry: the quality of the frozen data was checked before the freeze (E2c), C2015-08 is a limit of its own, and the tolerance label and the C-index are not optional (D1). Section 8 lists what had to be fixed while the code was written and is not among the eight. Before the merge Shira asked three questions about the script; two of them changed it (the opening now refuses code that changed after the rehearsal, section 6) or this text (the lift is on the labelled activities only, section 8, choice 4), and the third is answered in section 6 (what a stop prints). The advisor is not informed before the opening: by her answer of 15.12.2026 she is asked again only if another experiment is planned, and none is. She receives one message after it, with the results of E4 and of the frozen set.
+
+**Why open the set when the model has already failed.** Every number so far was measured on the development projects, and the rule the platform shows was chosen from those numbers. They are not independent evidence that the rule is any good. The frozen projects took part in no decision since 15.11.2026, so they are the only place where the rule can be measured after it was chosen.
+
+### 1. Already fixed, not reopened
+
+| What | Where |
+|---|---|
+| The set: 19 DSLIB projects in 14 families, 941 activities, 18.7% of them grew | F1, 15.11.2026 |
+| Eligible: C2013-09, C2015-08, C2015-30, C2016-07, C2016-11, C2016-12, C2016-13, C2016-14 | F1 |
+| 5 units: the first four projects, and the family C2016-11..15 counted once by the median of its four eligible projects | F1 |
+| Opened once, after E4, whether or not the model passed the gate | advisor, 15.12.2026 |
+| The model measured is the final model of E3; no model of E4 | 16.12.2026, change 2 |
+| The rule is the number of successors with the tie-break of the plan; it is not changed after the opening | advisor, 16.12.2026; entry of 20.12.2026, a |
+| A result on the frozen set cannot undo the failure of the gate on the development projects | 16.12.2026, change 4 |
+| Nothing is retrained or retuned after the opening; a later model is not measured on the set | plan of 2.12.2026, section 8 |
+| Every headline result is also reported with the tolerance label (S1); the C-index is reported next to the AUC | D1, decisions 2 and 3 |
+| Every result that pools activities is reported with and without C2023-04 (S3) | F1 |
+
+### 2. The exact model and the rule
+
+- **The model:** the file `outputs/e3_final_model.joblib` as E3 committed it, sha256 `6e66a0acb7ed07340ca5bf1c61595092ff06c5bb4a896c3150fd5431d8cced53`. Candidate `rf|A|min_samples_leaf=20,max_depth=4`, trained once on the 32 development projects (6,408 activities). The script loads this file, stops unless its checksum is this one, and fits nothing.
+- **The rule:** the number of successors; ties at a cut-off are broken by the earlier planned position, then by the task id.
+
+### 3. What is measured
+
+Each line on the 8 eligible projects and on the 5 units, with a 95% bootstrap interval (5,000 resamples, fixed seed) and the value of each unit.
+
+- **The rule against 0.5:** within-project AUC of the number of successors. This and the next line are the central numbers: they describe what the user sees.
+- **The rule's top-10% lift against 1,** with the platform's tie-break, on the labelled activities only (section 8, choice 4).
+- **Ties (description):** for each project, the activities tied on the 10% cut-off and on the 20% cut-off, and the share of the top 10% that the tie-break decides; the lift of a ranking by planned position alone.
+- **Planned duration (description only):** the same numbers.
+- **The final model of E3 (description only):** its AUC and its top 10%, and the check of the plan: its median over the 5 units at least equal to the rule's. Also the difference model minus rule in each unit, its median, and in how many units the model is higher (decision 3 of the eight).
+- **S1 and the C-index:** all of the above again with the tolerance label, with eligibility recomputed under it (5 frozen projects are eligible, by the freeze file); the C-index on the ratio next to the AUC.
+- **Pooled (secondary):** all the labelled activities of the 19 projects as one pool: pooled AUC, the rate of `grew`, and the mean predicted probability against the observed rate. With and without C2023-04.
+
+### 4. Eight projects, five units
+
+- When the result over the 8 projects and the result over the 5 units do not agree, **the wording follows the 5 units**, and the result over the 8 projects is reported next to it. Four of the eight projects are one family and are not four pieces of evidence (F1).
+- What that means in practice: with 5 values, the bootstrap interval of the median runs from the smallest value to the largest. So "the lower bound is above 0.5" is true exactly when all five units are above 0.5. This is a high bar, and it is why the advisor called this interval limited evidence and not a test.
+
+### 5. Reading rules, written in advance
+
+- **The rule against 0.5.** All five units above 0.5: written that on the frozen DSLIB projects the rule ranks above guessing, as limited evidence from 5 units. Otherwise: written that on the frozen set too, the rule was not found better than guessing.
+- **The top-10% lift against 1.** The same rule, with 1 in place of 0.5.
+- **If the AUC and the lift do not agree,** both are reported and neither overrides the other.
+- **The model against the rule.** The model's median over the 5 units at least equal to the rule's: written that the model is not below the rule in this check, and that it has still not passed, because it failed the gate on the development projects. Otherwise: written that the model is below the rule here too.
+- **The two labels (D1).** If a conclusion differs between `grew` and the tolerance label, both are reported and the text says that the conclusion depends on the definition of the label.
+- **In every case** the rule shown does not change, nothing is retrained, and no further variant is run.
+
+### 6. How it is run
+
+- **The rehearsal, before the opening** (decision 5). `python3 src/frozen_evaluation.py --rehearsal` runs the same code on the development projects. It builds the table of the 25 development DSLIB projects with the function that will build the frozen table, and stops unless it equals the DSLIB part of the E3 plan table. It measures the two rules on the 32 development projects and stops unless every number equals the E3 outputs: per project the AUC, the top-10% rate and the ties at both cut-offs, under both labels, and the C-index; and over the 14 eligible projects and the 11 units, the medians and the intervals of the AUC, of the lift and of the share decided by the tie-break. 18,236 values were compared, and all agree. It then loads the model file, checks its checksum, and checks that it gives a score between 0 and 1 to each of the 28,141 plan activities. **The scores are not compared with any label:** the model was trained on these projects, so its result there means nothing, and the rehearsal does not compute it.
+- **The opening, once.** `python3 src/frozen_evaluation.py`, by Roi, from `main`, after this entry is merged. The script refuses to run if its result file exists, if the rehearsal has not passed, or if any file of the code is not the one the rehearsal ran: the rehearsal records the checksum of the script and of every module it loads (15 files), and the opening compares them. A change to the code after the rehearsal therefore means running the rehearsal again.
+- **If it stops in the middle** (Shira's rule). The script checks every input first (section 8, choice 7), computes everything in memory, writes its files once at the end, and prints nothing before they are written. If it stops before that, nobody has seen a result: only what failed is fixed, the fix is recorded in this log, and it is run again. A stop in the checks prints the name of the check and what did not match (for example the two counts of activities, or the projects whose eligibility differs). It prints no AUC, no lift and no score.
+- **Shira's check.** `python3 src/frozen_evaluation.py --verify` repeats the computation, compares it with the committed files and writes nothing. It is a check of the one run, not a second opening. **Tolerance** (Shira's rule): two values are the same if they are equal to 9 decimals; any other difference is listed in the results entry, value by value, and the file that counts stays the one of Roi's run. Nothing is fitted at the opening, so differences should be rare.
+- **By hand, fixed now** (decision 7): C2013-09, the first project of the eligible list, chosen by its place in the list before any result. From the raw workbook: the AUC of the number of successors by counting pairs, and the top 10% with the tie-break.
+- Until Roi's run nobody reads a frozen project, the AI assistant included.
+
+### 7. What we expect
+
+- **Most likely: "not found better than guessing".** Even if the rule had a 70% chance of being above 0.5 in each unit, the chance that all five are is about 17%. Such a result would not show that the rule does not work; it would show that five units cannot tell.
+- On the development projects the rule's own interval already included 0.5 with each family counted once (0.529 [0.477, 0.565]) and its lift interval included 1 (entry of 20.12.2026, c).
+- For the model we expect a result close to the rule's, in either direction. It cannot change anything.
+
+### 8. Choices made while writing the code (not among the eight; to be read before the merge)
+
+1. **"All five units above 0.5"** is computed as: the lower bound of the interval over the 5 units is above 0.5. With 5 units the two are the same (section 4).
+2. **The value of a family** is the median of its eligible projects, for every measure. In the difference between the model and the rule, it is the median of its projects' differences (as in E3, code entry of 16.12.2026, choice 5).
+3. **The C-index has its own eligibility** (D1, decision 3): every project with at least 30 activities and 125 comparable pairs, whether or not it is eligible for the AUC. It is computed under `grew` only, as in E3.
+4. **The top 10% and its lift are computed on the labelled activities only,** ranked among themselves, as in the lifts of the entry of 20.12.2026. That entry says that every plan activity of the frozen projects is labelled; the script does not assume it. If some are not, the central lift is still the one on the labelled activities; the script reports how many plan activities are not labelled and writes the plan-wide view next to it, as description.
+5. **Pooled results** use the model's raw score for the AUC, and for the probabilities the calibrator that E3 saved with the model. They are reported under `grew` only.
+6. **Numbers are written to six decimals.** The tolerance of the verify mode applies to the written values.
+7. **Checks before any result.** The table must hold exactly the 19 frozen projects; its counts must equal the freeze file (projects, families, activities, rate of `grew`, the list of eligible projects, the numbers eligible under the tolerance label and the ratio); its labelled rows must be the frozen rows of corpus v4 (keys, features and label); its eligibility per project must equal `outputs/e2c_eligibility.json`; the model file must have the recorded checksum; and the model must give a valid score to every activity.
+8. **The opening needs a passed rehearsal of the same code:** it reads `outputs/frozen_rehearsal.json` and stops without it, or if a checksum recorded there differs from the file as it is now.
+9. **A table of single activities** (`outputs/frozen_evaluation_activities.csv`, for the check by hand) is written and not committed.
+
+### Limits on validity known in advance
+
+- **Five units.** 8 eligible projects from 5 families. A small difference, in either direction, will not be seen.
+- **C2015-08 is one of the five units.** In 94.6% of its 186 activities the actual duration is exactly the planned one (E2c), so it has only 5 to 10 overruns. They alone can decide whether "all five units are above 0.5".
+- **DSLIB only.** There is no frozen evidence for BHD-like projects.
+- **The frozen families are not untouched.** They took part in E1 to E2c, before the freeze. No decision has used them since.
+- **The draw was conditioned** on holding at least 6 eligible projects, so the set is richer in eligible projects than a plain draw.
+- **The rule was chosen after the results of E3.** The frozen set is the only place where it is measured after the choice; that is why its number is the central one.
+- **The model has already failed.** A good result here does not change its standing.
+- **The quality of the data.** E2c checked these projects too, before the freeze, and reported an unusual pattern in three of them: C2016-06, C2023-04 and C2015-08. The first two are not eligible for the within-project measure. What was not checked there: activities with an actual duration under one working day, like the 5 found in the development projects (results entry of E4). If there are such activities, they are not removed after the opening.
+
+### How this was checked
+
+- `tests/test_frozen_evaluation.py`: 25 tests on made-up projects, with a made-up "frozen set" of 9 projects in which a family of four counts once, as in the real one. The tests cover: the opening from end to end, with the AUC, the lift with the tie-break and the pooled numbers recomputed from the table alone; that a second run is refused; that the verify mode writes nothing and finds a changed value; that a table that differs from the freeze file, a wrong checksum, a wrong candidate, a table that differs from the corpus, a missing rehearsal, or code that changed after the rehearsal each stop the run with no file written and nothing printed; that the message of such a stop names what differs and no result; that a failure before the files are written leaves nothing and the run can be repeated; that nothing is printed before the result file exists; and the reading rules on numbers written by hand.
+- Eleven deliberate errors were put into the script one at a time. Ten made a test fail at once. One (the reading taken from the 8 projects and not from the 5 units) was not caught, so a test was added that tells the two apart, and it now fails with that error.
+- The rehearsal of section 6 was run with an AI assistant on the development data and passed; its summary is committed as `outputs/frozen_rehearsal.json`. Roi reruns it before the merge, and the file must come out unchanged.
+- `ruff` passes; 179 tests in all.
+
+**Verify yourself** (from `data-pipeline`; none of this reads a frozen project):
+```
+python3 -m pytest -q tests/test_frozen_evaluation.py     # 25 passed
+python3 src/frozen_evaluation.py --rehearsal             # rehearsal passed: 18236 values compared, ...
+git status                                               # outputs/frozen_rehearsal.json must not show as changed
+```
+
+How this entry was written: the eight decisions are Roi's and Shira's. The script, its tests, the choices of section 8 and this text were drafted with an AI assistant (Claude) and are to be read by both students before the merge. The frozen set is opened only after it.
