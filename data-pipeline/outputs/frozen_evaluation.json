@@ -1,0 +1,1959 @@
+{
+ "what": "the single evaluation on the frozen test set: the simple rule the platform shows, and the final model of E3; nothing was fitted",
+ "entries": [
+  "F1 — 15.11.2026",
+  "D1 — 15.11.2026 (decisions 2 and 3)",
+  "Plan — 2.12.2026 — E3 (section 8)",
+  "Decisions — 16.12.2026 (changes 2, 3, 4, 6)",
+  "Decisions — 20.12.2026 (a, b)",
+  "Plan — 22.12.2026 — The frozen evaluation"
+ ],
+ "rule_shown": "successors",
+ "model": {
+  "file": "e3_final_model.joblib",
+  "sha256": "6e66a0acb7ed07340ca5bf1c61595092ff06c5bb4a896c3150fd5431d8cced53",
+  "candidate": "rf|A|min_samples_leaf=20,max_depth=4",
+  "features": [
+   "planned_duration_days",
+   "rel_position",
+   "n_pred",
+   "n_succ",
+   "upstream_cnt",
+   "downstream_cnt"
+  ],
+  "trained_on": {
+   "projects": 32,
+   "activities": 6408
+  }
+ },
+ "the_frozen_set": {
+  "same_as_the_frozen_file": {
+   "n_projects": 19,
+   "n_families": 14,
+   "activities": 941,
+   "grew_rate": 0.187,
+   "n_eligible_grew": 8,
+   "n_eligible_tolerance": 5,
+   "n_eligible_ratio_B": 9
+  },
+  "corpus_v4": {
+   "labelled_rows": 941,
+   "corpus_v4_development_rows": 941,
+   "same_keys_features_and_label": true
+  },
+  "e2c": {
+   "same_as_e2c_eligibility_json": true,
+   "columns_compared": [
+    "comparable_pairs",
+    "eligible_grew",
+    "eligible_ratio_B",
+    "eligible_tolerance",
+    "with_ratio"
+   ]
+  },
+  "plan_activities": 941,
+  "unlabelled_plan_activities": 0
+ },
+ "bootstrap": "5,000 resamples over projects or over units, percentile 95%, fixed seed",
+ "main": {
+  "eligible_projects": [
+   "dslib::C2013-09",
+   "dslib::C2015-08",
+   "dslib::C2015-30",
+   "dslib::C2016-07",
+   "dslib::C2016-11",
+   "dslib::C2016-12",
+   "dslib::C2016-13",
+   "dslib::C2016-14"
+  ],
+  "units": 5,
+  "labelled_activities_in_them": 620,
+  "within_project_auc": {
+   "successors": {
+    "projects": {
+     "n": 8,
+     "median": 0.503,
+     "ci95": [
+      0.4251,
+      0.6151
+     ],
+     "interval_includes_0.5": true
+    },
+    "units": {
+     "n": 5,
+     "median": 0.5145,
+     "ci95": [
+      0.3556,
+      0.814
+     ],
+     "interval_includes_0.5": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.814007
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.355556
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 0.491039
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 0.514706
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 0.514482
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.814007,
+     "dslib::C2015-08": 0.355556,
+     "dslib::C2015-30": 0.491039,
+     "dslib::C2016-07": 0.514706,
+     "dslib::C2016-11": 0.425087,
+     "dslib::C2016-12": 0.537755,
+     "dslib::C2016-13": 0.615052,
+     "dslib::C2016-14": 0.491209
+    }
+   },
+   "duration": {
+    "projects": {
+     "n": 8,
+     "median": 0.4858,
+     "ci95": [
+      0.3771,
+      0.5699
+     ],
+     "interval_includes_0.5": true
+    },
+    "units": {
+     "n": 5,
+     "median": 0.4222,
+     "ci95": [
+      0.3156,
+      0.5699
+     ],
+     "interval_includes_0.5": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.377087
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.422222
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 0.569892
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 0.315564
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 0.538667
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.377087,
+     "dslib::C2015-08": 0.422222,
+     "dslib::C2015-30": 0.569892,
+     "dslib::C2016-07": 0.315564,
+     "dslib::C2016-11": 0.549652,
+     "dslib::C2016-12": 0.617347,
+     "dslib::C2016-13": 0.527682,
+     "dslib::C2016-14": 0.443956
+    }
+   },
+   "model": {
+    "projects": {
+     "n": 8,
+     "median": 0.5984,
+     "ci95": [
+      0.4451,
+      0.6549
+     ],
+     "interval_includes_0.5": true
+    },
+    "units": {
+     "n": 5,
+     "median": 0.6147,
+     "ci95": [
+      0.3917,
+      0.6466
+     ],
+     "interval_includes_0.5": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.646568
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.391667
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 0.614695
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 0.512255
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 0.618562
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.646568,
+     "dslib::C2015-08": 0.391667,
+     "dslib::C2015-30": 0.614695,
+     "dslib::C2016-07": 0.512255,
+     "dslib::C2016-11": 0.445122,
+     "dslib::C2016-12": 0.712245,
+     "dslib::C2016-13": 0.58218,
+     "dslib::C2016-14": 0.654945
+    }
+   }
+  },
+  "top10_lift": {
+   "successors": {
+    "projects": {
+     "n": 8,
+     "median": 1.0472,
+     "ci95": [
+      0.0,
+      1.8442
+     ],
+     "interval_includes_1": true
+    },
+    "units": {
+     "n": 5,
+     "median": 1.1111,
+     "ci95": [
+      0.0,
+      5.0
+     ],
+     "interval_includes_1": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 1.844156
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 1.111111
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 5.0
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 0.819048
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 1.844156,
+     "dslib::C2015-08": 0.0,
+     "dslib::C2015-30": 1.111111,
+     "dslib::C2016-07": 5.0,
+     "dslib::C2016-11": 0.654762,
+     "dslib::C2016-12": 0.983333,
+     "dslib::C2016-13": 1.2,
+     "dslib::C2016-14": 0.0
+    }
+   },
+   "duration": {
+    "projects": {
+     "n": 8,
+     "median": 1.0472,
+     "ci95": [
+      0.0,
+      1.25
+     ],
+     "interval_includes_1": true
+    },
+    "units": {
+     "n": 5,
+     "median": 1.0917,
+     "ci95": [
+      0.0,
+      1.25
+     ],
+     "interval_includes_1": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 1.111111
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 1.25
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 1.091667
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.0,
+     "dslib::C2015-08": 0.0,
+     "dslib::C2015-30": 1.111111,
+     "dslib::C2016-07": 1.25,
+     "dslib::C2016-11": 1.964286,
+     "dslib::C2016-12": 0.983333,
+     "dslib::C2016-13": 1.2,
+     "dslib::C2016-14": 0.0
+    }
+   },
+   "position": {
+    "projects": {
+     "n": 8,
+     "median": 1.294,
+     "ci95": [
+      0.0,
+      1.9667
+     ],
+     "interval_includes_1": true
+    },
+    "units": {
+     "n": 5,
+     "median": 1.1111,
+     "ci95": [
+      0.0,
+      5.0
+     ],
+     "interval_includes_1": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 1.111111
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 5.0
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 1.638462
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.0,
+     "dslib::C2015-08": 0.0,
+     "dslib::C2015-30": 1.111111,
+     "dslib::C2016-07": 5.0,
+     "dslib::C2016-11": 0.0,
+     "dslib::C2016-12": 1.966667,
+     "dslib::C2016-13": 1.8,
+     "dslib::C2016-14": 1.476923
+    }
+   },
+   "model": {
+    "projects": {
+     "n": 8,
+     "median": 0.6274,
+     "ci95": [
+      0.0,
+      2.2222
+     ],
+     "interval_includes_1": true
+    },
+    "units": {
+     "n": 5,
+     "median": 0.6274,
+     "ci95": [
+      0.0,
+      2.2222
+     ],
+     "interval_includes_1": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 1.383117
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 2.222222
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 0.627381
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 1.383117,
+     "dslib::C2015-08": 0.0,
+     "dslib::C2015-30": 2.222222,
+     "dslib::C2016-07": 0.0,
+     "dslib::C2016-11": 0.654762,
+     "dslib::C2016-12": 0.0,
+     "dslib::C2016-13": 0.6,
+     "dslib::C2016-14": 2.953846
+    }
+   }
+  },
+  "ties": {
+   "successors": {
+    "share_of_top10_decided_by_tie_break": {
+     "projects": {
+      "n": 8,
+      "median": 0.6333,
+      "ci95": [
+       0.3333,
+       0.75
+      ]
+     },
+     "units": {
+      "n": 5,
+      "median": 0.7143,
+      "ci95": [
+       0.4667,
+       1.0
+      ]
+     },
+     "per_unit": [
+      {
+       "unit": "F05",
+       "projects": [
+        "dslib::C2013-09"
+       ],
+       "value": 0.714286
+      },
+      {
+       "unit": "F16",
+       "projects": [
+        "dslib::C2015-08"
+       ],
+       "value": 0.578947
+      },
+      {
+       "unit": "F18",
+       "projects": [
+        "dslib::C2015-30"
+       ],
+       "value": 0.75
+      },
+      {
+       "unit": "F23",
+       "projects": [
+        "dslib::C2016-07"
+       ],
+       "value": 1.0
+      },
+      {
+       "unit": "F24",
+       "projects": [
+        "dslib::C2016-11",
+        "dslib::C2016-12",
+        "dslib::C2016-13",
+        "dslib::C2016-14"
+       ],
+       "value": 0.466667
+      }
+     ],
+     "per_project": {
+      "dslib::C2013-09": 0.714286,
+      "dslib::C2015-08": 0.578947,
+      "dslib::C2015-30": 0.75,
+      "dslib::C2016-07": 1.0,
+      "dslib::C2016-11": 0.333333,
+      "dslib::C2016-12": 0.666667,
+      "dslib::C2016-13": 0.6,
+      "dslib::C2016-14": 0.2
+     }
+    },
+    "plan_view_share_of_high_band": {
+     "projects": {
+      "n": 8,
+      "median": 0.6333,
+      "ci95": [
+       0.3333,
+       0.75
+      ]
+     },
+     "units": {
+      "n": 5,
+      "median": 0.7143,
+      "ci95": [
+       0.4667,
+       1.0
+      ]
+     },
+     "per_unit": [
+      {
+       "unit": "F05",
+       "projects": [
+        "dslib::C2013-09"
+       ],
+       "value": 0.714286
+      },
+      {
+       "unit": "F16",
+       "projects": [
+        "dslib::C2015-08"
+       ],
+       "value": 0.578947
+      },
+      {
+       "unit": "F18",
+       "projects": [
+        "dslib::C2015-30"
+       ],
+       "value": 0.75
+      },
+      {
+       "unit": "F23",
+       "projects": [
+        "dslib::C2016-07"
+       ],
+       "value": 1.0
+      },
+      {
+       "unit": "F24",
+       "projects": [
+        "dslib::C2016-11",
+        "dslib::C2016-12",
+        "dslib::C2016-13",
+        "dslib::C2016-14"
+       ],
+       "value": 0.466667
+      }
+     ],
+     "per_project": {
+      "dslib::C2013-09": 0.714286,
+      "dslib::C2015-08": 0.578947,
+      "dslib::C2015-30": 0.75,
+      "dslib::C2016-07": 1.0,
+      "dslib::C2016-11": 0.333333,
+      "dslib::C2016-12": 0.666667,
+      "dslib::C2016-13": 0.6,
+      "dslib::C2016-14": 0.2
+     }
+    },
+    "projects_with_any": 8,
+    "projects_with_half_or_more": 6,
+    "projects_with_all_of_it": 1,
+    "tied_at_the_10pct_cut": {
+     "dslib::C2013-09": 7,
+     "dslib::C2015-08": 22,
+     "dslib::C2015-30": 4,
+     "dslib::C2016-07": 107,
+     "dslib::C2016-11": 3,
+     "dslib::C2016-12": 5,
+     "dslib::C2016-13": 4,
+     "dslib::C2016-14": 4
+    },
+    "tied_at_the_20pct_cut": {
+     "dslib::C2013-09": 12,
+     "dslib::C2015-08": 62,
+     "dslib::C2015-30": 13,
+     "dslib::C2016-07": 107,
+     "dslib::C2016-11": 37,
+     "dslib::C2016-12": 0,
+     "dslib::C2016-13": 32,
+     "dslib::C2016-14": 32
+    }
+   },
+   "duration": {
+    "share_of_top10_decided_by_tie_break": {
+     "projects": {
+      "n": 8,
+      "median": 0.0909,
+      "ci95": [
+       0.0,
+       0.2857
+      ]
+     },
+     "units": {
+      "n": 5,
+      "median": 0.25,
+      "ci95": [
+       0.0,
+       0.3684
+      ]
+     },
+     "per_unit": [
+      {
+       "unit": "F05",
+       "projects": [
+        "dslib::C2013-09"
+       ],
+       "value": 0.285714
+      },
+      {
+       "unit": "F16",
+       "projects": [
+        "dslib::C2015-08"
+       ],
+       "value": 0.368421
+      },
+      {
+       "unit": "F18",
+       "projects": [
+        "dslib::C2015-30"
+       ],
+       "value": 0.25
+      },
+      {
+       "unit": "F23",
+       "projects": [
+        "dslib::C2016-07"
+       ],
+       "value": 0.181818
+      },
+      {
+       "unit": "F24",
+       "projects": [
+        "dslib::C2016-11",
+        "dslib::C2016-12",
+        "dslib::C2016-13",
+        "dslib::C2016-14"
+       ],
+       "value": 0.0
+      }
+     ],
+     "per_project": {
+      "dslib::C2013-09": 0.285714,
+      "dslib::C2015-08": 0.368421,
+      "dslib::C2015-30": 0.25,
+      "dslib::C2016-07": 0.181818,
+      "dslib::C2016-11": 0.0,
+      "dslib::C2016-12": 0.0,
+      "dslib::C2016-13": 0.0,
+      "dslib::C2016-14": 0.0
+     }
+    },
+    "plan_view_share_of_high_band": {
+     "projects": {
+      "n": 8,
+      "median": 0.0909,
+      "ci95": [
+       0.0,
+       0.2857
+      ]
+     },
+     "units": {
+      "n": 5,
+      "median": 0.25,
+      "ci95": [
+       0.0,
+       0.3684
+      ]
+     },
+     "per_unit": [
+      {
+       "unit": "F05",
+       "projects": [
+        "dslib::C2013-09"
+       ],
+       "value": 0.285714
+      },
+      {
+       "unit": "F16",
+       "projects": [
+        "dslib::C2015-08"
+       ],
+       "value": 0.368421
+      },
+      {
+       "unit": "F18",
+       "projects": [
+        "dslib::C2015-30"
+       ],
+       "value": 0.25
+      },
+      {
+       "unit": "F23",
+       "projects": [
+        "dslib::C2016-07"
+       ],
+       "value": 0.181818
+      },
+      {
+       "unit": "F24",
+       "projects": [
+        "dslib::C2016-11",
+        "dslib::C2016-12",
+        "dslib::C2016-13",
+        "dslib::C2016-14"
+       ],
+       "value": 0.0
+      }
+     ],
+     "per_project": {
+      "dslib::C2013-09": 0.285714,
+      "dslib::C2015-08": 0.368421,
+      "dslib::C2015-30": 0.25,
+      "dslib::C2016-07": 0.181818,
+      "dslib::C2016-11": 0.0,
+      "dslib::C2016-12": 0.0,
+      "dslib::C2016-13": 0.0,
+      "dslib::C2016-14": 0.0
+     }
+    },
+    "projects_with_any": 4,
+    "projects_with_half_or_more": 0,
+    "projects_with_all_of_it": 0,
+    "tied_at_the_10pct_cut": {
+     "dslib::C2013-09": 5,
+     "dslib::C2015-08": 12,
+     "dslib::C2015-30": 2,
+     "dslib::C2016-07": 19,
+     "dslib::C2016-11": 0,
+     "dslib::C2016-12": 0,
+     "dslib::C2016-13": 0,
+     "dslib::C2016-14": 0
+    },
+    "tied_at_the_20pct_cut": {
+     "dslib::C2013-09": 3,
+     "dslib::C2015-08": 0,
+     "dslib::C2015-30": 2,
+     "dslib::C2016-07": 19,
+     "dslib::C2016-11": 0,
+     "dslib::C2016-12": 0,
+     "dslib::C2016-13": 0,
+     "dslib::C2016-14": 0
+    }
+   }
+  },
+  "c_index_on_the_ratio": {
+   "successors": {
+    "projects": {
+     "n": 9,
+     "median": 0.4596,
+     "ci95": [
+      0.4054,
+      0.5686
+     ],
+     "interval_includes_0.5": true
+    },
+    "units": {
+     "n": 6,
+     "median": 0.475,
+     "ci95": [
+      0.3813,
+      0.6303
+     ],
+     "interval_includes_0.5": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.760833
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.405435
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 0.493494
+     },
+     {
+      "unit": "F20",
+      "projects": [
+       "dslib::C2015-32"
+      ],
+      "value": 0.357143
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 0.499729
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 0.456591
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.760833,
+     "dslib::C2015-08": 0.405435,
+     "dslib::C2015-30": 0.493494,
+     "dslib::C2015-32": 0.357143,
+     "dslib::C2016-07": 0.499729,
+     "dslib::C2016-11": 0.414778,
+     "dslib::C2016-12": 0.453564,
+     "dslib::C2016-13": 0.568563,
+     "dslib::C2016-14": 0.459617
+    }
+   },
+   "duration": {
+    "projects": {
+     "n": 9,
+     "median": 0.3838,
+     "ci95": [
+      0.3356,
+      0.4687
+     ],
+     "interval_includes_0.5": false
+    },
+    "units": {
+     "n": 6,
+     "median": 0.3559,
+     "ci95": [
+      0.2686,
+      0.4247
+     ],
+     "interval_includes_0.5": false
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.351389
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.335552
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 0.383829
+     },
+     {
+      "unit": "F20",
+      "projects": [
+       "dslib::C2015-32"
+      ],
+      "value": 0.360476
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 0.201654
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 0.465622
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.351389,
+     "dslib::C2015-08": 0.335552,
+     "dslib::C2015-30": 0.383829,
+     "dslib::C2015-32": 0.360476,
+     "dslib::C2016-07": 0.201654,
+     "dslib::C2016-11": 0.462562,
+     "dslib::C2016-12": 0.468683,
+     "dslib::C2016-13": 0.46875,
+     "dslib::C2016-14": 0.454835
+    }
+   },
+   "model": {
+    "projects": {
+     "n": 9,
+     "median": 0.4721,
+     "ci95": [
+      0.3533,
+      0.5462
+     ],
+     "interval_includes_0.5": true
+    },
+    "units": {
+     "n": 6,
+     "median": 0.4515,
+     "ci95": [
+      0.3357,
+      0.5384
+     ],
+     "interval_includes_0.5": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.565556
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.3533
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 0.472119
+     },
+     {
+      "unit": "F20",
+      "projects": [
+       "dslib::C2015-32"
+      ],
+      "value": 0.318095
+     },
+     {
+      "unit": "F23",
+      "projects": [
+       "dslib::C2016-07"
+      ],
+      "value": 0.430974
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-12",
+       "dslib::C2016-13",
+       "dslib::C2016-14"
+      ],
+      "value": 0.51133
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.565556,
+     "dslib::C2015-08": 0.3533,
+     "dslib::C2015-30": 0.472119,
+     "dslib::C2015-32": 0.318095,
+     "dslib::C2016-07": 0.430974,
+     "dslib::C2016-11": 0.402956,
+     "dslib::C2016-12": 0.49514,
+     "dslib::C2016-13": 0.527519,
+     "dslib::C2016-14": 0.546227
+    }
+   }
+  },
+  "model_against_the_rule": {
+   "what": "description only: the model failed the gate on the development projects (E3)",
+   "check_over_units": {
+    "model_median": 0.614695,
+    "rule_median": 0.514482,
+    "model_at_least_the_rule": true
+   },
+   "difference_per_unit": [
+    {
+     "unit": "F05",
+     "model_minus_rule": -0.16744
+    },
+    {
+     "unit": "F16",
+     "model_minus_rule": 0.036111
+    },
+    {
+     "unit": "F18",
+     "model_minus_rule": 0.123656
+    },
+    {
+     "unit": "F23",
+     "model_minus_rule": -0.002451
+    },
+    {
+     "unit": "F24",
+     "model_minus_rule": 0.091886
+    }
+   ],
+   "paired_over_units": {
+    "n": 5,
+    "median_diff": 0.0361,
+    "ci95": [
+     -0.1674,
+     0.1237
+    ],
+    "a_better": 3,
+    "equal": 0
+   },
+   "paired_over_projects": {
+    "n": 8,
+    "median_diff": 0.0281,
+    "ci95": [
+     -0.0329,
+     0.1637
+    ],
+    "a_better": 5,
+    "equal": 0
+   }
+  },
+  "readings": {
+   "rule_auc_against_0.5": "on the frozen set too, the rule was not found better than guessing",
+   "rule_top10_lift_against_1": "on the frozen set too, the rule's top 10% was not found better than guessing",
+   "the_two_readings_agree": true,
+   "if_they_disagree": "both are reported and neither overrides the other",
+   "model_against_the_rule": "the model is not below the rule in this check; it has still not passed, because it failed the gate on the development projects",
+   "in_every_case": "the rule shown does not change, nothing is retrained, and no further variant is run"
+  }
+ },
+ "S1_tolerance_label": {
+  "eligible_projects": [
+   "dslib::C2013-09",
+   "dslib::C2015-08",
+   "dslib::C2015-30",
+   "dslib::C2016-11",
+   "dslib::C2016-13"
+  ],
+  "units": 4,
+  "labelled_activities_in_them": 403,
+  "within_project_auc": {
+   "successors": {
+    "projects": {
+     "n": 5,
+     "median": 0.5442,
+     "ci95": [
+      0.2459,
+      0.814
+     ],
+     "interval_includes_0.5": true
+    },
+    "units": {
+     "n": 4,
+     "median": 0.5463,
+     "ci95": [
+      0.2459,
+      0.814
+     ],
+     "interval_includes_0.5": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.814007
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.245856
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 0.491342
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-13"
+      ],
+      "value": 0.601324
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.814007,
+     "dslib::C2015-08": 0.245856,
+     "dslib::C2015-30": 0.491342,
+     "dslib::C2016-11": 0.544218,
+     "dslib::C2016-13": 0.65843
+    }
+   },
+   "duration": {
+    "projects": {
+     "n": 5,
+     "median": 0.4779,
+     "ci95": [
+      0.3771,
+      0.6235
+     ],
+     "interval_includes_0.5": true
+    },
+    "units": {
+     "n": 4,
+     "median": 0.4392,
+     "ci95": [
+      0.3771,
+      0.5507
+     ],
+     "interval_includes_0.5": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.377087
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.4
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 0.478355
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-13"
+      ],
+      "value": 0.550719
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.377087,
+     "dslib::C2015-08": 0.4,
+     "dslib::C2015-30": 0.478355,
+     "dslib::C2016-11": 0.477891,
+     "dslib::C2016-13": 0.623547
+    }
+   },
+   "model": {
+    "projects": {
+     "n": 5,
+     "median": 0.6255,
+     "ci95": [
+      0.326,
+      0.7151
+     ],
+     "interval_includes_0.5": true
+    },
+    "units": {
+     "n": 4,
+     "median": 0.5944,
+     "ci95": [
+      0.326,
+      0.6466
+     ],
+     "interval_includes_0.5": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.646568
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.325967
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 0.625541
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-13"
+      ],
+      "value": 0.56334
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.646568,
+     "dslib::C2015-08": 0.325967,
+     "dslib::C2015-30": 0.625541,
+     "dslib::C2016-11": 0.411565,
+     "dslib::C2016-13": 0.715116
+    }
+   }
+  },
+  "top10_lift": {
+   "successors": {
+    "projects": {
+     "n": 5,
+     "median": 1.5278,
+     "ci95": [
+      0.0,
+      2.55
+     ],
+     "interval_includes_1": true
+    },
+    "units": {
+     "n": 4,
+     "median": 1.6364,
+     "ci95": [
+      0.0,
+      2.0389
+     ],
+     "interval_includes_1": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 1.844156
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 1.428571
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-13"
+      ],
+      "value": 2.038889
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 1.844156,
+     "dslib::C2015-08": 0.0,
+     "dslib::C2015-30": 1.428571,
+     "dslib::C2016-11": 1.527778,
+     "dslib::C2016-13": 2.55
+    }
+   },
+   "duration": {
+    "projects": {
+     "n": 5,
+     "median": 0.0,
+     "ci95": [
+      0.0,
+      1.5278
+     ],
+     "interval_includes_1": true
+    },
+    "units": {
+     "n": 4,
+     "median": 0.3819,
+     "ci95": [
+      0.0,
+      1.4286
+     ],
+     "interval_includes_1": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 1.428571
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-13"
+      ],
+      "value": 0.763889
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.0,
+     "dslib::C2015-08": 0.0,
+     "dslib::C2015-30": 1.428571,
+     "dslib::C2016-11": 1.527778,
+     "dslib::C2016-13": 0.0
+    }
+   },
+   "position": {
+    "projects": {
+     "n": 5,
+     "median": 0.0,
+     "ci95": [
+      0.0,
+      1.4286
+     ],
+     "interval_includes_1": true
+    },
+    "units": {
+     "n": 4,
+     "median": 0.3188,
+     "ci95": [
+      0.0,
+      1.4286
+     ],
+     "interval_includes_1": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 1.428571
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-13"
+      ],
+      "value": 0.6375
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 0.0,
+     "dslib::C2015-08": 0.0,
+     "dslib::C2015-30": 1.428571,
+     "dslib::C2016-11": 0.0,
+     "dslib::C2016-13": 1.275
+    }
+   },
+   "model": {
+    "projects": {
+     "n": 5,
+     "median": 1.275,
+     "ci95": [
+      0.0,
+      1.4286
+     ],
+     "interval_includes_1": true
+    },
+    "units": {
+     "n": 4,
+     "median": 1.0103,
+     "ci95": [
+      0.0,
+      1.4286
+     ],
+     "interval_includes_1": true
+    },
+    "per_unit": [
+     {
+      "unit": "F05",
+      "projects": [
+       "dslib::C2013-09"
+      ],
+      "value": 1.383117
+     },
+     {
+      "unit": "F16",
+      "projects": [
+       "dslib::C2015-08"
+      ],
+      "value": 0.0
+     },
+     {
+      "unit": "F18",
+      "projects": [
+       "dslib::C2015-30"
+      ],
+      "value": 1.428571
+     },
+     {
+      "unit": "F24",
+      "projects": [
+       "dslib::C2016-11",
+       "dslib::C2016-13"
+      ],
+      "value": 0.6375
+     }
+    ],
+    "per_project": {
+     "dslib::C2013-09": 1.383117,
+     "dslib::C2015-08": 0.0,
+     "dslib::C2015-30": 1.428571,
+     "dslib::C2016-11": 0.0,
+     "dslib::C2016-13": 1.275
+    }
+   }
+  },
+  "ties": {
+   "successors": {
+    "share_of_top10_decided_by_tie_break": {
+     "projects": {
+      "n": 5,
+      "median": 0.6,
+      "ci95": [
+       0.3333,
+       0.75
+      ]
+     },
+     "units": {
+      "n": 4,
+      "median": 0.6466,
+      "ci95": [
+       0.4667,
+       0.75
+      ]
+     },
+     "per_unit": [
+      {
+       "unit": "F05",
+       "projects": [
+        "dslib::C2013-09"
+       ],
+       "value": 0.714286
+      },
+      {
+       "unit": "F16",
+       "projects": [
+        "dslib::C2015-08"
+       ],
+       "value": 0.578947
+      },
+      {
+       "unit": "F18",
+       "projects": [
+        "dslib::C2015-30"
+       ],
+       "value": 0.75
+      },
+      {
+       "unit": "F24",
+       "projects": [
+        "dslib::C2016-11",
+        "dslib::C2016-13"
+       ],
+       "value": 0.466667
+      }
+     ],
+     "per_project": {
+      "dslib::C2013-09": 0.714286,
+      "dslib::C2015-08": 0.578947,
+      "dslib::C2015-30": 0.75,
+      "dslib::C2016-11": 0.333333,
+      "dslib::C2016-13": 0.6
+     }
+    },
+    "plan_view_share_of_high_band": {
+     "projects": {
+      "n": 5,
+      "median": 0.6,
+      "ci95": [
+       0.3333,
+       0.75
+      ]
+     },
+     "units": {
+      "n": 4,
+      "median": 0.6466,
+      "ci95": [
+       0.4667,
+       0.75
+      ]
+     },
+     "per_unit": [
+      {
+       "unit": "F05",
+       "projects": [
+        "dslib::C2013-09"
+       ],
+       "value": 0.714286
+      },
+      {
+       "unit": "F16",
+       "projects": [
+        "dslib::C2015-08"
+       ],
+       "value": 0.578947
+      },
+      {
+       "unit": "F18",
+       "projects": [
+        "dslib::C2015-30"
+       ],
+       "value": 0.75
+      },
+      {
+       "unit": "F24",
+       "projects": [
+        "dslib::C2016-11",
+        "dslib::C2016-13"
+       ],
+       "value": 0.466667
+      }
+     ],
+     "per_project": {
+      "dslib::C2013-09": 0.714286,
+      "dslib::C2015-08": 0.578947,
+      "dslib::C2015-30": 0.75,
+      "dslib::C2016-11": 0.333333,
+      "dslib::C2016-13": 0.6
+     }
+    },
+    "projects_with_any": 5,
+    "projects_with_half_or_more": 4,
+    "projects_with_all_of_it": 0,
+    "tied_at_the_10pct_cut": {
+     "dslib::C2013-09": 7,
+     "dslib::C2015-08": 22,
+     "dslib::C2015-30": 4,
+     "dslib::C2016-11": 3,
+     "dslib::C2016-13": 4
+    },
+    "tied_at_the_20pct_cut": {
+     "dslib::C2013-09": 12,
+     "dslib::C2015-08": 62,
+     "dslib::C2015-30": 13,
+     "dslib::C2016-11": 37,
+     "dslib::C2016-13": 32
+    }
+   },
+   "duration": {
+    "share_of_top10_decided_by_tie_break": {
+     "projects": {
+      "n": 5,
+      "median": 0.25,
+      "ci95": [
+       0.0,
+       0.3684
+      ]
+     },
+     "units": {
+      "n": 4,
+      "median": 0.2679,
+      "ci95": [
+       0.0,
+       0.3684
+      ]
+     },
+     "per_unit": [
+      {
+       "unit": "F05",
+       "projects": [
+        "dslib::C2013-09"
+       ],
+       "value": 0.285714
+      },
+      {
+       "unit": "F16",
+       "projects": [
+        "dslib::C2015-08"
+       ],
+       "value": 0.368421
+      },
+      {
+       "unit": "F18",
+       "projects": [
+        "dslib::C2015-30"
+       ],
+       "value": 0.25
+      },
+      {
+       "unit": "F24",
+       "projects": [
+        "dslib::C2016-11",
+        "dslib::C2016-13"
+       ],
+       "value": 0.0
+      }
+     ],
+     "per_project": {
+      "dslib::C2013-09": 0.285714,
+      "dslib::C2015-08": 0.368421,
+      "dslib::C2015-30": 0.25,
+      "dslib::C2016-11": 0.0,
+      "dslib::C2016-13": 0.0
+     }
+    },
+    "plan_view_share_of_high_band": {
+     "projects": {
+      "n": 5,
+      "median": 0.25,
+      "ci95": [
+       0.0,
+       0.3684
+      ]
+     },
+     "units": {
+      "n": 4,
+      "median": 0.2679,
+      "ci95": [
+       0.0,
+       0.3684
+      ]
+     },
+     "per_unit": [
+      {
+       "unit": "F05",
+       "projects": [
+        "dslib::C2013-09"
+       ],
+       "value": 0.285714
+      },
+      {
+       "unit": "F16",
+       "projects": [
+        "dslib::C2015-08"
+       ],
+       "value": 0.368421
+      },
+      {
+       "unit": "F18",
+       "projects": [
+        "dslib::C2015-30"
+       ],
+       "value": 0.25
+      },
+      {
+       "unit": "F24",
+       "projects": [
+        "dslib::C2016-11",
+        "dslib::C2016-13"
+       ],
+       "value": 0.0
+      }
+     ],
+     "per_project": {
+      "dslib::C2013-09": 0.285714,
+      "dslib::C2015-08": 0.368421,
+      "dslib::C2015-30": 0.25,
+      "dslib::C2016-11": 0.0,
+      "dslib::C2016-13": 0.0
+     }
+    },
+    "projects_with_any": 3,
+    "projects_with_half_or_more": 0,
+    "projects_with_all_of_it": 0,
+    "tied_at_the_10pct_cut": {
+     "dslib::C2013-09": 5,
+     "dslib::C2015-08": 12,
+     "dslib::C2015-30": 2,
+     "dslib::C2016-11": 0,
+     "dslib::C2016-13": 0
+    },
+    "tied_at_the_20pct_cut": {
+     "dslib::C2013-09": 3,
+     "dslib::C2015-08": 0,
+     "dslib::C2015-30": 2,
+     "dslib::C2016-11": 0,
+     "dslib::C2016-13": 0
+    }
+   }
+  },
+  "model_against_the_rule": {
+   "what": "description only: the model failed the gate on the development projects (E3)",
+   "check_over_units": {
+    "model_median": 0.594441,
+    "rule_median": 0.546333,
+    "model_at_least_the_rule": true
+   },
+   "difference_per_unit": [
+    {
+     "unit": "F05",
+     "model_minus_rule": -0.16744
+    },
+    {
+     "unit": "F16",
+     "model_minus_rule": 0.08011
+    },
+    {
+     "unit": "F18",
+     "model_minus_rule": 0.134199
+    },
+    {
+     "unit": "F24",
+     "model_minus_rule": -0.037984
+    }
+   ],
+   "paired_over_units": {
+    "n": 4,
+    "median_diff": 0.0211,
+    "ci95": [
+     -0.1674,
+     0.1342
+    ],
+    "a_better": 2,
+    "equal": 0
+   },
+   "paired_over_projects": {
+    "n": 5,
+    "median_diff": 0.0567,
+    "ci95": [
+     -0.1674,
+     0.1342
+    ],
+    "a_better": 3,
+    "equal": 0
+   }
+  },
+  "readings": {
+   "rule_auc_against_0.5": "on the frozen set too, the rule was not found better than guessing",
+   "rule_top10_lift_against_1": "on the frozen set too, the rule's top 10% was not found better than guessing",
+   "the_two_readings_agree": true,
+   "if_they_disagree": "both are reported and neither overrides the other",
+   "model_against_the_rule": "the model is not below the rule in this check; it has still not passed, because it failed the gate on the development projects",
+   "in_every_case": "the rule shown does not change, nothing is retrained, and no further variant is run"
+  }
+ },
+ "S1_against_main": {
+  "conclusions_that_differ": [],
+  "reading": "the conclusions are the same under both labels"
+ },
+ "pooled_secondary": {
+  "all_projects": {
+   "projects": 19,
+   "activities": 941,
+   "grew_rate": 0.187035,
+   "pooled_auc": {
+    "successors": 0.583961,
+    "duration": 0.575208,
+    "model": 0.596788
+   },
+   "calibration_report_only": {
+    "mean_predicted_calibrated": 0.387962,
+    "mean_predicted_uncalibrated": 0.333182,
+    "observed_rate": 0.187035
+   }
+  },
+  "S3_without_C2023-04": {
+   "projects": 18,
+   "activities": 911,
+   "grew_rate": 0.161361,
+   "pooled_auc": {
+    "successors": 0.573766,
+    "duration": 0.55379,
+    "model": 0.597753
+   },
+   "calibration_report_only": {
+    "mean_predicted_calibrated": 0.387471,
+    "mean_predicted_uncalibrated": 0.332626,
+    "observed_rate": 0.161361
+   }
+  }
+ }
+}
