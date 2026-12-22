@@ -1755,3 +1755,127 @@ git status                                               # outputs/frozen_rehear
 ```
 
 How this entry was written: the eight decisions are Roi's and Shira's. The script, its tests, the choices of section 8 and this text were drafted with an AI assistant (Claude) and are to be read by both students before the merge. The frozen set is opened only after it.
+
+---
+
+## The frozen evaluation — 22.12.2026 — Results: on the frozen set too, the rule was not found better than guessing
+
+**What was run.** `python3 src/frozen_evaluation.py`, once, by Roi, on `main` at 7f751dd (the merge of the plan entry and the script, PR #82), right after that merge: the merge is at 19:24 and the result files were written at 19:25 (Israel time). Nothing was changed between the merge and the run. The outputs are committed as they came out (commit 2126c25): `outputs/frozen_evaluation.json` and `outputs/frozen_evaluation_per_project.csv`. The frozen set is now open. Nothing is retrained, retuned or run again in another variant.
+
+**In one paragraph.** On the 5 independent units of the frozen set, the rule the platform shows (the number of successors) has a median within-project AUC of 0.514, with three units above 0.5 and two below, and a median top-10% lift of 1.11 that runs from 0 to 5. By the rule written in advance, which needed all five units above the line, the reading is: on the frozen set too, the rule was not found better than guessing. This is the outcome the plan expected, and it does not show that the rule does not work: five units cannot tell. The final model of E3 has a higher median AUC than the rule (0.615 against 0.514), so it is not below the rule in the check of the plan; it has still not passed, because it failed the gate on the development projects. Nothing in the system changes.
+
+### 1. The checks before any result
+
+All passed. The table holds the 19 frozen projects in 14 families, 941 activities, 18.7% of them grew; 8 projects are eligible under `grew`, 5 under the tolerance label and 9 for the C-index, as in the freeze file. The labelled rows are the frozen rows of corpus v4, and the eligibility of every project equals E2c. Every plan activity is labelled (0 are not), as the entry of 20.12.2026 said. The model file has the recorded checksum.
+
+### 2. The rule the platform shows: the number of successors (the central numbers)
+
+| Unit | Within-project AUC | Top-10% lift | Lift of planned position alone |
+|---|---|---|---|
+| C2013-09 | 0.814 | 1.84 | 0.00 |
+| C2015-08 | 0.356 | 0.00 | 0.00 |
+| C2015-30 | 0.491 | 1.11 | 1.11 |
+| C2016-07 | 0.515 | 5.00 | 5.00 |
+| C2016-11..14 (median of four) | 0.514 | 0.82 | 1.64 |
+
+| | 5 units | 8 projects |
+|---|---|---|
+| Within-project AUC, median and interval | 0.514 [0.356, 0.814] | 0.503 [0.425, 0.615] |
+| Top-10% lift, median and interval | 1.11 [0.00, 5.00] | 1.05 [0.00, 1.84] |
+
+- **Reading (section 5 of the plan):** not all five units are above 0.5, and not all five lifts are above 1. On the frozen set too, the rule was not found better than guessing. The AUC and the lift agree.
+- **C2015-08**, the limit named in advance: 6 of its 186 activities grew, its AUC is 0.356, and none of its top 19 activities grew.
+- **The lift of 5.00 in C2016-07 is not the rule's** (Shira's note). 107 of its 110 activities have exactly one successor, so the rule says almost nothing there: all 11 activities of its top 10% are decided by the tie-break, and a ranking by planned position alone gives the same 5.00. That value does not show that the number of successors works. The median lift over the units (1.11) is the value of C2015-30, where the rule and the position alone also give the same number.
+- **Planned duration (description):** AUC 0.422 [0.316, 0.570] over the units and 0.486 [0.377, 0.570] over the projects; lift 1.09 [0.00, 1.25] over the units.
+
+The 8 eligible projects. Ties: how many labelled activities share the score on the cut-off, and how many of them are above it.
+
+| Project | Activities | Grew | AUC: successors | AUC: duration | AUC: model | Lift: successors | Lift: model | Top 10% | Tied on the 10% cut | of them above | Tied on the 20% cut | Share of the top 10% decided by the tie-break |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C2013-09 | 71 | 22 | 0.814 | 0.377 | 0.647 | 1.84 | 1.38 | 7 | 7 | 5 | 12 | 0.71 |
+| C2015-08 | 186 | 6 | 0.356 | 0.422 | 0.392 | 0.00 | 0.00 | 19 | 22 | 11 | 62 | 0.58 |
+| C2015-30 | 40 | 9 | 0.491 | 0.570 | 0.615 | 1.11 | 2.22 | 4 | 4 | 3 | 13 | 0.75 |
+| C2016-07 | 110 | 8 | 0.515 | 0.316 | 0.512 | 5.00 | 0.00 | 11 | 107 | 11 | 107 | 1.00 |
+| C2016-11 | 55 | 14 | 0.425 | 0.550 | 0.445 | 0.65 | 0.65 | 6 | 3 | 2 | 37 | 0.33 |
+| C2016-12 | 59 | 10 | 0.538 | 0.617 | 0.712 | 0.98 | 0.00 | 6 | 5 | 4 | 0 | 0.67 |
+| C2016-13 | 51 | 17 | 0.615 | 0.528 | 0.582 | 1.20 | 0.60 | 5 | 4 | 3 | 32 | 0.60 |
+| C2016-14 | 48 | 13 | 0.491 | 0.444 | 0.655 | 0.00 | 2.95 | 5 | 4 | 1 | 32 | 0.20 |
+
+- **The tie-break decides most of what the user would see.** The share of the top 10% decided by it: median 0.63 [0.33, 0.75] over the 8 projects and 0.71 [0.47, 1.00] over the units. Some of the top 10% is decided this way in all 8 projects, half or more in 6, and all of it in 1. On the development projects the median was 0.61.
+
+### 3. The final model of E3 (description only)
+
+| Unit | AUC: model | AUC: rule | Model minus rule | Lift: model | Lift: rule |
+|---|---|---|---|---|---|
+| C2013-09 | 0.647 | 0.814 | −0.167 | 1.38 | 1.84 |
+| C2015-08 | 0.392 | 0.356 | +0.036 | 0.00 | 0.00 |
+| C2015-30 | 0.615 | 0.491 | +0.124 | 2.22 | 1.11 |
+| C2016-07 | 0.512 | 0.515 | −0.002 | 0.00 | 5.00 |
+| C2016-11..14 (median of four) | 0.619 | 0.514 | +0.092 | 0.63 | 0.82 |
+
+- AUC of the model: 0.615 [0.392, 0.647] over the 5 units, 0.598 [0.445, 0.655] over the 8 projects. Its interval includes 0.5.
+- **The check of the plan:** the model's median over the units, 0.615, is at least the rule's, 0.514. Reading: the model is not below the rule in this check; it has still not passed, because it failed the gate on the development projects.
+- **Unit by unit the picture is mixed.** The model is higher in 3 of the 5 units; the median of the differences is +0.036 with an interval from −0.167 to +0.124. Over the 8 projects: higher in 5, median +0.028 [−0.033, +0.164]. In C2013-09, where the rule is strongest, the model is lower by 0.167.
+- **In the top 10%, which is what the user sees, the model is below the rule:** its median lift is 0.63 [0.00, 2.22] over the units, against 1.11 for the rule.
+- So the model's higher AUC is not a result to build on: the difference is inside a wide interval that includes zero, and it reverses in the top 10%. Its standing was fixed in advance and does not change.
+
+### 4. The tolerance label (S1)
+
+- Under the tolerance label 5 projects are eligible, and they are **4 units, not 5** (Shira's note): C2016-07 is not eligible, and two projects of the family C2016-11..15 remain. "All the units above the line" is therefore read over four values, and rests on less than the main result.
+
+| Unit | AUC: rule | Lift: rule | AUC: model |
+|---|---|---|---|
+| C2013-09 | 0.814 | 1.84 | 0.647 |
+| C2015-08 | 0.246 | 0.00 | 0.326 |
+| C2015-30 | 0.491 | 1.43 | 0.626 |
+| C2016-11, C2016-13 | 0.601 | 2.04 | 0.563 |
+
+- The rule: AUC 0.546 [0.246, 0.814] over the units, lift 1.64 [0.00, 2.04]. The model: AUC 0.594 [0.326, 0.647]; its median 0.594 against the rule's 0.546.
+- **By D1's reading rule: the conclusions are the same under both labels.** The rule is not found better than guessing, and the model is not below the rule in the check.
+
+### 5. The C-index and the pooled results (secondary)
+
+- **C-index on the ratio** (9 projects in 6 units): number of successors 0.475 [0.381, 0.630] over the units, the model 0.452 [0.336, 0.538], planned duration 0.356 [0.269, 0.425]. All three medians are below 0.5.
+- **Pooled, 941 activities of 19 projects:** AUC of the model 0.597, of the number of successors 0.584, of planned duration 0.575. **Without C2023-04 (S3), 911 activities:** 0.598, 0.574 and 0.554. The pooled AUC mixes the ranking inside a project with differences between projects, and is a secondary measure here as in E3.
+- **Calibration (report only):** the mean predicted probability is 0.388 and the observed rate 0.187 (0.387 against 0.161 without C2023-04). The model predicts about twice the observed rate, as it did on the DSLIB development projects in E3 (0.43 against 0.205). Probabilities are not shown to the user.
+
+### 6. What we expected, and what came out
+
+- For the rule we wrote that "not found better than guessing" was the most likely outcome, because all five units had to be above the line. Three of five were.
+- For the model we wrote "a result close to the rule's, in either direction". The two medians are 0.10 apart, more than that. The median of the differences is +0.036.
+- C2015-08 was named as a unit whose few overruns could decide the reading. It is the lowest unit for the rule and for the model, and its top 10% holds no overrun under either.
+
+### 7. What follows
+
+- **The rule shown does not change** (entry of 20.12.2026, a). The platform is to show the number of successors under its descriptive name, with the message that the prediction model is at an early stage, and without the words risk, high, medium and low (PRED-23). PRED-23 is not implemented yet: until it is, the service still shows the output of v6.
+- **What can be said about the rule:** on these data it is not shown to pick out the activities that will overrun, on the development projects or on the frozen set. It describes the structure of the plan. And in most projects, most of its top 10% is set by the planned position, not by the number of successors.
+- **No model replaces the rule.** The model of E3 failed the gate on the development projects; its result here cannot change that (entry of 16.12.2026, change 4). No further model is planned, and a later one would not be measured on this set.
+- Next: one message to the advisor with the results of E4 and of the frozen set. Then the work moves to the core system and AR.
+
+### Limits on validity
+
+The limits written in the plan entry stand. What the result adds:
+
+- **Five units.** The interval of the rule's AUC over the units is its whole range, 0.356 to 0.814. The evidence is too thin to say that the rule works or that it does not.
+- **One unit decides.** With C2015-08 (6 overruns among 186 activities) the reading is "not found"; C2015-30 is also below 0.5, by 0.009.
+- **The lift is fragile.** A top 10% holds 4 to 19 activities, and in C2016-07 it reflects the tie-break alone.
+- **DSLIB only**, and families that took part in E1 to E2c before the freeze.
+- **The model's numbers are description.** The comparison with the rule over 5 units has no power; the check of the plan "catches only a large gap" (plan of 2.12.2026, section 8).
+
+### How this was checked
+
+- **Shira's check, 22.12.2026, on her machine:** `python3 src/frozen_evaluation.py --verify` on the branch with the committed outputs printed `verify: 0 values differ from frozen_evaluation.json`, and `git status` was clean afterwards.
+- **By hand, in Excel, by Roi on 22.12.2026** (the check fixed in the plan), from a copy of the raw workbook `C2013-09 Urban Development Project.xlsx` alone: for each of the 71 activities, the number of successors counted from the Successors column of the baseline sheet, `grew` from the actual duration in the last tracking period (TP10) against the baseline duration, and the place in the platform's order (more successors first, then the earlier baseline start, then the smaller ID).
+  - All 71 values of the number of successors, all 71 of `grew`, and all 71 places in the order equal the script's list.
+  - 22 activities grew and 49 did not. Counting the 1,078 pairs with a tie as half gives 877.5, so the AUC is 0.814007. The output file has 0.814007.
+  - The top 10% is 7 activities: IDs 39, 41, 22, 23, 38, 24 and 46. Four of them grew, so the rate is 0.571 against 0.310 in the project, a lift of 1.84. Seven activities have 3 successors and share the cut-off; five of them are in the top 10% by the tie-break. The two left out (40 and 48) both grew.
+- **A third run, by an AI assistant on Linux,** in verify mode against Roi's files: 0 of the 1,008 values differ, and the per-project table is the same.
+- The AUC of the rule, of planned duration and of the model, and the rule's lift, were recomputed with separate code from the activity table for the 8 projects: the same numbers.
+
+**Verify yourself** (from `data-pipeline`; this reads the committed result only):
+```
+python3 -c "import json; m = json.load(open('outputs/frozen_evaluation.json'))['main']; a = m['within_project_auc']['successors']; print(a['units']['median'], a['units']['ci95']); print([round(u['value'], 3) for u in a['per_unit']]); print(m['readings']['rule_auc_against_0.5']); print(m['model_against_the_rule']['check_over_units'])"
+```
+It prints `0.5145 [0.3556, 0.814]`, the five values `[0.814, 0.356, 0.491, 0.515, 0.514]`, the reading for the rule, and the two medians 0.614695 and 0.514482.
+
+How this entry was written: the numbers come from the committed output files. The text was drafted with an AI assistant (Claude) and is to be read by both students before it is merged.
