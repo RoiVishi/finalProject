@@ -62,6 +62,7 @@ export default function App() {
           <Suspense fallback={null}>
             <ARView
               spec={project}
+              view="status"
               selected={selected}
               onSelect={setSelected}
               onExit={() => setInAr(false)}

@@ -17,6 +17,8 @@
  * brings us back to the Twin.
  */
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import { introFor } from './arCard.js';
+import { he } from '../i18n/he.js';
 import { AR_REASONS_HE, endSessionQuietly, requestArSession, useArSupport } from './arSupport.js';
 
 const ARScene = React.lazy(() => import('./ARScene.jsx'));
@@ -82,7 +84,11 @@ const buttonStyle = {
   fontFamily: 'inherit',
 };
 
-export default function ARView({ spec, zones, selected, onSelect, onExit, scale }) {
+/**
+ * `view`: what the zones are coloured by, as in the 2D Twin (twin/zoneView.js).
+ * `onView(view)`: given only when the viewer may switch between rule and status.
+ */
+export default function ARView({ spec, zones, view = 'risk', onView, selected, onSelect, onExit, scale }) {
   const support = useArSupport();
   const [session, setSession] = useState(null);
   const [status, setStatus] = useState('');
@@ -150,6 +156,8 @@ export default function ARView({ spec, zones, selected, onSelect, onExit, scale 
               session={session}
               spec={spec}
               zones={zones}
+              view={view}
+              onView={onView}
               scale={scale}
               selected={selected}
               onSelect={onSelect}
@@ -170,7 +178,8 @@ export default function ARView({ spec, zones, selected, onSelect, onExit, scale 
             <div style={{ fontWeight: 700, marginBottom: 6 }}>תצוגת מציאות רבודה</div>
             <div style={{ opacity: 0.85, marginBottom: 10 }}>
               הרכיבו את המשקפיים, כוונו אל הרצפה או אל שולחן ולחצו על ההדק כדי להניח את הבניין.
-              קומות שהושלמו יופיעו אטומות והקומות המתוכננות בשקיפות, צבועות לפי סיכון החריגה במשך.
+              {' '}{introFor(view, !!onView)}
+              {onView && <div style={{ marginTop: 6 }}>{he.tasks.rule.notice}</div>}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={start} style={buttonStyle}>

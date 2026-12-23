@@ -27,10 +27,18 @@ vi.mock('../DigitalTwin.jsx', () => ({
     );
   },
 }));
-vi.mock('../ar/ARView.jsx', () => ({ default: () => null }));
+vi.mock('../ar/ARView.jsx', () => ({
+  default: ({ view, onView }) => (
+    <div>
+      <output data-testid="ar-view">{view}</output>
+      {onView && <button onClick={() => onView('status')}>ar-switch</button>}
+    </div>
+  ),
+}));
+const support = vi.hoisted(() => ({ current: null }));
 vi.mock('../ar/arSupport.js', async (importOriginal) => ({
   ...(await importOriginal()),
-  useArSupport: () => ({ status: 'unsupported', supported: false, reason: 'no-webxr' }),
+  useArSupport: () => support.current ?? { status: 'unsupported', supported: false, reason: 'no-webxr' },
 }));
 
 const { default: ProjectTwin } = await import('./ProjectTwin.jsx');
@@ -51,7 +59,7 @@ const tasks = [
 ];
 const MANAGER = { userId: 'u-pm', role: 'project_manager' };
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); support.current = null; });
 
 describe('TWIN-3: the Twin tab of a project', () => {
   it('draws exactly F×Z zones from the layout, with statuses from the tasks', () => {
@@ -136,6 +144,24 @@ describe('PRED-23: the Twin while the server ranks by the rule', () => {
     fireEvent.click(screen.getByTestId('zone-floor-1/zone-2'));
     expect(within(screen.getByTestId('zone-panel')).getByText('הדירוג מוצג רק למשימות שלך')).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/סיכון|גבוה|בינוני|נמוך/);
+  });
+
+  it('AR opens in the same view, and a switch inside AR is kept in the Twin', async () => {
+    support.current = { status: 'supported', supported: true };
+    render(<ProjectTwin project={project} zones={zones} tasks={ruled} viewer={MANAGER} />);
+    fireEvent.click(screen.getByRole('button', { name: /צפייה ב-AR/ }));
+    expect((await screen.findByTestId('ar-view')).textContent).toBe('rule');
+    fireEvent.click(screen.getByText('ar-switch'));
+    expect(screen.getByTestId('ar-view').textContent).toBe('status');
+    expect(view()).toBe('status');
+  });
+
+  it('while the model is shown AR has no switch either', async () => {
+    support.current = { status: 'supported', supported: true };
+    render(<ProjectTwin project={project} zones={zones} tasks={tasks} viewer={MANAGER} />);
+    fireEvent.click(screen.getByRole('button', { name: /צפייה ב-AR/ }));
+    expect((await screen.findByTestId('ar-view')).textContent).toBe('risk');
+    expect(screen.queryByText('ar-switch')).toBeNull();
   });
 
   it('while the model is shown the Twin has no switch and stays on the bands', () => {

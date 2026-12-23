@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react';
 
 export const AR_REASONS_HE = {
-  'no-webxr': 'הדפדפן הזה אינו תומך ב-WebXR. פתחו את המערכת בטאבלט או בטלפון תומך.',
+  'no-webxr': 'הדפדפן הזה אינו תומך ב-WebXR. פתחו את המערכת בדפדפן של משקפי ה-Quest.',
   'insecure-context': 'תצוגת AR דורשת חיבור מאובטח (HTTPS) או localhost.',
   'no-immersive-ar': 'המכשיר הזה אינו תומך במפגש AR. התצוגה הדו-ממדית זמינה כרגיל.',
   error: 'לא ניתן לבדוק תמיכה ב-AR במכשיר הזה.',

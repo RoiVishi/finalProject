@@ -20,11 +20,13 @@ one import of the shared colour scale, and one lazily-loaded button.
 
 | File | Requirement | What it does |
 |---|---|---|
-| `riskBands.js` | AR-4, PRED-11 | The only definition of the risk bands, the colour scale and the Hebrew labels. `DigitalTwin.jsx` imports `RISK_COLORS` from here, so changing one value changes both views — which is exactly the AR-4 acceptance criterion. |
+| `riskBands.js` | AR-4, PRED-11 | The only definition of the risk bands, the colour scale and the Hebrew labels. Both views read them through `../twin/zoneView.js`, so changing one value changes both views — which is exactly the AR-4 acceptance criterion. |
 | `arSupport.js` | AR-1 | `detectArSupport()` / `useArSupport()` / `requestArSession()`. Never throws; every failure returns a reason that maps to one line of Hebrew. |
 | `ARModel.jsx` | AR-2, AR-3, AR-4 | Builds the schematic model from the **same** `zonesFor(spec)` the Twin uses. Completed zones opaque, planned zones translucent, derived from `zone.status`. |
 | `ARScene.jsx` | AR-2, AR-5 | The WebXR session: hit test, reticle, placement, controller-ray picking with head-gaze fallback. |
-| `ARPanel.jsx` | AR-4, AR-5 | In-scene zone card, legend and status line, drawn to a 2D canvas and used as a texture. |
+| `arCard.js` | AR-5, PRED-23 | What the zone card says (mark, reason, blockers by name), as plain text lines. Tested without a headset. |
+| `ARPanel.jsx` | AR-4, AR-5 | Draws the zone card, the legend with the rule / status switch, and the status line, on a 2D canvas used as a texture. |
+| `../twin/zoneView.js` | AR-4, TWIN-1 | Colour of a zone and legend per view (`risk`, `rule`, `status`), shared with the 2D Twin. |
 | `ARView.jsx` | AR-1, AR-7 | Pre-session screen and error boundary. |
 
 ## Why no `@react-three/xr`
@@ -79,13 +81,9 @@ error containment.
 - **Scale.** `scale` defaults to `0.02`, chosen so a 5-floor spec sits nicely on
   a desk. AR-2 wants it to be configuration, not a default buried in a prop —
   move it next to the risk bands once AR-0 fixes the demo scale.
-- **SHAP explanation.** `ZonePanel` shows status, risk and tasks. The
-  explanation sentence lands there when `/explain` is wired in (S16). Until then
-  it shows no explanation rather than a placeholder — NFR-USE-1 forbids a bare
-  score, so an empty space is the correct behaviour, not a missing feature.
-- **Role scoping.** AR-5 requires that a subcontractor sees risk detail for own
-  tasks only. The panel currently renders whatever the demo `zonesFor()`
-  produces; the filter arrives with the real API.
+- **Explanation.** With the rule (PRED-23) the card gives the reason for the mark.
+  With a served model it still shows the band only: the SHAP sentence is not
+  wired in, and is needed only when a model passes the gate.
 - **Room setup on Quest.** The 3S has no depth sensor, so `hit-test` leans on
   the room mesh captured by the headset's own space setup. Run Quest's room scan
   in the demo space before the session, or the reticle may never find a

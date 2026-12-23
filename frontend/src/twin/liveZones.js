@@ -71,14 +71,19 @@ export function zoneRisk(activities, viewer) {
 }
 
 /** One activity as the zone panel shows it. */
-function activityView(task, viewer) {
+function activityView(task, viewer, nameOf) {
+  const risk = riskOf(task, viewer);
   return {
     id: task.id,
     name: task.name,
     status: task.status,
     blocked: Boolean(task.blocked),
     blockers: task.blockers ?? null,
-    risk: riskOf(task, viewer),
+    // What it waits for, by name; the AR card has no room for the full sentence of blockerText().
+    blockedBy: Array.isArray(task.blockers) ? task.blockers.map((b) => nameOf.get(b.id) ?? b.label) : [],
+    risk,
+    // PRED-23: the reason for a mark. Never of an activity this viewer may not see ranked (AUTH-2).
+    workRank: risk === 'hidden' ? null : task.workRank ?? null,
     assignee: task.assignee ?? null,
   };
 }
@@ -90,6 +95,7 @@ function activityView(task, viewer) {
  */
 export function liveZones(zones, tasks, viewer) {
   const byZone = new Map();
+  const nameOf = new Map((tasks ?? []).map((t) => [t.id, t.name]));
   for (const t of tasks ?? []) {
     if (!t.zone) continue;
     if (!byZone.has(t.zone)) byZone.set(t.zone, []);
@@ -110,7 +116,7 @@ export function liveZones(zones, tasks, viewer) {
       zoneLabel: z.zoneLabel,
       status,
       risk: zoneRisk(rows, viewer),
-      activities: rows.map((t) => activityView(t, viewer)),
+      activities: rows.map((t) => activityView(t, viewer, nameOf)),
       blockedCount: rows.filter((t) => t.blocked).length,
       // Furniture and panoramas only: a zone with no work started shows a
       // construction shell, the others a furnished room.

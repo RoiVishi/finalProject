@@ -31,9 +31,10 @@ vi.mock('./DigitalTwin.jsx', async (importOriginal) => {
 vi.mock('./RealisticTwin.jsx', () => ({ default: () => null }));
 vi.mock('./RoomView.jsx', () => ({ default: () => null }));
 vi.mock('./ar/ARView.jsx', () => ({
-  default: function ARStandIn({ selected, onExit }) {
+  default: function ARStandIn({ view, selected, onExit }) {
     return (
       <div data-testid="ar-view">
+        <output data-testid="ar-colours">{view}</output>
         <output data-testid="ar-selected">{selected?.id ?? 'none'}</output>
         <button onClick={onExit}>leave-ar</button>
       </div>
@@ -66,6 +67,7 @@ describe('AR-1: entering and leaving AR keeps the selected zone', () => {
     const ar = await screen.findByTestId('ar-view');
     expect(ar).toBeTruthy();
     expect(screen.getByTestId('ar-selected').textContent).toBe(firstZone.id);
+    expect(screen.getByTestId('ar-colours').textContent).toBe('status');   // PRED-23: no risk in the demo
 
     fireEvent.click(screen.getByText('leave-ar'));
     expect(screen.queryByTestId('ar-view')).toBeNull();
