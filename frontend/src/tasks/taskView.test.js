@@ -4,7 +4,7 @@ import { tasksApi } from '../api/tasks.js';
 import { projectsApi } from '../api/projects.js';
 import {
   assigneeOptions, blockerText, canManageTasks, freshnessOf, lastBandOf, defaultView, EMPTY_FILTERS, floorOf, floorOptions,
-  isDefaultView, matchesFilters, myRoleIn, neighbours, nextStatuses, predecessorCandidates,
+  isDefaultView, isRuleView, matchesFilters, myRoleIn, neighbours, nextStatuses, predecessorCandidates,
   riskOf, summarize, viewTasks, zoneLabeler,
 } from './taskView.js';
 
@@ -217,4 +217,26 @@ test('KAN-26 freshness: the server field wins; stale is its own state, after the
   assert.deepEqual(ids(viewTasks(xs, { risk: 'medium' }, 'date', pm)), []);
   assert.deepEqual(ids(viewTasks(xs, { risk: 'stale' }, 'date', pm)), ['a']);
   assert.deepEqual(ids(viewTasks([a, rows[1], rows[2]], {}, 'risk', pm)), ['b', 'c', 'a']);
+});
+
+test('PRED-23: rows ranked by the rule show the server\'s mark and keep its order', () => {
+  const r = (id, rank, mark, over = {}) => t(id, {
+    rankingSource: 'rule', workRank: { successors: 9 - rank, rank, of: 5, mark, tieBrokenBy: null }, ...over,
+  });
+  const xs = [
+    r('late', 4, null, { plannedStart: '2026-01-01' }), r('second', 2, 'next'), r('done', 1, 'top', { status: 'completed' }),
+    r('first', 3, 'top', { assignee: { id: OTHER } }), t('nowork', { rankingSource: 'rule', workRank: null }),
+  ];
+  assert.equal(isRuleView(xs), true);
+  assert.equal(isRuleView(rows), false);
+  assert.deepEqual(xs.map((x) => riskOf(x, pm)), ['unmarked', 'next', 'done', 'top', 'unmarked']);
+  // the server's rank decides, not the date; completed last, whatever its rank
+  assert.deepEqual(ids(viewTasks(xs, {}, 'risk', pm)), ['second', 'first', 'late', 'nowork', 'done']);
+  assert.deepEqual(ids(viewTasks(xs, { risk: 'next' }, 'date', pm)), ['second']);
+  assert.deepEqual(ids(viewTasks(xs, { risk: 'unmarked' }, 'date', pm)), ['late', 'nowork']);
+  // AUTH-2: withheld from a subcontractor on someone else's activity, even if a rank slipped through
+  assert.equal(riskOf(xs[3], sub), 'hidden');
+  assert.deepEqual(ids(viewTasks(xs, {}, 'risk', sub)), ['second', 'late', 'nowork', 'first', 'done']);
+  // a band left on the row is not shown while the rule is
+  assert.equal(riskOf({ ...xs[0], riskLevel: 'high', predictedAt: at }, pm), 'unmarked');
 });

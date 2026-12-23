@@ -51,6 +51,11 @@ export const canManageTasks = (role) => MANAGE_TASK_ROLES.includes(role);
 
 const BANDS = ['low', 'medium', 'high'];
 
+/** PRED-23: this row is ranked by the rule (number of successors), not by the model. */
+export const isRuleRow = (task) => task?.rankingSource === 'rule';
+/** The server ranks the whole project one way, so one row tells for all. */
+export const isRuleView = (tasks) => (tasks ?? []).some(isRuleRow);
+
 /**
  * TASK-5 freshness of the cached prediction, as the backend computes it
  * (prediction-freshness.ts, sent on every row as `predictionFreshness`):
@@ -73,10 +78,13 @@ export function freshnessOf(task) {
  *  - 'stale'   KAN-26: dates or dependencies changed after the prediction; the
  *              last band is shown only as "last known, being recalculated"
  *  - 'low' | 'medium' | 'high'  the current cached band
+ * and while the rule is shown (PRED-23), instead of the prediction states:
+ *  - 'top' | 'next'  the mark the server gave; 'unmarked' otherwise
  */
 export function riskOf(task, viewer) {
   if (task.status === 'completed') return 'done';
   if (viewer?.role === 'subcontractor' && task.assignee?.id !== viewer.userId) return 'hidden';
+  if (isRuleRow(task)) return task.workRank?.mark ?? 'unmarked';
   const fresh = freshnessOf(task);
   if (fresh === 'abstained') return 'unknown';
   if (fresh === 'none' || !BANDS.includes(task.riskLevel)) return 'none';
@@ -140,6 +148,13 @@ function byDate(a, b) {
     || String(a.name ?? '').localeCompare(String(b.name ?? ''), 'he');
 }
 
+/** PRED-23: the server's order. Completed and withheld activities come last. */
+const LAST = Number.MAX_SAFE_INTEGER;
+const workPlace = (task, risk) => {
+  if (risk === 'done') return LAST;
+  return risk === 'hidden' ? LAST - 1 : task.workRank?.rank ?? LAST - 2;
+};
+
 // Current bands first; a stale number comes after them because it no longer describes the plan.
 const RISK_RANK = { high: 0, medium: 1, low: 2, stale: 3, unknown: 4, none: 5, hidden: 6, done: 7 };
 
@@ -150,6 +165,7 @@ export const SORTS = {
   risk: (viewer) => (a, b) => {
     const ra = riskOf(a, viewer);
     const rb = riskOf(b, viewer);
+    if (isRuleRow(a) && isRuleRow(b)) return (workPlace(a, ra) - workPlace(b, rb)) || byDate(a, b);
     const byBand = RISK_RANK[ra] - RISK_RANK[rb];
     if (byBand) return byBand;
     const pa = typeof a.lateProbability === 'number' ? a.lateProbability : -1;
@@ -168,6 +184,9 @@ export const SORT_LABELS_HE = {
   risk: 'לפי סיכון',
   attention: 'חסומות קודם',
 };
+
+/** The same sorts while the rule is shown; the key stays 'risk', the name does not. */
+export const RULE_SORT_LABELS_HE = { ...SORT_LABELS_HE, risk: 'לפי עבודה תלויה' };
 
 /** Filter, then sort. Never mutates the input. */
 export function viewTasks(tasks, filters, sort, viewer) {
