@@ -75,11 +75,32 @@ export const RISK_STATE_LABELS_HE = {
   hidden: 'הסיכון גלוי רק לאחראי על המשימה',
 };
 
-/** Colour of any risk value; everything that is not a band or done is neutral. */
-export const colorFor = (risk) => RISK_COLORS[risk] ?? RISK_COLORS.unknown;
+/**
+ * PRED-23: while no model passes the quality gate the server ranks by the number
+ * of activities that directly depend on each one (backend work-ranking.ts), and
+ * a row carries `rankingSource: 'rule'`. It is not a risk level, so it has its
+ * own names and its own colours: blues and greys, never green / orange / red.
+ */
+export const WORK_TITLE_HE = 'פעילויות שהכי הרבה עבודה תלויה בהן';
+export const WORK_COLORS = {
+  top: '#174ea6',
+  next: '#7baaf0',
+  unmarked: '#dde3ea',   // lighter than `done`: "no mark" is not "completed"
+};
+export const WORK_LABELS_HE = {
+  top: 'ב-10% הראשונות',
+  next: 'ב-10% הבאות',
+  unmarked: 'בלי סימון',
+};
+/** The two marks the rule gives, strongest first. */
+export const WORK_MARKS = ['top', 'next'];
 
-/** Hebrew label of any risk value. */
-export const riskLabelFor = (risk) => RISK_LABELS_HE[risk] ?? RISK_STATE_LABELS_HE[risk] ?? '';
+/** Colour of any risk value or rule mark; everything else is neutral. */
+export const colorFor = (risk) => RISK_COLORS[risk] ?? WORK_COLORS[risk] ?? RISK_COLORS.unknown;
+
+/** Hebrew label of any risk value or rule mark. */
+export const riskLabelFor = (risk) =>
+  RISK_LABELS_HE[risk] ?? WORK_LABELS_HE[risk] ?? RISK_STATE_LABELS_HE[risk] ?? '';
 
 /** Legend rows, in display order — shared by the 2D legend and the AR overlay. */
 export const LEGEND = [

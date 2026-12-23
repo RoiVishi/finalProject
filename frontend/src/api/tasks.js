@@ -1,7 +1,8 @@
 /**
  * Tasks endpoints — backend/src/tasks/tasks.controller.ts (all require a JWT and project membership).
  *   GET    /tasks?projectId=                    the project's activities, each with its blocking verdict
- *                                               (blocked, blockers, summary) and the viewer-scoped prediction
+ *                                               (blocked, blockers, summary) and the viewer-scoped prediction, or with
+ *                                               rankingSource 'rule' the rule's `workRank` (PRED-23)
  *   GET    /tasks/:id                           one activity, same shape
  *   POST   /tasks/:id/status { status }         TASK-2 lifecycle move (MANAGE_TASKS); 409 + named
  *                                               blockers when "ready" is refused (TASK-4)

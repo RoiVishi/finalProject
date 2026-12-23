@@ -4,9 +4,10 @@ import { he } from '../i18n/he.js';
 import { Alert } from '../pages/AuthLayout.jsx';
 import { formatDate } from '../pages/AppShell.jsx';
 import ExplanationPanel from './ExplanationPanel.jsx';
+import RulePanel from './RulePanel.jsx';
 import { RiskChip, StatusChip } from './TaskList.jsx';
 import {
-  STATUS_LABELS_HE, TRADE_LABELS_HE, blockerText, canManageTasks, neighbours, nextStatuses,
+  STATUS_LABELS_HE, TRADE_LABELS_HE, blockerText, canManageTasks, isRuleRow, neighbours, nextStatuses,
   lastBandOf, predecessorCandidates, riskOf, zoneLabeler,
 } from './taskView.js';
 
@@ -18,7 +19,8 @@ const t = he.tasks;
  * read from the list rows; a change calls the API and asks the page to reload,
  * so the blocking verdicts of the neighbours refresh too.
  *
- * The "why" section (PRED-3, NFR-USE-1) explains the activity's risk in words.
+ * The "why" section (PRED-3, NFR-USE-1) explains the activity's risk in words;
+ * while the rule is shown (PRED-23) it says how much work depends on the activity.
  *
  * Controls follow the AUTH-2 matrix (MANAGE_TASKS) only to avoid offering what
  * the server will refuse — the server is the one that enforces it.
@@ -31,6 +33,8 @@ export default function TaskDetail({ task, tasks, zones, viewer, api, onChanged,
   const { predecessors, dependants } = useMemo(() => neighbours(task, tasks), [task, tasks]);
   const candidates = useMemo(() => predecessorCandidates(task, tasks), [task, tasks]);
   const manage = canManageTasks(viewer?.role);
+  const risk = riskOf(task, viewer);
+  const rule = isRuleRow(task);
   const moves = manage ? nextStatuses(task.status) : [];
 
   async function run(action) {
@@ -55,7 +59,13 @@ export default function TaskDetail({ task, tasks, zones, viewer, api, onChanged,
       </div>
       <div className="td-chips">
         <StatusChip task={task} />
-        <span className="td-risk"><span className="td-risk-title">{RISK_TITLE_HE}</span><RiskChip risk={riskOf(task, viewer)} lastBand={lastBandOf(task)} /></span>
+        {/* PRED-23: an activity the rule gives no mark has nothing to title; "completed" is in the status chip. */}
+        {!(rule && ['unmarked', 'done'].includes(risk)) && (
+          <span className="td-risk">
+            <span className="td-risk-title">{rule ? t.rule.column : RISK_TITLE_HE}</span>
+            <RiskChip risk={risk} lastBand={lastBandOf(task)} rule={rule} />
+          </span>
+        )}
       </div>
 
       <dl className="project-facts td-facts">
@@ -75,7 +85,7 @@ export default function TaskDetail({ task, tasks, zones, viewer, api, onChanged,
           : <div className="td-free">{t.canStart}</div>
       )}
 
-      <ExplanationPanel task={task} viewer={viewer} api={api} />
+      {rule ? <RulePanel task={task} viewer={viewer} /> : <ExplanationPanel task={task} viewer={viewer} api={api} />}
 
       <Alert messages={error} />
 

@@ -1,19 +1,34 @@
 import React, { useMemo } from 'react';
-import { RISK_COLORS, RISK_LABELS_HE, RISK_TITLE_HE } from '../ar/riskBands.js';
+import {
+  RISK_COLORS, RISK_LABELS_HE, RISK_TITLE_HE, WORK_COLORS, WORK_LABELS_HE, WORK_MARKS, WORK_TITLE_HE,
+} from '../ar/riskBands.js';
 import { he } from '../i18n/he.js';
 import { formatDate } from '../pages/AppShell.jsx';
 import {
-  BLOCKED_LABEL_HE, RISK_STATE_HE, SORT_LABELS_HE, STATUS_LABELS_HE, TRADE_LABELS_HE,
-  assigneeOptions, blockerText, floorOptions, isDefaultView, lastBandOf, riskOf, summarize, viewTasks, zoneLabeler,
+  BLOCKED_LABEL_HE, RISK_STATE_HE, RULE_SORT_LABELS_HE, SORT_LABELS_HE, STATUS_LABELS_HE, TRADE_LABELS_HE,
+  assigneeOptions, blockerText, floorOptions, isDefaultView, isRuleView, lastBandOf, riskOf, summarize, viewTasks, zoneLabeler,
 } from './taskView.js';
 import './tasks.css';
 
 const t = he.tasks;
 
-/** Band chip — the band name only, never a number (NFR-USE-1, v6 display rule). */
-export function RiskChip({ risk, lastBand }) {
+/**
+ * Band chip — the band name only, never a number (NFR-USE-1, v6 display rule).
+ * While the rule is shown (PRED-23) it carries the rule's mark; an activity with
+ * no mark, or already completed, has no chip.
+ */
+export function RiskChip({ risk, lastBand, rule = false }) {
+  if (risk === 'unmarked' || (rule && risk === 'done')) return null; // "completed" is in the status chip
+  if (WORK_MARKS.includes(risk)) {
+    return (
+      <span className={`risk-chip ${risk}`} style={{ '--risk': WORK_COLORS[risk] }} title={WORK_TITLE_HE}>
+        <span className="risk-dot" aria-hidden="true" />
+        {WORK_LABELS_HE[risk]}
+      </span>
+    );
+  }
   if (risk === 'hidden') {
-    return <span className="risk-chip hidden" title={t.hiddenRisk}>{RISK_STATE_HE.hidden}</span>;
+    return <span className="risk-chip hidden" title={rule ? t.rule.hidden : t.hiddenRisk}>{RISK_STATE_HE.hidden}</span>;
   }
   if (risk === 'stale') {
     // KAN-26: the plan changed after this number was computed — last known only, never shown as current.
@@ -65,6 +80,8 @@ export default function TaskList({
   const set = (key) => (value) => onFilters({ ...filters, [key]: value });
   const mine = filters.assignee === 'me';
   const isSub = viewer?.role === 'subcontractor';
+  const rule = isRuleView(tasks);
+  const sortLabels = rule ? RULE_SORT_LABELS_HE : SORT_LABELS_HE;
 
   return (
     <section className="card tl" aria-labelledby="tl-title">
@@ -75,6 +92,13 @@ export default function TaskList({
           {counts.blocked > 0 && <span className="tl-count-blocked"> · {t.blockedCount(counts.blocked)}</span>}
         </div>
       </div>
+
+      {rule && (
+        <div className="rule-note" role="note">
+          <strong>{WORK_TITLE_HE}</strong>
+          <span>{t.rule.notice}</span>
+        </div>
+      )}
 
       {tasks.length > 0 && (
         <div className="tl-filters" role="group" aria-label={t.filters}>
@@ -99,14 +123,15 @@ export default function TaskList({
               <option key={p.value} value={p.value}>{p.label}</option>
             ))}
           </Select>
-          <Select id="f-risk" label={t.risk} value={filters.risk} onChange={set('risk')}>
+          <Select id="f-risk" label={rule ? t.rule.column : t.risk} value={filters.risk} onChange={set('risk')}>
             <option value="">{t.any}</option>
-            {['high', 'medium', 'low', 'unknown'].map((k) => <option key={k} value={k}>{RISK_LABELS_HE[k]}</option>)}
-            <option value="stale">{RISK_STATE_HE.stale}</option>
-            <option value="none">{RISK_STATE_HE.none}</option>
+            {rule && Object.entries(WORK_LABELS_HE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {!rule && ['high', 'medium', 'low', 'unknown'].map((k) => <option key={k} value={k}>{RISK_LABELS_HE[k]}</option>)}
+            {!rule && <option value="stale">{RISK_STATE_HE.stale}</option>}
+            {!rule && <option value="none">{RISK_STATE_HE.none}</option>}
           </Select>
           <Select id="f-sort" label={t.sort} value={sort} onChange={onSort}>
-            {Object.entries(SORT_LABELS_HE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(sortLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Select>
           {!isDefaultView(viewer?.role, filters, sort) && (
             <button type="button" className="tl-reset" onClick={() => onFilters(null)}>{t.reset}</button>
@@ -144,7 +169,7 @@ export default function TaskList({
                   </span>
                   <span className="tl-side">
                     <StatusChip task={task} />
-                    <RiskChip risk={risk} lastBand={lastBandOf(task)} />
+                    <RiskChip risk={risk} lastBand={lastBandOf(task)} rule={rule} />
                   </span>
                 </button>
               </li>
@@ -152,7 +177,7 @@ export default function TaskList({
           })}
         </ul>
       )}
-      {isSub && !mine && <p className="card-caption">{t.hiddenRisk}</p>}
+      {isSub && !mine && <p className="card-caption">{rule ? t.rule.hidden : t.hiddenRisk}</p>}
     </section>
   );
 }

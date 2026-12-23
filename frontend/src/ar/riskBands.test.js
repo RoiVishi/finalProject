@@ -3,7 +3,9 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { RISK_BANDS, RISK_COLORS, RISK_LABELS_HE, RISK_TITLE_HE, bandFor, colorFor, hasBand, riskLabelFor } from './riskBands.js';
+import {
+  WORK_COLORS, WORK_LABELS_HE, WORK_MARKS, WORK_TITLE_HE, RISK_BANDS, RISK_COLORS, RISK_LABELS_HE, RISK_TITLE_HE, bandFor, colorFor, hasBand, riskLabelFor,
+} from './riskBands.js';
 
 // PRED-12: one source of truth. The served model ships its bands in meta.json; the client copy
 // must equal the NEWEST registry version's bands, or the Twin/AR/cards would colour differently
@@ -52,4 +54,19 @@ test('TWIN-3: live zone states are neutral in colour and named in Hebrew', () =>
   }
   assert.equal(colorFor('done'), RISK_COLORS.done);
   assert.equal(riskLabelFor('medium'), RISK_LABELS_HE.medium);
+});
+
+test('PRED-23: the rule has its own names and colours, and none of them speaks of risk', () => {
+  for (const text of [WORK_TITLE_HE, ...Object.values(WORK_LABELS_HE)]) {
+    assert.doesNotMatch(text, /סיכון|גבוה|בינוני|נמוך|קריטי/);
+  }
+  const riskColours = [RISK_COLORS.low, RISK_COLORS.medium, RISK_COLORS.high];
+  for (const m of [...WORK_MARKS, 'unmarked']) {
+    assert.equal(colorFor(m), WORK_COLORS[m]);
+    assert.equal(riskLabelFor(m), WORK_LABELS_HE[m]);
+    assert.equal(hasBand(m), false, 'a mark is not a risk band');
+    assert.ok(!riskColours.includes(WORK_COLORS[m]));
+  }
+  // "no mark", "completed" and "no data" must not look the same in the Twin
+  assert.equal(new Set([WORK_COLORS.unmarked, RISK_COLORS.done, RISK_COLORS.unknown]).size, 3);
 });
