@@ -44,6 +44,7 @@ services:
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?set AI_SERVICE_TOKEN in .env - copy .env.example}   # NFR-SEC-5
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env - copy .env.example}   # NFR-SEC-1/2: no default
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      RANKING_SOURCE: ${RANKING_SOURCE:-model}   # PRED-23: model | rule
     ports: ["3000:3000"]
     depends_on:
       db: { condition: service_healthy }
