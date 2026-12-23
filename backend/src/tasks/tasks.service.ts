@@ -9,7 +9,9 @@ import {
   ProjectGraphPayload,
   ProjectPrediction,
 } from '../predictions/predictions.service';
-import { canSeePrediction, scopeTaskForViewer, TaskViewer } from './prediction-scope';
+import {
+  canSeePrediction, scopeTaskForViewer, TaskViewer, withoutPrediction,
+} from './prediction-scope';
 import { PredictionFreshness, predictionFreshness } from './prediction-freshness';
 import { predictionScope } from '../auth/permissions';
 import { ActivityLogService } from '../common/activity-log.service';
@@ -22,7 +24,9 @@ import { Blocker, BlockingState, blockingState } from './blocking';
 import { buildWaitsFor, cyclePathFor, describePath } from './dependency-graph';
 import { CreateTaskDto, UpdateTaskDto } from './dto/task.dto';
 import { assertTransition, STATUS_LABELS } from './task-lifecycle';
+import { rankingSource } from './ranking-source';
 import { Task, TaskStatus } from './task.entity';
+import { rankByDependentWork, WorkRank } from './work-ranking';
 
 /** The identity of whoever is acting, as the guard already resolved it. */
 export interface TaskActor {
@@ -50,8 +54,13 @@ const EXPLANATION_TOP_K = 5;
 export interface ActivityExplanation {
   taskId: string;
   name: string;
-  /** 'abstained': the AI service withheld the prediction, so there is nothing to explain. */
-  status: 'explained' | 'abstained';
+  /**
+   * 'abstained': the AI service withheld the prediction, so there is nothing to explain.
+   * 'rule' (PRED-23): the ranking is the rule's, and `workRank` is the whole reason.
+   */
+  status: 'explained' | 'abstained' | 'rule';
+  /** Only with status 'rule'. null = the activity is not in the ranking. */
+  workRank?: WorkRank | null;
   reliability: string | null;
   abstainReason: string | null;
   note: string | null;
@@ -90,6 +99,8 @@ export interface ActivityPrediction {
 @Injectable()
 export class TasksService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger(TasksService.name);
+  /** PRED-23: the learned model's risk, or the rule while no model passes the gate. */
+  private readonly source = rankingSource();
   private readonly refreshDelayMs = envNumber('PREDICTION_REFRESH_DELAY_MS', 3000);
   private readonly refreshIntervalHours = envNumber('PREDICTION_REFRESH_INTERVAL_HOURS', 24);
   private readonly pendingRefresh = new Map<string, NodeJS.Timeout>();
@@ -139,7 +150,7 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
     // A new activity changes its neighbours' project features and needs a number itself.
     this.scheduleRefresh(project.id);
 
-    return task;
+    return this.forResponse(task);
   }
 
   /**
@@ -200,7 +211,7 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
     if (dto.assigneeId !== undefined && dto.assigneeId !== previousAssignee && dto.assigneeId) {
       this.announceAssignment(saved, project.id, dto.assigneeId);
     }
-    return saved;
+    return this.forResponse(saved);
   }
 
   /**
@@ -240,7 +251,7 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
       action: 'task.status_changed',
       before: { status: STATUS_LABELS[from] }, after: { status: STATUS_LABELS[next] },
     });
-    return saved;
+    return this.forResponse(saved);
   }
 
   /**
@@ -329,7 +340,7 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
       projectId: task.project.id, actorId: actor.userId, entity: 'task', entityId: task.id,
       action: 'task.dependency_added', after: { predecessorId, predecessor: predecessor.name },
     });
-    return saved;
+    return this.forResponse(saved);
   }
 
   async removeDependency(taskId: string, predecessorId: string, actor: TaskActor) {
@@ -344,7 +355,7 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
       projectId: task.project.id, actorId: actor.userId, entity: 'task', entityId: task.id,
       action: 'task.dependency_removed', before: { predecessorId, predecessor: removed.name },
     });
-    return saved;
+    return this.forResponse(saved);
   }
 
   /**
@@ -373,6 +384,9 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
    */
   async findOne(taskId: string, viewer: TaskViewer) {
     const task = await this.requireTask(taskId);
+    if (this.source === 'rule') {
+      return this.ruleView(task, await this.projectRanking(task.project.id), viewer);
+    }
     return { ...scopeTaskForViewer(withFreshness(task), viewer), ...this.blockersOf(task) };
   }
 
@@ -386,9 +400,39 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
       where: { project: { id: projectId } },
       relations: { predecessors: { assignee: true }, assignee: true },
     });
+    if (this.source === 'rule') {
+      const ranking = rankByDependentWork(tasks);
+      return tasks.map((task) => this.ruleView(task, ranking, viewer));
+    }
     return tasks.map((task) => ({
       ...scopeTaskForViewer(withFreshness(task), viewer), ...this.blockersOf(task),
     }));
+  }
+
+  /**
+   * PRED-23: one activity while the rule is shown. No field of the model, and
+   * the activity's place in the ranking where this viewer may see it: a
+   * subcontractor on their own activities only, as with predictions (AUTH-2).
+   */
+  private ruleView(task: Task, ranking: Map<string, WorkRank>, viewer: TaskViewer) {
+    return {
+      ...withoutPrediction(task),
+      ...this.blockersOf(task),
+      rankingSource: 'rule' as const,
+      ...(canSeePrediction(task, viewer) ? { workRank: ranking.get(task.id) ?? null } : {}),
+    };
+  }
+
+  private async projectRanking(projectId: string) {
+    return rankByDependentWork(await this.repo.find({
+      where: { project: { id: projectId } },
+      relations: { predecessors: true },
+    }));
+  }
+
+  /** The answer to an edit: the saved activity, without the model's numbers while the rule is shown. */
+  private forResponse(task: Task): Task {
+    return this.source === 'rule' ? withoutPrediction(task) : task;
   }
 
   /**
@@ -408,6 +452,15 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
    * AUTH-2: a subcontractor gets only the activities assigned to them.
    */
   async projectPredictions(projectId: string, viewer: TaskViewer) {
+    // PRED-23: there is no prediction to list; the ranking comes with GET /tasks.
+    if (this.source === 'rule') {
+      return {
+        projectId,
+        scope: predictionScope(viewer.role) === 'all' ? 'project' : 'own',
+        predictions: [] as ActivityPrediction[],
+        rankingSource: 'rule' as const,
+      };
+    }
     const tasks = await this.repo.find({
       where: { project: { id: projectId } },
       relations: { assignee: true },
@@ -430,6 +483,8 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
    * (PRED-5 / NFR-REL-1), the same contract as POST /tasks/:id/predict.
    */
   async refreshProjectPredictionsFor(projectId: string, viewer: TaskViewer) {
+    // PRED-23: the rule is computed on every read, so there is nothing to refresh.
+    if (this.source === 'rule') return { ...(await this.projectPredictions(projectId, viewer)), updated: 0 };
     const { updated, aiAvailable } = await this.refreshProjectPredictions(projectId);
     const view = await this.projectPredictions(projectId, viewer);
     if (!aiAvailable) {
@@ -664,6 +719,21 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
     if (!canSeePrediction(task, viewer)) {
       throw new ForbiddenException('קבלן משנה רשאי לראות הסברים לתחזיות של המשימות שלו בלבד');
     }
+    if (this.source === 'rule') {
+      // PRED-23: no SHAP for the rule; the reason is the rule itself. No AI call.
+      return {
+        taskId,
+        name: task.name,
+        status: 'rule',
+        workRank: (await this.projectRanking(task.project.id)).get(taskId) ?? null,
+        reliability: null,
+        abstainReason: null,
+        note: null,
+        prediction: null,
+        baseProbability: null,
+        contributions: [],
+      };
+    }
     const { payload } = await this.projectGraph(task.project.id);
     const results = await this.predictions.explainProject(payload, [taskId], EXPLANATION_TOP_K);
     if (!results) {
@@ -713,6 +783,9 @@ export class TasksService implements OnModuleInit, OnModuleDestroy {
     // tasks only". A row-level scope, so it cannot live in the matrix.
     if (role && predictionScope(role) === 'own' && task.assignee?.id !== userId) {
       throw new ForbiddenException('קבלן משנה רשאי לראות תחזיות למשימות שלו בלבד');
+    }
+    if (this.source === 'rule') {
+      return { task: task.name, prediction: null, reliability: null, rankingSource: 'rule' as const };
     }
     const { results, aiAvailable } = await this.refreshProjectPredictions(task.project.id);
     if (!aiAvailable) {

@@ -6,6 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
 import { can, canCreateProject, ProjectAction } from '../auth/permissions';
 import { Task } from '../tasks/task.entity';
+import { withoutPrediction } from '../tasks/prediction-scope';
 import { Profession } from '../users/user.entity';
 import { CreateProjectDto, UpdateProjectDto } from './dto/create-project.dto';
 import { InviteByEmailDto } from './dto/invitation.dto';
@@ -158,7 +159,9 @@ export class ProjectsService {
       relations: { tasks: true },
     });
     if (!project) throw new NotFoundException('הפרויקט לא נמצא');
-    return project;
+    // AUTH-2 / KAN-128: predictions are read through GET /tasks, where they are
+    // scoped to the viewer. Here they would reach every member, a subcontractor too.
+    return { ...project, tasks: (project.tasks ?? []).map(withoutPrediction) };
   }
 
   /**

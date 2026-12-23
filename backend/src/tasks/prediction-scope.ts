@@ -40,6 +40,20 @@ export function canSeePrediction(task: ScopableTask, viewer: TaskViewer): boolea
 }
 
 /**
+ * Response copy of a task with no prediction field at all, on the task itself and
+ * on every embedded predecessor. For every viewer: used where a prediction does
+ * not belong in the answer, and everywhere while the rule is shown (PRED-23).
+ */
+export function withoutPrediction<T extends object>(task: T): T {
+  const copy = { ...task } as Record<string, unknown>;
+  for (const field of PREDICTION_FIELDS) delete copy[field];
+  if (Array.isArray(copy.predecessors)) {
+    copy.predecessors = copy.predecessors.map((p: object) => withoutPrediction(p));
+  }
+  return copy as T;
+}
+
+/**
  * Response copy of a task for this viewer: prediction fields removed when the
  * viewer may not see them, on the task itself and on every embedded
  * predecessor (each judged by its own assignee). The entity is never mutated.

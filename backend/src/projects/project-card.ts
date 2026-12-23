@@ -1,6 +1,7 @@
 import { blockingState, PredecessorLike } from '../tasks/blocking';
 import { canSeePrediction, TaskViewer } from '../tasks/prediction-scope';
 import { predictionFreshness } from '../tasks/prediction-freshness';
+import { RankingSource, rankingSource } from '../tasks/ranking-source';
 import { TaskStatus } from '../tasks/task.entity';
 
 /**
@@ -14,12 +15,14 @@ import { TaskStatus } from '../tasks/task.entity';
  *             predictions of their own tasks only (AUTH-2, KAN-128) - for them
  *             the index is the mean over their own tasks and the scope is
  *             'own', so the card can say so instead of implying project risk.
+ *             While the rule is shown (PRED-23) neither field is sent: the
+ *             rule has no probability to average.
  * blockedCount activities not completed whose blocking state is "blocked",
  *             from the same blockingState() that answers GET /tasks/:id/blocked.
  */
 export interface ProjectCardNumbers {
-  riskIndex: number | null;
-  riskScope: 'project' | 'own';
+  riskIndex?: number | null;
+  riskScope?: 'project' | 'own';
   blockedCount: number;
 }
 
@@ -33,8 +36,13 @@ export interface CardTask {
   predecessors?: PredecessorLike[];
 }
 
-export function projectCardNumbers(tasks: CardTask[], viewer: TaskViewer): ProjectCardNumbers {
+export function projectCardNumbers(
+  tasks: CardTask[], viewer: TaskViewer, source: RankingSource = rankingSource(),
+): ProjectCardNumbers {
   const open = tasks.filter((t) => t.status !== TaskStatus.COMPLETED);
+
+  const blockedCount = open.filter((t) => blockingState(t.predecessors ?? []).blocked).length;
+  if (source === 'rule') return { blockedCount };
 
   const probabilities = open
     .filter((t) => canSeePrediction({ assignee: t.assignee }, viewer))
@@ -45,8 +53,6 @@ export function projectCardNumbers(tasks: CardTask[], viewer: TaskViewer): Proje
   const riskIndex = probabilities.length
     ? probabilities.reduce((sum, p) => sum + p, 0) / probabilities.length
     : null;
-
-  const blockedCount = open.filter((t) => blockingState(t.predecessors ?? []).blocked).length;
 
   return {
     riskIndex,
