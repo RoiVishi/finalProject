@@ -9,11 +9,13 @@ import { TaskStatus } from './task.entity';
  *   2. a tie goes to the earlier planned start;
  *   3. the first 10% are marked 'top', the next 10% 'next'.
  *
- * Two things the experiments never met are fixed here (Roi and Shira, 23.12.2026):
+ * Three things are the platform's own (Roi and Shira, 23.12.2026):
  *   - a tie on both goes to the activity's name, then its zone, then its id. The
  *     experiments used the activity's number in the plan; the platform's id is
  *     random, so on its own it would move the mark whenever a project is re-created;
- *   - an activity with no planned start comes after the dated ones in a tie.
+ *   - an activity with no planned start comes after the dated ones in a tie;
+ *   - an activity that nothing depends on is never marked, even inside the first 20%:
+ *     "the most work depends on it" would be untrue. Its place is not given to another.
  *
  * This describes the structure of the plan. It is not a risk and not schedule
  * criticality: an activity with many successors may still have float.
@@ -117,7 +119,10 @@ export function rankByDependentWork(
       || compare(a.id, b.id));
 
   const { top, marked } = cutSizes(rows.length);
-  const markAt = (i: number): WorkMark | null => (i < top ? 'top' : i < marked ? 'next' : null);
+  const markAt = (i: number): WorkMark | null => {
+    if (rows[i].n === 0) return null;
+    return i < top ? 'top' : i < marked ? 'next' : null;
+  };
 
   // The marks found among the activities that share a number, and a number + start.
   const marksOf = (key: (r: (typeof rows)[number]) => string) => {
