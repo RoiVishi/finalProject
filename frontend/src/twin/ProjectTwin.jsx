@@ -88,7 +88,7 @@ export function ZonePanel({ zone, tasks, zones, onOpenTask }) {
   );
 }
 
-export default function ProjectTwin({ project, zones, tasks, viewer, onOpenTask }) {
+export default function ProjectTwin({ project, zones, tasks, viewer, onOpenTask, measure = false }) {
   const spec = useMemo(() => schematicSpec(project), [project]);
   const live = useMemo(() => liveZones(zones, tasks, viewer), [zones, tasks, viewer]);
   const unplaced = useMemo(() => unplacedTasks(zones, tasks).length, [zones, tasks]);
@@ -122,6 +122,7 @@ export default function ProjectTwin({ project, zones, tasks, viewer, onOpenTask 
               selected={selected}
               onSelect={onSelect}
               onExit={() => setInAr(false)}
+              measure={measure}
             />
           </Suspense>
         )}

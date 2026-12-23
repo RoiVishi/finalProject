@@ -18,6 +18,7 @@
  */
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { introFor } from './arCard.js';
+import { createMeter, resultLines } from './arMeasure.js';
 import { he } from '../i18n/he.js';
 import { AR_REASONS_HE, endSessionQuietly, requestArSession, useArSupport } from './arSupport.js';
 
@@ -87,16 +88,21 @@ const buttonStyle = {
 /**
  * `view`: what the zones are coloured by, as in the 2D Twin (twin/zoneView.js).
  * `onView(view)`: given only when the viewer may switch between rule and status.
+ * `measure`: after the session, stay here and show its numbers (arMeasure.js).
  */
-export default function ARView({ spec, zones, view = 'risk', onView, selected, onSelect, onExit, scale }) {
+export default function ARView({ spec, zones, view = 'risk', onView, selected, onSelect, onExit, scale, measure = false }) {
   const support = useArSupport();
   const [session, setSession] = useState(null);
   const [status, setStatus] = useState('');
   const [, setPlaced] = useState(false); // AR-2 placement flag, kept for the status copy
   const [failed, setFailed] = useState(null);
+  const [meter, setMeter] = useState(null);
+  const [result, setResult] = useState(null);
 
   const start = useCallback(async () => {
     setFailed(null);
+    setResult(null);
+    setMeter(measure ? createMeter(performance.now()) : null);
     try {
       const s = await requestArSession();
       setSession(s);
@@ -109,7 +115,7 @@ export default function ARView({ spec, zones, view = 'risk', onView, selected, o
           : `לא ניתן להתחיל מפגש AR (${err?.name ?? 'שגיאה'}).`,
       );
     }
-  }, []);
+  }, [measure]);
 
   useEffect(() => {
     if (!session) return undefined;
@@ -117,11 +123,12 @@ export default function ARView({ spec, zones, view = 'risk', onView, selected, o
       setSession(null);
       setPlaced(false);
       setStatus('');
-      onExit?.();
+      if (meter) setResult(meter.result());
+      else onExit?.();
     };
     session.addEventListener('end', handleEnd);
     return () => session.removeEventListener('end', handleEnd);
-  }, [session, onExit]);
+  }, [session, meter, onExit]);
 
   // Never leave a session running behind us.
   useEffect(() => () => endSessionQuietly(session), [session]);
@@ -158,6 +165,7 @@ export default function ARView({ spec, zones, view = 'risk', onView, selected, o
               zones={zones}
               view={view}
               onView={onView}
+              meter={meter}
               scale={scale}
               selected={selected}
               onSelect={onSelect}
@@ -174,13 +182,27 @@ export default function ARView({ spec, zones, view = 'risk', onView, selected, o
       {!session && (
         <div style={{ position: 'absolute', bottom: CARD_BOTTOM, insetInlineStart: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {failed && <div style={{ ...cardStyle, borderInlineStart: '3px solid #f44336' }}>{failed}</div>}
+          {result && (
+            <div style={cardStyle} role="group" aria-label="תוצאות המדידה">
+              <div style={{ fontWeight: 700, marginBottom: 6 }}>תוצאות המדידה</div>
+              {resultLines(result, spec).map((l) => (
+                <div key={l.label}>
+                  {l.label}: <strong>{l.value}</strong>{l.ok === null ? '' : l.ok ? ' ✓' : ' ✗ לא עומד ביעד'}
+                </div>
+              ))}
+              <div dir="ltr" style={{ marginTop: 6, fontSize: 11, opacity: 0.75, overflowWrap: 'anywhere' }}>{navigator.userAgent}</div>
+            </div>
+          )}
           <div style={cardStyle}>
             <div style={{ fontWeight: 700, marginBottom: 6 }}>תצוגת מציאות רבודה</div>
-            <div style={{ opacity: 0.85, marginBottom: 10 }}>
-              הרכיבו את המשקפיים, כוונו אל הרצפה או אל שולחן ולחצו על ההדק כדי להניח את הבניין.
-              {' '}{introFor(view, !!onView)}
-              {onView && <div style={{ marginTop: 6 }}>{he.tasks.rule.notice}</div>}
-            </div>
+            {/* After a measured session the numbers need the room, and the instructions were read. */}
+            {!result && (
+              <div style={{ opacity: 0.85, marginBottom: 10 }}>
+                הרכיבו את המשקפיים, כוונו אל הרצפה או אל שולחן ולחצו על ההדק כדי להניח את הבניין.
+                {' '}{introFor(view, !!onView)}
+                {onView && <div style={{ marginTop: 6 }}>{he.tasks.rule.notice}</div>}
+              </div>
+            )}
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={start} style={buttonStyle}>
                 התחלת AR
