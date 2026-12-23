@@ -14,12 +14,13 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import DigitalTwin from '../DigitalTwin.jsx';
 import { arEntryFor, useArSupport } from '../ar/arSupport.js';
-import { RISK_TITLE_HE, colorFor, riskLabelFor } from '../ar/riskBands.js';
+import { RISK_TITLE_HE, WORK_TITLE_HE, colorFor, riskLabelFor } from '../ar/riskBands.js';
 import { he } from '../i18n/he.js';
 import { RiskChip, StatusChip } from '../tasks/TaskList.jsx';
-import { blockerText, lastBandOf, zoneLabeler } from '../tasks/taskView.js';
+import { blockerText, isRuleView, lastBandOf, zoneLabeler } from '../tasks/taskView.js';
 import { ZONE_STATUS_HE, liveZones, unplacedTasks } from './liveZones.js';
 import { schematicSpec } from './schematicSpec.js';
+import TwinLegend from './TwinLegend.jsx';
 import './twin.css';
 
 const ARView = React.lazy(() => import('../ar/ARView.jsx'));
@@ -28,10 +29,11 @@ const t = he.twin;
 const statusChipClass = (s) =>
   s === ZONE_STATUS_HE.done ? 'ok' : s === ZONE_STATUS_HE.active ? 'progress' : 'muted';
 
-/** The panel of the selected zone: its status, its risk and its activities. */
+/** The panel of the selected zone: its status, its risk (or the rule's mark) and its activities. */
 export function ZonePanel({ zone, tasks, zones, onOpenTask }) {
   const byId = useMemo(() => new Map((tasks ?? []).map((x) => [x.id, x])), [tasks]);
   const zoneLabel = useMemo(() => zoneLabeler(zones), [zones]);
+  const rule = isRuleView(tasks);
   if (!zone) return <p className="card-caption">{t.hint}</p>;
 
   return (
@@ -42,11 +44,12 @@ export function ZonePanel({ zone, tasks, zones, onOpenTask }) {
       </div>
       <div className="pt-chips">
         <span className={`chip ${statusChipClass(zone.status)}`}>{zone.status}</span>
-        {/* "done" and "empty" already read in the status chip; a second chip would repeat it. */}
-        {!['done', 'empty'].includes(zone.risk) && (
-          <span className="risk-chip" style={{ '--risk': colorFor(zone.risk) }} title={RISK_TITLE_HE}>
+        {/* "done" and "empty" already read in the status chip; a second chip would repeat it.
+            "unmarked" (PRED-23) has nothing to say. */}
+        {!['done', 'empty', 'unmarked'].includes(zone.risk) && (
+          <span className="risk-chip" style={{ '--risk': colorFor(zone.risk) }} title={rule ? WORK_TITLE_HE : RISK_TITLE_HE}>
             <span className="risk-dot" aria-hidden="true" />
-            {riskLabelFor(zone.risk)}
+            {rule && zone.risk === 'hidden' ? he.tasks.rule.hidden : riskLabelFor(zone.risk)}
           </span>
         )}
         {zone.blockedCount > 0 && <span className="chip warn">{t.blocked(zone.blockedCount)}</span>}
@@ -73,7 +76,7 @@ export function ZonePanel({ zone, tasks, zones, onOpenTask }) {
                   </span>
                   <span className="tl-side">
                     <StatusChip task={task} />
-                    <RiskChip risk={a.risk} lastBand={lastBandOf(task)} />
+                    <RiskChip risk={a.risk} lastBand={lastBandOf(task)} rule={rule} />
                   </span>
                 </button>
               </li>
@@ -91,6 +94,11 @@ export default function ProjectTwin({ project, zones, tasks, viewer, onOpenTask 
   const unplaced = useMemo(() => unplacedTasks(zones, tasks).length, [zones, tasks]);
   const [selectedId, setSelectedId] = useState(null);
   const [inAr, setInAr] = useState(false);
+  // PRED-23: with the rule, the viewer switches between the rule and the status
+  // colouring. While the model is shown, the Twin stays as it was.
+  const rule = isRuleView(tasks);
+  const [byStatus, setByStatus] = useState(false);
+  const view = !rule ? 'risk' : byStatus ? 'status' : 'rule';
   const arEntry = arEntryFor(useArSupport());
 
   // The selected zone is looked up again in every render, so a reload of the
@@ -103,7 +111,7 @@ export default function ProjectTwin({ project, zones, tasks, viewer, onOpenTask 
   return (
     <div className="pt-layout">
       <div className="pt-viewport" data-testid="project-twin">
-        <DigitalTwin spec={spec} zones={live} selected={selected} onSelect={onSelect} />
+        <DigitalTwin spec={spec} zones={live} view={view} selected={selected} onSelect={onSelect} />
         {inAr && (
           <Suspense fallback={null}>
             <ARView spec={spec} zones={live} selected={selected} onSelect={onSelect} onExit={() => setInAr(false)} />
@@ -121,8 +129,22 @@ export default function ProjectTwin({ project, zones, tasks, viewer, onOpenTask 
             )}
           </div>
         )}
+        {rule && !inAr && (
+          <>
+            <div className="pt-views" role="group" aria-label={t.views}>
+              <button type="button" className={`glass-chip${byStatus ? '' : ' active'}`} aria-pressed={!byStatus} onClick={() => setByStatus(false)}>
+                {t.viewRule}
+              </button>
+              <button type="button" className={`glass-chip${byStatus ? ' active' : ''}`} aria-pressed={byStatus} onClick={() => setByStatus(true)}>
+                {t.viewStatus}
+              </button>
+            </div>
+            <TwinLegend view={view} zones={live} />
+          </>
+        )}
       </div>
       <aside className="card pt-side">
+        {rule && <p className="card-caption pt-note" role="note">{he.tasks.rule.notice}</p>}
         <ZonePanel zone={selected} tasks={tasks} zones={zones} onOpenTask={onOpenTask} />
         {unplaced > 0 && <p className="card-caption pt-unplaced">{t.unplaced(unplaced)}</p>}
       </aside>

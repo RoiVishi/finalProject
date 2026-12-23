@@ -3,6 +3,7 @@ import DigitalTwin, { DEMO_ZONES, zonesFor } from './DigitalTwin.jsx';
 import RealisticTwin from './RealisticTwin.jsx';
 import RoomView from './RoomView.jsx';
 import { PROJECTS } from './projects.js';
+import TwinLegend from './twin/TwinLegend.jsx';
 import './theme.css';
 
 /**
@@ -12,12 +13,8 @@ import './theme.css';
  */
 const ARView = React.lazy(() => import('./ar/ARView.jsx'));
 import { arEntryFor, useArSupport } from './ar/arSupport.js';
-import { RISK_LABELS_HE, RISK_TITLE_HE, hasBand } from './ar/riskBands.js';
 
-const riskColors = { low: 'var(--success)', medium: 'var(--warning)', high: 'var(--danger)', done: 'var(--muted)' };
-const riskLabel = (r) => (r === 'done' ? '—' : RISK_LABELS_HE[r] ?? RISK_LABELS_HE.unknown);
-// v6 display rule: show the band, never the percentage — the marker sits at the centre of its band.
-const BAND_POS = { low: 17, medium: 50, high: 83 };
+// PRED-23 (decision 8): the demo's risk came from a formula in the code, not from data, so it shows status only.
 const statusChipClass = (s) => (s === 'הושלם' ? 'ok' : s === 'בתהליך' ? 'warn' : 'muted');
 
 export default function App() {
@@ -45,8 +42,6 @@ export default function App() {
     setInRoom(false);
   };
 
-  const riskPct = hasBand(selected?.risk) ? (BAND_POS[selected.risk] ?? null) : null;
-
   return (
     <div className="app-shell" dir="rtl">
       <div className="viewport">
@@ -60,7 +55,7 @@ export default function App() {
         ) : realistic && project.model ? (
           <RealisticTwin spec={project} selected={selected} onSelect={setSelected} />
         ) : (
-          <DigitalTwin spec={project} selected={selected} onSelect={setSelected} />
+          <DigitalTwin spec={project} view="status" selected={selected} onSelect={setSelected} />
         )}
 
         {inAr && (
@@ -82,6 +77,7 @@ export default function App() {
           }}
         />
 
+        {!inRoom && !inAr && <TwinLegend view="status" zones={zones} className="above-session" />}
         {!inRoom && !inAr && (
           <div className="glass-chips">
             {arEntry.kind === 'button' && (
@@ -126,7 +122,7 @@ export default function App() {
           <div className="logo-mark">🏗️</div>
           <div>
             <div className="app-title">תאום דיגיטלי</div>
-            <div className="app-subtitle">ניהול פרויקטי בנייה · חיזוי עיכובים AI</div>
+            <div className="app-subtitle">ניהול פרויקטי בנייה · הדגמה</div>
           </div>
         </div>
 
@@ -161,30 +157,6 @@ export default function App() {
               </span>
             </div>
 
-            {riskPct != null && (
-              <div>
-                <div className="risk-row">
-                  <span style={{ fontSize: 12, fontWeight: 600 }}>{RISK_TITLE_HE}</span>
-                  <span className="risk-value" style={{ color: riskColors[selected.risk] }}>
-                    {riskLabel(selected.risk)}
-                  </span>
-                </div>
-                <div className="risk-track">
-                  <div className="risk-gradient" />
-                  <div className="risk-fill" style={{ width: `${riskPct}%` }} />
-                  <div
-                    className="risk-knob"
-                    style={{ right: `calc(${riskPct}% - 8px)`, borderColor: riskColors[selected.risk] }}
-                  />
-                </div>
-                <div className="risk-scale">
-                  <span>נמוך</span>
-                  <span>בינוני</span>
-                  <span>קריטי</span>
-                </div>
-              </div>
-            )}
-
             {!inRoom && (
               <button className="cta" onClick={() => withFade(() => setInRoom(true))}>
                 <span>🚪</span>
@@ -216,13 +188,13 @@ export default function App() {
         ) : (
           <div className="card">
             <p className="hint" style={{ margin: 0 }}>
-              בחר אזור בבניין כדי לראות סטטוס, סיכון חריגה במשך ומשימות — ולהיכנס אל החדר ב-360°.
+              בחר אזור בבניין כדי לראות סטטוס ומשימות — ולהיכנס אל החדר ב-360°.
             </p>
           </div>
         )}
 
         <div className="footer-note">
-          ההדמיה נבנית אוטומטית ממפרט הפרויקט; סיכוני החריגה יגיעו משירות ה-AI (דמו). © 2026
+          ההדמיה נבנית אוטומטית ממפרט הפרויקט. הסטטוסים והמשימות הם נתוני הדגמה. © 2026
         </div>
       </aside>
     </div>

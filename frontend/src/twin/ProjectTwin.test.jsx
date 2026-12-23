@@ -12,7 +12,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../DigitalTwin.jsx', () => ({
-  default: function TwinStandIn({ spec, zones, selected, onSelect }) {
+  default: function TwinStandIn({ spec, zones, view, selected, onSelect }) {
     return (
       <div>
         <output data-testid="spec">{`${spec.floors}x${spec.zonesPerFloor}`}</output>
@@ -21,6 +21,7 @@ vi.mock('../DigitalTwin.jsx', () => ({
             {z.label}
           </button>
         ))}
+        <output data-testid="view">{view}</output>
         <output data-testid="selected">{selected?.id ?? 'none'}</output>
       </div>
     );
@@ -89,5 +90,57 @@ describe('TWIN-3: the Twin tab of a project', () => {
     render(<ProjectTwin project={{ id: 'p2', layout: null }} zones={[]} tasks={[]} viewer={MANAGER} />);
     expect(screen.getByText(/אין פריסת קומות/)).toBeTruthy();
     expect(screen.queryByTestId('project-twin')).toBeNull();
+  });
+});
+
+describe('PRED-23: the Twin while the server ranks by the rule', () => {
+  const marks = { t1: 'top' };
+  const ruled = tasks.map((x) => ({
+    ...x, rankingSource: 'rule', workRank: { successors: 1, rank: 1, of: 4, mark: marks[x.id] ?? null, tieBrokenBy: null },
+  }));
+  const view = () => screen.getByTestId('view').textContent;
+
+  it('colours by the rule, switches to status and back, and keeps the selected zone', () => {
+    render(<ProjectTwin project={project} zones={zones} tasks={ruled} viewer={MANAGER} />);
+    expect(view()).toBe('rule');
+    expect(screen.getByTestId('zone-floor-1/zone-2').dataset.risk).toBe('top');
+    expect(screen.getByRole('group', { name: 'פעילויות שהכי הרבה עבודה תלויה בהן' })).toBeTruthy();
+    fireEvent.click(screen.getByTestId('zone-floor-1/zone-2'));
+    fireEvent.click(screen.getByRole('button', { name: 'סטטוס' }));
+    expect(view()).toBe('status');
+    expect(within(screen.getByRole('group', { name: 'סטטוס' })).getByText('בתהליך')).toBeTruthy();
+    expect(screen.getByTestId('selected').textContent).toBe('floor-1/zone-2');
+    fireEvent.click(screen.getByRole('button', { name: 'עבודה תלויה' }));
+    expect(view()).toBe('rule');
+  });
+
+  it('says why there is no prediction, and uses no word of risk', () => {
+    render(<ProjectTwin project={project} zones={zones} tasks={ruled} viewer={MANAGER} />);
+    expect(document.body.textContent).toContain('מודל החיזוי בשלב מוקדם');
+    fireEvent.click(screen.getByTestId('zone-floor-1/zone-2'));
+    const panel = screen.getByTestId('zone-panel');
+    expect(within(panel).getAllByText('ב-10% הראשונות')).toHaveLength(2);   // the zone and its activity
+    const hover = [...document.querySelectorAll('[title],[aria-label]')].map((e) => `${e.title} ${e.getAttribute('aria-label') ?? ''}`);
+    expect([document.body.textContent, ...hover].join(' ')).not.toMatch(/סיכון|גבוה|בינוני|נמוך/);
+  });
+
+  it('a completed activity has its status chip only', () => {
+    render(<ProjectTwin project={project} zones={zones} tasks={ruled} viewer={MANAGER} />);
+    fireEvent.click(screen.getByTestId('zone-floor-2/zone-1'));
+    expect(within(screen.getByTestId('zone-panel')).getByText('שלד קומה 2')).toBeTruthy();
+    expect(document.querySelector('.risk-chip')).toBeNull();
+  });
+
+  it('a subcontractor is told the ranking is for their own activities', () => {
+    render(<ProjectTwin project={project} zones={zones} tasks={ruled} viewer={{ userId: 'u-sub', role: 'subcontractor' }} />);
+    fireEvent.click(screen.getByTestId('zone-floor-1/zone-2'));
+    expect(within(screen.getByTestId('zone-panel')).getByText('הדירוג מוצג רק למשימות שלך')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/סיכון|גבוה|בינוני|נמוך/);
+  });
+
+  it('while the model is shown the Twin has no switch and stays on the bands', () => {
+    render(<ProjectTwin project={project} zones={zones} tasks={tasks} viewer={MANAGER} />);
+    expect(view()).toBe('risk');
+    expect(screen.queryByRole('button', { name: 'סטטוס' })).toBeNull();
   });
 });

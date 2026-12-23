@@ -81,3 +81,13 @@ describe('AR-1: entering and leaving AR keeps the selected zone', () => {
     expect(screen.getByRole('note').textContent).toContain('AR לא נתמך בדפדפן זה');
   });
 });
+
+describe('PRED-23: the demo Twin shows status only', () => {
+  it('has no risk in the page, before and after a zone is selected', () => {
+    render(<App />);
+    expect(document.body.textContent).not.toMatch(/סיכון|גבוה|בינוני|נמוך|קריטי/);
+    fireEvent.click(screen.getByText('pick-zone'));
+    expect(document.querySelector('.sidebar .chip').textContent).toBe(firstZone.status);
+    expect(document.body.textContent).not.toMatch(/סיכון|גבוה|בינוני|נמוך|קריטי/);
+  });
+});

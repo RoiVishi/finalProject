@@ -92,23 +92,6 @@ body {
 .chip.muted .chip-dot { background: var(--muted); }
 @keyframes pulse { 50% { opacity: 0.4; } }
 
-.risk-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
-.risk-value { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.risk-track { position: relative; height: 8px; border-radius: 999px; background: #eef1f5; overflow: visible; }
-.risk-gradient {
-  position: absolute; inset: 0; border-radius: 999px; opacity: 0.25;
-  background: linear-gradient(270deg, var(--danger) 0%, var(--warning) 55%, var(--success) 100%);
-}
-.risk-fill {
-  position: absolute; top: 0; bottom: 0; right: 0; border-radius: 999px;
-  background: linear-gradient(270deg, var(--danger) 0%, var(--warning) 60%, var(--success) 100%);
-}
-.risk-knob {
-  position: absolute; top: 50%; transform: translateY(-50%); height: 16px; width: 16px;
-  border-radius: 50%; background: #fff; border: 2px solid var(--danger); box-shadow: var(--shadow-soft);
-}
-.risk-scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 6px; font-weight: 500; }
-
 .cta {
   width: 100%; height: 46px; border: none; border-radius: 12px; cursor: pointer;
   background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; font-family: inherit;
