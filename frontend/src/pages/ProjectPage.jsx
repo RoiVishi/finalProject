@@ -12,6 +12,8 @@ import { AppShell, formatDate, useApi } from './AppShell.jsx';
 
 // TWIN-3: the Twin (three.js) is a large chunk, loaded only when its tab is opened.
 const ProjectTwin = React.lazy(() => import('../twin/ProjectTwin.jsx'));
+// AR measuring mode (ar/arMeasure.js). Read when the site loads: moving between pages drops the query.
+const MEASURE_AR = new URLSearchParams(globalThis.location?.search).get('measure') === '1';
 
 /**
  * Project page: details and layout from GET /projects/:id, then the project's
@@ -103,7 +105,7 @@ export default function ProjectPage({ id }) {
           )}
           {tasks.data && view && tab === 'twin' && (
             <Suspense fallback={<div className="project-card skeleton" style={{ height: 420 }} aria-label={he.twin.loading} />}>
-              <ProjectTwin project={p} zones={zones.data} tasks={rows} viewer={viewer} onOpenTask={openTask} />
+              <ProjectTwin project={p} zones={zones.data} tasks={rows} viewer={viewer} onOpenTask={openTask} measure={MEASURE_AR} />
             </Suspense>
           )}
           {tasks.data && view && tab === 'tasks' && (

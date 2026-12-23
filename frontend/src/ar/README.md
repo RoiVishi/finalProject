@@ -97,6 +97,14 @@ open the app and press **צפייה ב-AR**. The button only appears when
 `navigator.xr.isSessionSupported('immersive-ar')` resolves true, so on a laptop
 it is simply not there — that is AR-1 behaving correctly, not a bug.
 
+## Measuring on the headset (AR-0, NFR-AR-1)
+
+Open the site once with `?measure=1` at the end of the address, then sign in and
+open a project as usual. After leaving AR the screen shows the average frame
+rate, the slowest second, and the time from the press to a found surface
+(`arMeasure.js`). Measure on a project of 20 floors: that is what NFR-AR-1 asks.
+Anchor stability (AR-2) is still measured by hand, with a tape.
+
 ## Bundle check (NFR-AR-3)
 
 Measured with an esbuild code-split build of `src/main.jsx` (2.9.2026):

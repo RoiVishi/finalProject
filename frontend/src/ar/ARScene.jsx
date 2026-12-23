@@ -93,7 +93,7 @@ function rayOf(frame, src, refSpace) {
 /* Session runtime                                                     */
 /* ------------------------------------------------------------------ */
 
-function XRRuntime({ session, spec, zones, view = 'risk', onView, scale: fixedScale, selected, onSelect, onPlaced, onStatus, status }) {
+function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: fixedScale, selected, onSelect, onPlaced, onStatus, status }) {
   const { gl, camera } = useThree();
   // Size: the building is fitted to a fixed real-world height (arSizing.js),
   // and the thumbstick grows or shrinks it once it is placed. A `scale` prop,
@@ -195,6 +195,7 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, scale: fixedSc
       if (!anchorRef.current) {
         if (reticleRef.current) {
           setAnchorMatrix(reticleRef.current.clone());
+          meter?.mark('placed', performance.now());
           onPlaced(true);
           onStatus(STATUS_AFTER_PLACE);
         } else {
@@ -213,11 +214,16 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, scale: fixedSc
     };
     session.addEventListener('select', onSelectEvent);
     return () => session.removeEventListener('select', onSelectEvent);
-  }, [session, gl, pick, onSelect, onView, onPlaced, onStatus]);
+  }, [session, gl, pick, meter, onSelect, onView, onPlaced, onStatus]);
 
   /* --- per-frame: hit test while unplaced, pointer pose always --- */
   useFrame((_state, delta, frame) => {
     if (!frame) return;
+    if (meter) {
+      const now = performance.now();
+      meter.mark('shown', now);
+      meter.frame(now);
+    }
     const refSpace = gl.xr.getReferenceSpace?.();
     if (!refSpace) return;
 
@@ -267,6 +273,7 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, scale: fixedSc
     }
     const eye = new THREE.Vector3();
     (gl.xr.isPresenting && gl.xr.getCamera ? gl.xr.getCamera() : camera).getWorldPosition(eye);
+    meter?.mark('surface', performance.now());
     setReticleMatrix(uprightAnchor(hit, eye));
   });
 
