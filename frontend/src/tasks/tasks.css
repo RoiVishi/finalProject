@@ -109,3 +109,18 @@
   border-radius: 10px; background: #f2f5f9; color: #4a5263; border-inline-start: 4px solid #7baaf0; }
 .rule-note strong { color: var(--fg); }
 .rule-count { font-size: 15px; font-weight: 700; }
+
+/* KAN-140: add / edit form in the place of the detail panel, and the edit / delete row */
+.tf { display: flex; flex-direction: column; gap: 10px; }
+.tf-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.tf-dates input { min-width: 0; width: 100%; box-sizing: border-box; padding-inline: 10px; }
+.tf select, .tf textarea {
+  font: inherit; font-size: 14px; color: var(--fg); padding: 10px; width: 100%; box-sizing: border-box;
+  border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface);
+}
+.tf textarea { resize: vertical; }
+.tf select:focus, .tf textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.tf select[aria-invalid='true'] { border-color: var(--danger); }
+.td-manage { border-top: 1px solid var(--border); padding-top: 12px; }
+.td-confirm { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.back-btn.danger { color: var(--danger); border-color: currentColor; }
