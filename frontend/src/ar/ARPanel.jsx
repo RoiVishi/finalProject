@@ -16,9 +16,10 @@
  * placed at.
  */
 import { useFrame, useThree } from '@react-three/fiber';
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { forwardRef, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { LEGEND, RISK_COLORS, RISK_LABELS_HE, RISK_TITLE_HE, hasBand, riskLabelFor } from './riskBands.js';
+import { legendFor } from '../twin/zoneView.js';
+import { switchLabel, wrap, zoneCard } from './arCard.js';
 import { panelScale } from './arSizing.js';
 
 const PX = 2.5; // canvas pixels per layout unit — texture crispness
@@ -80,81 +81,100 @@ function useBillboard(ref) {
 /* Zone detail (AR-5)                                                  */
 /* ------------------------------------------------------------------ */
 
-const ZONE_W = 260;
-const ZONE_H = 190;
+const ZONE_W = 280;
+const ZONE_H = 380; // the most a card can need; only the part in use is drawn
+const PAD = 16;
 
-export function ZonePanel3D({ zone, position, side = 1 }) {
+const STYLES = {
+  title: { font: '700 19px system-ui, Arial', color: '#ffffff', line: 26 },
+  strong: { font: '700 15px system-ui, Arial', color: '#ffffff', line: 20 },
+  mark: { font: '700 16px system-ui, Arial', color: '#ffffff', line: 26 },
+  body: { font: '14px system-ui, Arial', color: 'rgba(255,255,255,0.92)', line: 19 },
+  item: { font: '14px system-ui, Arial', color: 'rgba(255,255,255,0.92)', line: 19 },
+  blocked: { font: '13px system-ui, Arial', color: '#ffd28a', line: 18, indent: 10 },
+  muted: { font: '13px system-ui, Arial', color: 'rgba(255,255,255,0.74)', line: 18 },
+};
+
+/** Colour patch with a light border: the dark blue would sink into the dark card without it. */
+function swatch(ctx, right, y, size, color) {
+  ctx.fillStyle = color;
+  roundRect(ctx, right - size, y, size, size, 3);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+/** Draws the lines of arCard.js from the top; returns the height used. `paint` false only measures. */
+function drawLines(ctx, lines, w, paint) {
+  const R = w - PAD;
+  let y = 14;
+  for (const l of lines) {
+    if (l.style === 'rule') {
+      y += 5;
+      if (paint) {
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fillRect(PAD, y, w - 2 * PAD, 1);
+      }
+      y += 8;
+      continue;
+    }
+    if (l.style === 'bar') {
+      if (paint) {
+        const barW = ((w - 2 * PAD) * l.level) / 3;
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        roundRect(ctx, PAD, y + 3, w - 2 * PAD, 10, 5);
+        ctx.fill();
+        ctx.fillStyle = l.color;
+        roundRect(ctx, R - barW, y + 3, barW, 10, 5);
+        ctx.fill();
+        ctx.font = STYLES.mark.font;
+        ctx.fillText(l.text, R, y + 20);
+      }
+      y += 46;
+      continue;
+    }
+    const s = STYLES[l.style];
+    ctx.font = s.font;
+    const right = R - (l.style === 'mark' ? 22 : s.indent ?? 0);
+    if (paint && l.style === 'mark') swatch(ctx, R, y + 2, 14, l.color);
+    for (const text of wrap(l.text, right - PAD, (t) => ctx.measureText(t).width)) {
+      if (paint) {
+        ctx.fillStyle = s.color;
+        ctx.fillText(text, right, y);
+      }
+      y += s.line;
+    }
+  }
+  return Math.min(ZONE_H, y + 10);
+}
+
+export function ZonePanel3D({ zone, view = 'risk', position, side = 1 }) {
   const ref = useRef();
+  const mesh = useRef();
   const surface = useMemo(() => makeSurface(ZONE_W, ZONE_H), []);
+  const scale = 0.34 / 260; // text size fixed in the first headset test: 260 units = 34 cm
   useBillboard(ref);
 
   useEffect(() => {
     if (!zone) return;
     const { ctx, texture } = surface;
-    card(ctx, ZONE_W, ZONE_H);
-    const R = ZONE_W - 16;
-    let y = 14;
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 19px system-ui, Arial';
-    ctx.fillText(zone.label, R, y);
-    y += 26;
-
-    ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    ctx.font = '14px system-ui, Arial';
-    ctx.fillText(zone.status, R, y);
-    y += 24;
-
-    // v6: show the band, never the percentage (upper bands over-state the observed rate)
-    const level = hasBand(zone.risk) ? { low: 1, medium: 2, high: 3 }[zone.risk] : null;
-    if (level != null) {
-      ctx.fillStyle = 'rgba(255,255,255,0.72)';
-      ctx.font = '13px system-ui, Arial';
-      ctx.fillText(RISK_TITLE_HE, R, y);
-      y += 19;
-
-      // bar
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      roundRect(ctx, 16, y + 3, ZONE_W - 32, 10, 5);
-      ctx.fill();
-      ctx.fillStyle = RISK_COLORS[zone.risk] ?? RISK_COLORS.unknown;
-      const barW = Math.max(6, ((ZONE_W - 32) * level) / 3);   // a step per band, not a probability
-      roundRect(ctx, ZONE_W - 16 - barW, y + 3, barW, 10, 5);
-      ctx.fill();
-      y += 20;
-
-      ctx.font = '700 17px system-ui, Arial';
-      ctx.fillText(RISK_LABELS_HE[zone.risk] ?? '', R, y);
-      y += 26;
-    } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.72)';
-      ctx.font = '14px system-ui, Arial';
-      ctx.fillText(riskLabelFor(zone.risk) || RISK_LABELS_HE.unknown, R, y);
-      y += 26;
-    }
-
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.font = '13px system-ui, Arial';
-    // A live zone lists its activities (twin/liveZones.js); a demo zone its task names.
-    const lines = zone.activities
-      ? zone.activities.map((a) => (a.blocked ? `${a.name} (חסומה)` : a.name))
-      : (zone.tasks ?? []);
-    lines.slice(0, 3).forEach((t) => {
-      const line = t.length > 34 ? `${t.slice(0, 33)}…` : t;
-      ctx.fillText(`· ${line}`, R, y);
-      y += 18;
-    });
-
+    const lines = zoneCard(zone, view);
+    const h = drawLines(ctx, lines, ZONE_W, false);
+    ctx.clearRect(0, 0, ZONE_W, ZONE_H);
+    card(ctx, ZONE_W, h);
+    drawLines(ctx, lines, ZONE_W, true);
     texture.needsUpdate = true;
-  }, [zone, surface]);
+    // The part in use is centred on the zone, whatever its height.
+    if (mesh.current) mesh.current.position.y = (-(ZONE_H - h) * scale) / 2;
+  }, [zone, view, surface, scale, position]);
 
   if (!zone || !position) return null;
-  const scale = 0.34 / ZONE_W; // 34 cm wide at arm's length
   // Hung by its inner edge, so growing with distance pushes it outward,
   // never into the building. `side` is -1 left of the building, +1 right.
   return (
     <group ref={ref} position={position}>
-      <mesh position={[(side * ZONE_W * scale) / 2, 0, 0]} scale={[ZONE_W * scale, ZONE_H * scale, 1]}>
+      <mesh ref={mesh} position-x={(side * ZONE_W * scale) / 2} scale={[ZONE_W * scale, ZONE_H * scale, 1]}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={surface.texture} transparent depthWrite={false} toneMapped={false} />
       </mesh>
@@ -163,53 +183,91 @@ export function ZonePanel3D({ zone, position, side = 1 }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Legend (AR-4)                                                       */
+/* Legend (AR-4) and, under it, the rule / status switch (PRED-23)      */
 /* ------------------------------------------------------------------ */
 
-const LEG_W = 230;
-const LEG_H = 118;
+const LEG_W = 270;
+const LEG_H = 230;
+const SW_H = 40;
+const LEG_SCALE = 0.26 / 230;
 
-export function Legend3D({ position }) {
+function drawLegend(ctx, { title, rows }, note) {
+  const R = LEG_W - 14;
+  const measure = (t) => ctx.measureText(t).width;
+  const head = '700 15px system-ui, Arial';
+  ctx.font = head;
+  const titleLines = wrap(title, LEG_W - 28, measure);
+  const h = 12 + titleLines.length * 20 + 4 + rows.length * 21 + 18 + (note ? 17 : 0) + 8;
+  ctx.clearRect(0, 0, LEG_W, LEG_H);
+  // The card is drawn at the bottom of the canvas: the legend hangs by its bottom edge.
+  ctx.save();
+  ctx.translate(0, LEG_H - h);
+  card(ctx, LEG_W, h);
+  let y = 12;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = head;
+  titleLines.forEach((t) => { ctx.fillText(t, R, y); y += 20; });
+  y += 4;
+  ctx.font = '14px system-ui, Arial';
+  rows.forEach((row) => {
+    swatch(ctx, R, y + 1, 13, row.color);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillText(row.label, R - 20, y);
+    y += 21;
+  });
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = '12px system-ui, Arial';
+  ctx.fillText('שקוף = טרם הושלם', R, y);
+  if (note) ctx.fillText(note, R, y + 17);
+  ctx.restore();
+}
+
+/** `ref` holds the switch too, so the scene can find it with the pointer ray. */
+export const Legend3D = forwardRef(function Legend3D({ position, view = 'risk', zones, canSwitch = false }, outer) {
   const ref = useRef();
   const surface = useMemo(() => makeSurface(LEG_W, LEG_H), []);
+  const button = useMemo(() => makeSurface(LEG_W, SW_H), []);
   useBillboard(ref);
 
   useEffect(() => {
-    const { ctx, texture } = surface;
-    card(ctx, LEG_W, LEG_H);
-    const R = LEG_W - 14;
-    let y = 12;
+    drawLegend(surface.ctx, legendFor(view, zones), canSwitch ? 'מודל החיזוי בשלב מוקדם' : '');
+    surface.texture.needsUpdate = true;
+  }, [surface, view, zones, canSwitch]);
+
+  useEffect(() => {
+    if (!canSwitch) return;
+    const { ctx, texture } = button;
+    ctx.clearRect(0, 0, LEG_W, SW_H);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 15px system-ui, Arial';
-    ctx.fillText(RISK_TITLE_HE, R, y);
-    y += 22;
-    ctx.font = '13px system-ui, Arial';
-    LEGEND.forEach((row) => {
-      ctx.fillStyle = RISK_COLORS[row.key];
-      roundRect(ctx, R - 13, y + 1, 13, 13, 3);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.fillText(row.label, R - 20, y);
-      y += 20;
-    });
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.font = '12px system-ui, Arial';
-    ctx.fillText('שקוף = טרם נבנה', R, y - 2);
+    roundRect(ctx, 0, 0, LEG_W, SW_H, 12);
+    ctx.fill();
+    ctx.fillStyle = '#174ea6';
+    ctx.font = '700 17px system-ui, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(switchLabel(view), LEG_W / 2, 11);
     texture.needsUpdate = true;
-  }, [surface]);
+  }, [button, view, canSwitch]);
 
   if (!position) return null;
-  const scale = 0.26 / LEG_W;
+  const base = canSwitch ? (SW_H + 8) * LEG_SCALE : 0;
   // Hung by its bottom edge above the roof, so it grows upward, never into the building.
   return (
-    <group ref={ref} position={position}>
-      <mesh position={[0, (LEG_H * scale) / 2, 0]} scale={[LEG_W * scale, LEG_H * scale, 1]}>
-        <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={surface.texture} transparent depthWrite={false} toneMapped={false} />
-      </mesh>
+    <group ref={outer}>
+      <group ref={ref} position={position}>
+        <mesh position={[0, base + (LEG_H * LEG_SCALE) / 2, 0]} scale={[LEG_W * LEG_SCALE, LEG_H * LEG_SCALE, 1]}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial map={surface.texture} transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+        {canSwitch && (
+          <mesh userData={{ viewSwitch: true }} position={[0, (SW_H * LEG_SCALE) / 2, 0]} scale={[LEG_W * LEG_SCALE, SW_H * LEG_SCALE, 1]}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={button.texture} transparent depthWrite={false} toneMapped={false} />
+          </mesh>
+        )}
+      </group>
     </group>
   );
-}
+});
 
 /* ------------------------------------------------------------------ */
 /* Status line — one sentence, follows the view                        */

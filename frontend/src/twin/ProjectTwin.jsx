@@ -114,7 +114,15 @@ export default function ProjectTwin({ project, zones, tasks, viewer, onOpenTask 
         <DigitalTwin spec={spec} zones={live} view={view} selected={selected} onSelect={onSelect} />
         {inAr && (
           <Suspense fallback={null}>
-            <ARView spec={spec} zones={live} selected={selected} onSelect={onSelect} onExit={() => setInAr(false)} />
+            <ARView
+              spec={spec}
+              zones={live}
+              view={view}
+              onView={rule ? (v) => setByStatus(v === 'status') : undefined}
+              selected={selected}
+              onSelect={onSelect}
+              onExit={() => setInAr(false)}
+            />
           </Suspense>
         )}
         {!inAr && (

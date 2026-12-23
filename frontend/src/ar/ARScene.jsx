@@ -20,6 +20,8 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { zonesFor } from '../DigitalTwin.jsx';
+import { otherView, switchedStatus } from './arCard.js';
 import ARModel, { zoneBoxes } from './ARModel.jsx';
 import { isFloorLike, uprightAnchor } from './arPlacement.js';
 import { Legend3D, StatusLine3D, ZonePanel3D } from './ARPanel.jsx';
@@ -74,11 +76,24 @@ function PointerRay({ rayRef, visible }) {
   );
 }
 
+/** World-space ray of one input source in this frame, or null while it is not tracked. */
+function rayOf(frame, src, refSpace) {
+  const pose = src?.targetRaySpace && refSpace ? frame?.getPose(src.targetRaySpace, refSpace) : null;
+  if (!pose) return null;
+  const m = new THREE.Matrix4().fromArray(pose.transform.matrix);
+  const q = new THREE.Quaternion().setFromRotationMatrix(m);
+  return {
+    origin: new THREE.Vector3().setFromMatrixPosition(m),
+    dir: new THREE.Vector3(0, 0, -1).applyQuaternion(q).normalize(),
+    mode: src.targetRayMode,
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Session runtime                                                     */
 /* ------------------------------------------------------------------ */
 
-function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect, onPlaced, onStatus, status }) {
+function XRRuntime({ session, spec, zones, view = 'risk', onView, scale: fixedScale, selected, onSelect, onPlaced, onStatus, status }) {
   const { gl, camera } = useThree();
   // Size: the building is fitted to a fixed real-world height (arSizing.js),
   // and the thumbstick grows or shrinks it once it is placed. A `scale` prop,
@@ -90,7 +105,9 @@ function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect
   const scale = baseScale * scaleMul;
   const hitSourceRef = useRef(null);
   const modelRef = useRef();
+  const legendRef = useRef(); // holds the view switch, the one control in the scene
   const rayRef = useRef(null);
+  const handRef = useRef(null); // the hand that pressed last: with two controllers, its ray is the one shown and used
   const raycaster = useRef(new THREE.Raycaster());
   const [reticleMatrix, setReticleMatrix] = useState(null);
   const [anchorMatrix, setAnchorMatrix] = useState(null);
@@ -138,10 +155,10 @@ function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect
     };
   }, [session, gl, onStatus]);
 
-  /* --- pick along the pointer ray, falling back to head gaze (AR-5) --- */
-  const pickZone = useCallback(() => {
-    const group = modelRef.current;
-    if (!group) return null;
+  /* --- pick along the pointer ray, falling back to head gaze (AR-5) ---
+     Returns { zone } (null when nothing was hit) or { view } for the switch. */
+  const pick = useCallback(() => {
+    const targets = [modelRef.current, legendRef.current].filter(Boolean);
 
     let origin;
     let dir;
@@ -159,22 +176,22 @@ function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect
     }
 
     raycaster.current.set(origin, dir);
-    const hits = raycaster.current.intersectObject(group, true);
+    const hits = raycaster.current.intersectObjects(targets, true);
     for (const hit of hits) {
       let obj = hit.object;
-      while (obj && !obj.userData?.zoneId) obj = obj.parent;
-      if (obj?.userData?.zone) {
-        onSelect(obj.userData.zone);
-        return obj.userData.zone;
-      }
+      while (obj && !obj.userData?.zoneId && !obj.userData?.viewSwitch) obj = obj.parent;
+      if (obj?.userData?.viewSwitch) return { view: otherView(view) };
+      if (obj?.userData?.zone) return { zone: obj.userData.zone };
     }
-    return null;
-  }, [gl, camera, onSelect]);
+    return { zone: null };
+  }, [gl, camera, view]);
 
   /* --- trigger: place first, then select (AR-2 then AR-5) --- */
   useEffect(() => {
     if (!session) return undefined;
-    const onSelectEvent = () => {
+    const onSelectEvent = (e) => {
+      handRef.current = e?.inputSource?.handedness ?? null;
+      rayRef.current = rayOf(e?.frame, e?.inputSource, gl.xr.getReferenceSpace?.()) ?? rayRef.current;
       if (!anchorRef.current) {
         if (reticleRef.current) {
           setAnchorMatrix(reticleRef.current.clone());
@@ -185,11 +202,18 @@ function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect
         }
         return;
       }
-      onStatus(statusAfterPick(pickZone()));
+      const picked = pick();
+      if (picked.view) {
+        onView?.(picked.view);
+        onStatus(switchedStatus(picked.view));
+        return;
+      }
+      if (picked.zone) onSelect(picked.zone);
+      onStatus(statusAfterPick(picked.zone));
     };
     session.addEventListener('select', onSelectEvent);
     return () => session.removeEventListener('select', onSelectEvent);
-  }, [session, pickZone, onPlaced, onStatus]);
+  }, [session, gl, pick, onSelect, onView, onPlaced, onStatus]);
 
   /* --- per-frame: hit test while unplaced, pointer pose always --- */
   useFrame((_state, delta, frame) => {
@@ -214,17 +238,14 @@ function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect
     // pointer pose (controller preferred, then anything else the device offers)
     let best = null;
     for (const src of session.inputSources ?? []) {
-      if (!src.targetRaySpace) continue;
-      const pose = frame.getPose(src.targetRaySpace, refSpace);
-      if (!pose) continue;
-      const m = new THREE.Matrix4().fromArray(pose.transform.matrix);
-      const q = new THREE.Quaternion().setFromRotationMatrix(m);
-      best = {
-        origin: new THREE.Vector3().setFromMatrixPosition(m),
-        dir: new THREE.Vector3(0, 0, -1).applyQuaternion(q).normalize(),
-        mode: src.targetRayMode,
-      };
-      if (src.targetRayMode === 'tracked-pointer') break;
+      const ray = rayOf(frame, src, refSpace);
+      if (!ray) continue;
+      const pointer = ray.mode === 'tracked-pointer';
+      if (pointer && src.handedness === handRef.current) {
+        best = ray;
+        break;
+      }
+      if (!best || (pointer && best.mode !== 'tracked-pointer')) best = ray;
     }
     rayRef.current = best;
 
@@ -270,6 +291,8 @@ function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect
       .addScaledVector(anchorFrame.xAxis, side * ((spec.baseWidth / zonesPerFloorOf(spec)) * scale * 0.5 + 0.06));
   }, [anchorFrame, selected, spec, zones, scale]);
 
+  const shownZones = useMemo(() => zones ?? zonesFor(spec), [zones, spec]);
+
   const legendPos = useMemo(() => {
     if (!anchorFrame) return null;
     const H = spec.floors * spec.floorHeight;
@@ -288,6 +311,7 @@ function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect
         <ARModel
           spec={spec}
           zones={zones}
+          view={view}
           anchorMatrix={anchorMatrix}
           scale={scale}
           selectedId={selected?.id ?? null}
@@ -295,8 +319,8 @@ function XRRuntime({ session, spec, zones, scale: fixedScale, selected, onSelect
         />
       </group>
 
-      <Legend3D position={legendPos} />
-      <ZonePanel3D zone={selected} position={panelPos} side={selected ? zoneSide(spec, selected.zoneIndex) : 1} />
+      <Legend3D ref={legendRef} position={legendPos} view={view} zones={shownZones} canSwitch={!!onView} />
+      <ZonePanel3D zone={selected} view={view} position={panelPos} side={selected ? zoneSide(spec, selected.zoneIndex) : 1} />
       <StatusLine3D text={status} />
     </>
   );
