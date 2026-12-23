@@ -117,6 +117,23 @@ describe('rankByDependentWork — the marks', () => {
   });
 });
 
+describe('rankByDependentWork — an activity that nothing depends on (decision 11)', () => {
+  it('is never marked, and its place is not given to another', () => {
+    // 10 activities: 1 top, 1 next. Only "a" has a successor.
+    const rows = [t('a', '2026-01-01'), t('b', '2026-01-02', ['a'])];
+    for (let i = 0; i < 8; i += 1) rows.push(t(`z${i}`, '2026-02-01'));
+    const m = rankByDependentWork(rows);
+    expect(m.get('a')).toMatchObject({ mark: 'top', tieBrokenBy: null });
+    expect(m.get('b')).toMatchObject({ successors: 0, rank: 2, mark: null, tieBrokenBy: null });
+    expect([...m.values()].filter((x) => x.mark !== null)).toHaveLength(1);
+  });
+
+  it('leaves the end of a project with no mark at all', () => {
+    const m = rankByDependentWork([t('paint', '2026-01-01'), t('clean', '2026-01-02')]);
+    expect([...m.values()].map((x) => x.mark)).toEqual([null, null]);
+  });
+});
+
 describe('rankByDependentWork — which activities are ranked (decision 2)', () => {
   const done = { status: TaskStatus.COMPLETED };
   const rows = [
