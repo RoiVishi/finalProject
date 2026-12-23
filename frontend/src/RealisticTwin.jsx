@@ -2,7 +2,7 @@
  * Realistic Digital Twin: renders an AI-generated GLB of the actual building
  * (image-to-3D from the real project photo, generated via Higgsfield),
  * auto-fitted to the parametric spec dimensions, with invisible per-zone
- * hitboxes so the risk/status interaction still works.
+ * hitboxes so the status interaction still works.
  *
  * Expects the model at /models/{spec.id}.glb — falls back to a notice if absent.
  */
@@ -11,6 +11,7 @@ import { Canvas } from '@react-three/fiber';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { zonesFor } from './DigitalTwin.jsx';
+import { zoneColor } from './twin/zoneView.js';
 
 /** true / false / null (=checking): does the GLB exist and look like binary glTF? */
 function useModelAvailable(url) {
@@ -34,8 +35,6 @@ function useModelAvailable(url) {
   }, [url]);
   return ok;
 }
-
-const COLORS = { low: '#4caf50', medium: '#ff9800', high: '#f44336', done: '#90a4ae' };
 
 function BuildingModel({ spec }) {
   const { scene } = useGLTF(`/models/${spec.id}.glb`);
@@ -87,7 +86,7 @@ function ZoneHitboxes({ spec, selected, onSelect }) {
       >
         <boxGeometry args={[w(z.floor) / 2, spec.floorHeight * 0.95, spec.depth * 1.15]} />
         <meshStandardMaterial
-          color={COLORS[z.risk]}
+          color={zoneColor(z, 'status')}
           transparent
           opacity={active ? 0.4 : 0.12}
           depthWrite={false}

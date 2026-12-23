@@ -18,7 +18,8 @@
  * Numbering: the backend counts floors and zones from 1 ("floor-3/zone-2");
  * the Twin geometry counts from 0. `floor` and `zoneIndex` below are 0-based.
  */
-import { riskOf } from '../tasks/taskView.js';
+import { WORK_MARKS } from '../ar/riskBands.js';
+import { isRuleView, riskOf } from '../tasks/taskView.js';
 
 export const ZONE_STATUS_HE = {
   done: 'הושלם',
@@ -48,6 +49,8 @@ export function zoneStatus(activities) {
  *    'stale' (a band exists but is being recalculated), 'unknown' (the service
  *    abstained), 'hidden' (all open activities belong to someone else and the
  *    viewer is a subcontractor), 'none' (no prediction yet)
+ * While the server ranks by the rule (PRED-23): 'top' | 'next', the strongest
+ * mark among the open activities; 'hidden' as above; otherwise 'unmarked'.
  */
 export function zoneRisk(activities, viewer) {
   if (activities.length === 0) return 'empty';
@@ -55,6 +58,9 @@ export function zoneRisk(activities, viewer) {
   if (open.length === 0) return 'done';
 
   const states = open.map((t) => riskOf(t, viewer));
+  if (isRuleView(open)) {
+    return WORK_MARKS.find((m) => states.includes(m)) ?? (states.every((s) => s === 'hidden') ? 'hidden' : 'unmarked');
+  }
   const bands = states.filter((s) => BAND_ORDER.includes(s));
   if (bands.length > 0) {
     return bands.reduce((a, b) => (BAND_ORDER.indexOf(b) > BAND_ORDER.indexOf(a) ? b : a));

@@ -128,3 +128,16 @@ test('no input yields no zones, never a crash', () => {
   assert.deepEqual(liveZones(null, null, null), []);
   assert.deepEqual(unplacedTasks(undefined, undefined), []);
 });
+
+test('PRED-23: with the rule, a zone takes the strongest mark among its open activities', () => {
+  const r = (mark, over = {}) => task({
+    rankingSource: 'rule', riskLevel: 'high', workRank: { successors: 1, rank: 1, of: 9, mark, tieBrokenBy: null }, ...over,
+  });
+  assert.equal(zoneRisk([r(null), r('next'), r('top')], MANAGER), 'top');
+  assert.equal(zoneRisk([r('top', { status: 'completed' }), r('next')], MANAGER), 'next'); // completed: ignored
+  assert.equal(zoneRisk([r('top', { status: 'completed' }), r(null)], MANAGER), 'unmarked');
+  assert.equal(zoneRisk([r('top', { status: 'completed' })], MANAGER), 'done');
+  // AUTH-2: another trade's mark never reaches a subcontractor through the zone's colour
+  assert.equal(zoneRisk([r('top')], SUB), 'hidden');
+  assert.equal(zoneRisk([r('top'), r(null, { assignee: { id: 'u-sub' } })], SUB), 'unmarked');
+});

@@ -20,8 +20,22 @@
 .pt-row:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-soft); border-color: var(--primary); }
 .pt-row-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pt-unplaced { color: #9a6a0d; }
+/* PRED-23: what the zones are coloured by, and what the colours mean */
+.pt-views { position: absolute; top: 14px; left: 14px; display: flex; gap: 8px; z-index: 4; }
+.pt-legend {
+  position: absolute; bottom: 14px; right: 14px; z-index: 4; max-width: 260px; padding: 10px 12px;
+  border-radius: 12px; background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border); font-size: 12px;
+  pointer-events: none;
+}
+.pt-legend.above-session { bottom: 76px; }   /* /twin: the session chip sits in the corner */
+.pt-legend-title { font-weight: 700; margin-bottom: 6px; }
+.pt-legend ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.pt-legend li { display: flex; align-items: center; gap: 6px; }
+.pt-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(15, 23, 42, 0.25); flex: none; }
+.pt-note { margin: 0; }
 @media (max-width: 900px) {
   .pt-layout { grid-template-columns: minmax(0, 1fr); }
   .pt-viewport { height: 420px; }
   .pt-side { position: static; }
 }
+@media (max-width: 600px) { .pt-views { top: 62px; } }

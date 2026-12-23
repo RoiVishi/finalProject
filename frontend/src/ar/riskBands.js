@@ -92,6 +92,13 @@ export const WORK_LABELS_HE = {
   next: 'ב-10% הבאות',
   unmarked: 'בלי סימון',
 };
+/** Zone states while the rule is shown: neither may look like "completed" or "no mark". */
+export const WORK_STATE_COLORS = { empty: '#efe3cf', hidden: '#c9b48f' };
+/**
+ * Zones coloured by status (TWIN-1). "Completed" and "not started" keep the two
+ * greys they have in the rule view; no green / orange / red here either.
+ */
+export const STATUS_COLORS = { done: RISK_COLORS.done, active: '#00897b', notStarted: WORK_COLORS.unmarked, empty: WORK_STATE_COLORS.empty };
 /** The two marks the rule gives, strongest first. */
 export const WORK_MARKS = ['top', 'next'];
 

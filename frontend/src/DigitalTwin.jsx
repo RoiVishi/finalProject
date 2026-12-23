@@ -10,11 +10,11 @@ import React, { useEffect, useMemo, useRef, useState, Suspense } from 'react';
 import * as THREE from 'three';
 import { RoomSet } from './furniture.jsx';
 import { floorY, partitionXs, widthAt, zoneCenterX, zoneSide, zoneWidth } from './twin/geometry.js';
-import { RISK_LABELS_HE, RISK_TITLE_HE, colorFor, hasBand } from './ar/riskBands.js';
+import { zoneCaption, zoneColor } from './twin/zoneView.js';
 
-// AR-4 / PRED-11: the risk colour scale has exactly one definition, shared
-// with the AR renderer (ar/riskBands.js, colorFor). Changing a colour or a band
-// there changes both views.
+// AR-4 / PRED-12: the colours have exactly one definition, shared with the AR
+// renderer (ar/riskBands.js, through twin/zoneView.js). Changing a colour or a
+// band there changes both views.
 const WINGS = ['מזרח', 'מערב'];
 const ROOM_TYPES = ['living', 'bedroom', 'dining', 'office'];
 
@@ -268,13 +268,14 @@ function RoomInterior({ spec, zone, textures, selected }) {
   );
 }
 
-function ZoneHotspot({ spec, zone, selected, hovered, onHover, onSelect }) {
+function ZoneHotspot({ spec, zone, view, selected, hovered, onHover, onSelect }) {
   const FH = spec.floorHeight;
   const zw = zoneWidth(spec, zone.floor);
   const cx = zoneCenterX(spec, zone.floor, zone.zoneIndex);
   const y = floorY(spec, zone.floor) + FH / 2;
   const side = zoneSide(spec, zone.zoneIndex);
-  const color = colorFor(zone.risk);
+  const color = zoneColor(zone, view);
+  const caption = zoneCaption(zone, view);
   const opacity = selected ? 0.01 : hovered ? 0.28 : 0.08;
   return (
     <group>
@@ -294,8 +295,13 @@ function ZoneHotspot({ spec, zone, selected, hovered, onHover, onSelect }) {
         <meshStandardMaterial color={color} transparent opacity={opacity} depthWrite={false} />
       </mesh>
       <mesh position={[cx, floorY(spec, zone.floor) + 0.12, spec.depth / 2 + 0.26]}>
-        <boxGeometry args={[zw - 0.4, 0.08, 0.06]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} toneMapped={false} />
+        <boxGeometry args={[zw - 0.4, view === 'risk' ? 0.08 : 0.2, 0.06]} />
+        {view === 'risk' ? (
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} toneMapped={false} />
+        ) : (
+          // Unlit and without fog: two greys and two blues must reach the screen as the legend shows them.
+          <meshBasicMaterial color={color} toneMapped={false} fog={false} />
+        )}
       </mesh>
       {selected && (
         <pointLight position={[cx, y + 0.3, 0.4]} intensity={4.5} distance={5} decay={2} color="#fff2df" castShadow />
@@ -318,7 +324,7 @@ function ZoneHotspot({ spec, zone, selected, hovered, onHover, onSelect }) {
             }}
           >
             {zone.label}
-            {hasBand(zone.risk) ? ` · ${RISK_TITLE_HE}: ${RISK_LABELS_HE[zone.risk]}` : ''}
+            {caption && ` · ${caption}`}
           </div>
         </Html>
       )}
@@ -326,7 +332,7 @@ function ZoneHotspot({ spec, zone, selected, hovered, onHover, onSelect }) {
   );
 }
 
-function Building({ spec, zones, selected, hoveredId, onHover, onSelect, textures }) {
+function Building({ spec, zones, view, selected, hoveredId, onHover, onSelect, textures }) {
   // Setup textures repeat settings
   const facadeTex = useMemo(() => {
     const tex = spec.style === 'brick' ? textures.brick.clone() : textures.concrete.clone();
@@ -459,6 +465,7 @@ function Building({ spec, zones, selected, hoveredId, onHover, onSelect, texture
           key={z.id}
           spec={spec}
           zone={z}
+          view={view}
           selected={selected?.id === z.id}
           hovered={hoveredId === z.id}
           onHover={onHover}
@@ -496,7 +503,7 @@ function CameraDirector({ spec, selected, controls }) {
   return null;
 }
 
-function DigitalTwinInner({ spec, zones: liveZones, selected, onSelect }) {
+function DigitalTwinInner({ spec, zones: liveZones, view, selected, onSelect }) {
   const controls = useRef();
   const [hoveredId, setHoveredId] = useState(null);
 
@@ -539,6 +546,7 @@ function DigitalTwinInner({ spec, zones: liveZones, selected, onSelect }) {
       <Building
         spec={spec}
         zones={zones}
+        view={view}
         selected={selected}
         hoveredId={hoveredId}
         onHover={setHoveredId}
@@ -565,7 +573,8 @@ function DigitalTwinInner({ spec, zones: liveZones, selected, onSelect }) {
   );
 }
 
-export default function DigitalTwin({ spec, zones, selected, onSelect }) {
+/** `view`: what the zones are coloured by, 'risk' | 'rule' | 'status' (twin/zoneView.js). */
+export default function DigitalTwin({ spec, zones, view = 'risk', selected, onSelect }) {
   const H = spec.floors * spec.floorHeight;
   const dist = Math.max(spec.baseWidth * 2.2, H * 1.2);
 
@@ -576,7 +585,7 @@ export default function DigitalTwin({ spec, zones, selected, onSelect }) {
       onPointerMissed={() => onSelect(null)}
     >
       <Suspense fallback={null}>
-        <DigitalTwinInner spec={spec} zones={zones} selected={selected} onSelect={onSelect} />
+        <DigitalTwinInner spec={spec} zones={zones} view={view} selected={selected} onSelect={onSelect} />
       </Suspense>
     </Canvas>
   );
