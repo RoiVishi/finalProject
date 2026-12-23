@@ -5,6 +5,8 @@ import { Alert } from '../pages/AuthLayout.jsx';
 import { formatDate } from '../pages/AppShell.jsx';
 import ExplanationPanel from './ExplanationPanel.jsx';
 import RulePanel from './RulePanel.jsx';
+import TaskForm from './TaskForm.jsx';
+import { deleteBlocked } from './taskForm.js';
 import { RiskChip, StatusChip } from './TaskList.jsx';
 import {
   STATUS_LABELS_HE, TRADE_LABELS_HE, blockerText, canManageTasks, isRuleRow, neighbours, nextStatuses,
@@ -25,10 +27,12 @@ const t = he.tasks;
  * Controls follow the AUTH-2 matrix (MANAGE_TASKS) only to avoid offering what
  * the server will refuse — the server is the one that enforces it.
  */
-export default function TaskDetail({ task, tasks, zones, viewer, api, onChanged, onClose }) {
+export default function TaskDetail({ task, tasks, zones, members, viewer, api, onChanged, onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [pick, setPick] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const zoneLabel = useMemo(() => zoneLabeler(zones), [zones]);
   const { predecessors, dependants } = useMemo(() => neighbours(task, tasks), [task, tasks]);
   const candidates = useMemo(() => predecessorCandidates(task, tasks), [task, tasks]);
@@ -37,18 +41,34 @@ export default function TaskDetail({ task, tasks, zones, viewer, api, onChanged,
   const rule = isRuleRow(task);
   const moves = manage ? nextStatuses(task.status) : [];
 
-  async function run(action) {
+  async function run(action, after) {
     setBusy(true);
     setError(null);
     try {
       await action();
       setPick('');
       onChanged();
+      after?.();
     } catch (e) {
       setError(e?.messages ?? [he.errors.generic]);
     } finally {
       setBusy(false);
     }
+  }
+
+  const noDelete = deleteBlocked(task, dependants);
+
+  if (editing) {
+    return (
+      <TaskForm
+        task={task}
+        zones={zones}
+        members={members}
+        api={api}
+        onSaved={() => { setEditing(false); onChanged(); }}
+        onCancel={() => setEditing(false)}
+      />
+    );
   }
 
   return (
@@ -160,6 +180,44 @@ export default function TaskDetail({ task, tasks, zones, viewer, api, onChanged,
           ))}
         </ul>
       </div>
+
+      {manage && (
+        <div className="td-section td-manage">
+          {confirming ? (
+            <div role="group" aria-label={t.form.remove}>
+              <p className="td-confirm">{t.form.confirm}</p>
+              <div className="td-actions">
+                <button
+                  type="button"
+                  className="back-btn danger"
+                  disabled={busy}
+                  onClick={() => run(async () => {
+                    // Refused by the server: close the question, the reason is shown above.
+                    try { await api.remove(task.id); } finally { setConfirming(false); }
+                  }, onClose)}
+                >
+                  {t.form.confirmYes}
+                </button>
+                <button type="button" className="back-btn" disabled={busy} onClick={() => setConfirming(false)}>{t.form.cancel}</button>
+              </div>
+            </div>
+          ) : (
+            <div className="td-actions">
+              <button type="button" className="back-btn" disabled={busy} onClick={() => setEditing(true)}>{t.form.edit}</button>
+              <button
+                type="button"
+                className="back-btn danger"
+                disabled={busy || Boolean(noDelete)}
+                aria-describedby={noDelete ? 'td-no-delete' : undefined}
+                onClick={() => setConfirming(true)}
+              >
+                {t.form.remove}
+              </button>
+            </div>
+          )}
+          {noDelete && <p id="td-no-delete" className="card-caption">{noDelete}</p>}
+        </div>
+      )}
     </aside>
   );
 }

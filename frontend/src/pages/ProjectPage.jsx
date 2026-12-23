@@ -5,8 +5,9 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { he } from '../i18n/he.js';
 import { Link } from '../router.jsx';
 import TaskDetail from '../tasks/TaskDetail.jsx';
+import TaskForm from '../tasks/TaskForm.jsx';
 import TaskList from '../tasks/TaskList.jsx';
-import { defaultView, myRoleIn } from '../tasks/taskView.js';
+import { canManageTasks, defaultView, myRoleIn } from '../tasks/taskView.js';
 import { Alert } from './AuthLayout.jsx';
 import { AppShell, formatDate, useApi } from './AppShell.jsx';
 
@@ -43,13 +44,15 @@ export default function ProjectPage({ id }) {
 
   const [view, setView] = useState(null); // { filters, sort } once the role is known
   const [selectedId, setSelectedId] = useState(null);
+  const [adding, setAdding] = useState(false); // KAN-140: the form of a new activity
   const [tab, setTab] = useState('tasks'); // 'tasks' | 'twin'
+  const select = (taskId) => { setAdding(false); setSelectedId(taskId); };
   // From the Twin's zone panel: show the activity in the list.
-  const openTask = (taskId) => { setTab('tasks'); setSelectedId(taskId); };
+  const openTask = (taskId) => { setTab('tasks'); select(taskId); };
   useEffect(() => { if (viewer && !view) setView(defaultView(viewer.role)); }, [viewer, view]);
 
   const rows = tasks.data ?? [];
-  const selected = rows.find((r) => r.id === selectedId) ?? null;
+  const selected = adding ? null : rows.find((r) => r.id === selectedId) ?? null;
 
   return (
     <AppShell>
@@ -88,19 +91,24 @@ export default function ProjectPage({ id }) {
             <div className="project-card skeleton" style={{ height: 220 }} />
           )}
           {tasks.data && view && (
-            <div className="project-tabs" role="tablist" aria-label={p.name}>
-              {['tasks', 'twin'].map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === k}
-                  className={`project-tab${tab === k ? ' active' : ''}`}
-                  onClick={() => setTab(k)}
-                >
-                  {t.tabs[k]}
-                </button>
-              ))}
+            <div className="page-head">
+              <div className="project-tabs" role="tablist" aria-label={p.name}>
+                {['tasks', 'twin'].map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === k}
+                    className={`project-tab${tab === k ? ' active' : ''}`}
+                    onClick={() => setTab(k)}
+                  >
+                    {t.tabs[k]}
+                  </button>
+                ))}
+              </div>
+              {tab === 'tasks' && canManageTasks(role) && !adding && (
+                <button type="button" className="cta shell-cta" onClick={() => setAdding(true)}>+ {he.tasks.form.addButton}</button>
+              )}
             </div>
           )}
           {tasks.data && view && tab === 'twin' && (
@@ -109,7 +117,7 @@ export default function ProjectPage({ id }) {
             </Suspense>
           )}
           {tasks.data && view && tab === 'tasks' && (
-            <div className={`tasks-layout${selected ? ' with-detail' : ''}`}>
+            <div className={`tasks-layout${selected || adding ? ' with-detail' : ''}`}>
               <TaskList
                 tasks={rows}
                 zones={zones.data}
@@ -119,15 +127,26 @@ export default function ProjectPage({ id }) {
                 sort={view.sort}
                 onFilters={(f) => setView(f ? { ...view, filters: f } : defaultView(viewer.role))}
                 onSort={(s) => setView({ ...view, sort: s })}
-                selectedId={selectedId}
-                onSelect={setSelectedId}
+                selectedId={adding ? null : selectedId}
+                onSelect={select}
               />
+              {adding && (
+                <TaskForm
+                  projectId={id}
+                  zones={zones.data}
+                  members={members.data}
+                  api={tApi}
+                  onSaved={(created) => { select(created?.id ?? null); tasks.reload(); }}
+                  onCancel={() => setAdding(false)}
+                />
+              )}
               {selected && (
                 <TaskDetail
                   key={selected.id}
                   task={selected}
                   tasks={rows}
                   zones={zones.data}
+                  members={members.data}
                   viewer={viewer}
                   api={tApi}
                   onChanged={tasks.reload}
