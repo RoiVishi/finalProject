@@ -19,7 +19,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import React, { forwardRef, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { legendFor } from '../twin/zoneView.js';
-import { switchLabel, wrap, zoneCard } from './arCard.js';
+import { EXIT_LABEL, switchLabel, wrap, zoneCard } from './arCard.js';
 import { placeCard } from './arCardPlace.js';
 import { panelScale } from './arSizing.js';
 
@@ -235,36 +235,58 @@ function drawLegend(ctx, { title, rows }, note) {
   ctx.fillText('שקוף = טרם הושלם', R, y);
   if (note) ctx.fillText(note, R, y + 17);
   ctx.restore();
+  return h;
 }
 
-/** `ref` holds the switch too, so the scene can find it with the pointer ray. */
+/** A wide button with one centred line. */
+function drawButton({ ctx, texture }, label, { fill, ink, edge }) {
+  ctx.clearRect(0, 0, LEG_W, SW_H);
+  ctx.fillStyle = fill;
+  roundRect(ctx, 1, 1, LEG_W - 2, SW_H - 2, 12);
+  ctx.fill();
+  if (edge) {
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.fillStyle = ink;
+  ctx.font = '700 17px system-ui, Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, LEG_W / 2, 11);
+  texture.needsUpdate = true;
+}
+
+/**
+ * `ref` holds the two buttons, so the scene can find them with the pointer ray.
+ * The exit is above the legend and the switch under it: far apart, so that
+ * aiming at the switch does not end the session.
+ */
 export const Legend3D = forwardRef(function Legend3D({ position, view = 'risk', zones, canSwitch = false }, outer) {
   const ref = useRef();
   const surface = useMemo(() => makeSurface(LEG_W, LEG_H), []);
   const button = useMemo(() => makeSurface(LEG_W, SW_H), []);
+  const exit = useMemo(() => makeSurface(LEG_W, SW_H), []);
+  const exitMesh = useRef();
+  const base = canSwitch ? (SW_H + 8) * LEG_SCALE : 0;
   useBillboard(ref);
 
   useEffect(() => {
-    drawLegend(surface.ctx, legendFor(view, zones), canSwitch ? 'מודל החיזוי בשלב מוקדם' : '');
+    const h = drawLegend(surface.ctx, legendFor(view, zones), canSwitch ? 'מודל החיזוי בשלב מוקדם' : '');
     surface.texture.needsUpdate = true;
-  }, [surface, view, zones, canSwitch]);
+    // The legend is as tall as its rows; the exit sits right above it.
+    if (exitMesh.current) exitMesh.current.position.y = base + (h + 8 + SW_H / 2) * LEG_SCALE;
+  }, [surface, view, zones, canSwitch, base, position]);
+
+  useEffect(() => {
+    drawButton(exit, EXIT_LABEL, { fill: 'rgba(14,20,27,0.92)', ink: '#ffffff', edge: 'rgba(255,255,255,0.75)' });
+  }, [exit]);
 
   useEffect(() => {
     if (!canSwitch) return;
-    const { ctx, texture } = button;
-    ctx.clearRect(0, 0, LEG_W, SW_H);
-    ctx.fillStyle = '#ffffff';
-    roundRect(ctx, 0, 0, LEG_W, SW_H, 12);
-    ctx.fill();
-    ctx.fillStyle = '#174ea6';
-    ctx.font = '700 17px system-ui, Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText(switchLabel(view), LEG_W / 2, 11);
-    texture.needsUpdate = true;
+    drawButton(button, switchLabel(view), { fill: '#ffffff', ink: '#174ea6' });
   }, [button, view, canSwitch]);
 
   if (!position) return null;
-  const base = canSwitch ? (SW_H + 8) * LEG_SCALE : 0;
   // Hung by its bottom edge above the roof, so it grows upward, never into the building.
   return (
     <group ref={outer}>
@@ -272,6 +294,10 @@ export const Legend3D = forwardRef(function Legend3D({ position, view = 'risk', 
         <mesh position={[0, base + (LEG_H * LEG_SCALE) / 2, 0]} scale={[LEG_W * LEG_SCALE, LEG_H * LEG_SCALE, 1]}>
           <planeGeometry args={[1, 1]} />
           <meshBasicMaterial map={surface.texture} transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+        <mesh ref={exitMesh} userData={{ exitAr: true }} scale={[LEG_W * LEG_SCALE, SW_H * LEG_SCALE, 1]}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial map={exit.texture} transparent depthWrite={false} toneMapped={false} />
         </mesh>
         {canSwitch && (
           <mesh userData={{ viewSwitch: true }} position={[0, (SW_H * LEG_SCALE) / 2, 0]} scale={[LEG_W * LEG_SCALE, SW_H * LEG_SCALE, 1]}>

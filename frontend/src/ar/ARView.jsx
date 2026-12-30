@@ -12,9 +12,9 @@
  * panels on both devices keeps one code path for the headset (AR-9) and the
  * department tablet (AR-6).
  *
- * Leaving the session is therefore the browser's job: the Meta Browser and
- * mobile Chrome both provide their own exit control, and the `end` event below
- * brings us back to the Twin.
+ * Leaving is a button above the legend (ARPanel.jsx) or the browser's own exit
+ * control; both end the session, and the `end` event below brings us back to
+ * the Twin.
  */
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { introFor } from './arCard.js';
