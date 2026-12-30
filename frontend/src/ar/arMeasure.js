@@ -1,9 +1,9 @@
 /**
- * Measuring mode for the headset (AR-0, NFR-AR-1).
+ * Measuring mode for the headset (AR-0, NFR-AR-1, and FS-47).
  *
  * Open the site once with ?measure=1 at the end of the address and use it as
- * usual: after leaving AR, the screen shows the frame rate and the start time
- * of that session. Without it nothing is measured or shown, and nothing is
+ * usual: after leaving AR, the screen shows the frame rate, the start time and
+ * what the page sent during that session (arTraffic.js). Without it nothing is measured or shown, and nothing is
  * ever sent anywhere. Pure functions, tested without a headset.
  */
 
@@ -64,6 +64,7 @@ const num = (x, digits = 0, unit = '') => (x === null ? 'לא נמדד' : `${x.t
 
 /** The lines of the result card. `ok` is null when there is no target or no number. */
 export function resultLines(r, spec) {
+  const sent = r.traffic ?? null; // null: not measured
   return [
     { label: 'בניין', value: `${spec.floors} קומות`, ok: null },
     { label: 'משך המדידה', value: num(r.seconds, 0, ' שניות'), ok: null },
@@ -72,5 +73,8 @@ export function resultLines(r, spec) {
     { label: 'ההפסקה הארוכה ביותר בין תמונות', value: num(r.average === null ? null : r.longestMs, 0, ' אלפיות שנייה'), ok: null },
     { label: 'מהלחיצה עד שה-AR מוצג', value: num(r.shownS, 1, ' שניות'), ok: null },
     { label: `מהלחיצה עד שנמצא משטח (יעד: ${START_TARGET_S} שניות)`, value: num(r.surfaceS, 1, ' שניות'), ok: r.surfaceS === null ? null : r.surfaceS <= START_TARGET_S },
+    { label: 'בקשות שהאתר שלח בזמן ה-AR', value: num(sent && sent.requests), ok: null },
+    { label: 'מידע שהאתר שלח בזמן ה-AR', value: num(sent && sent.bytes, 0, ' בתים'), ok: null },
+    { label: 'תמונות או קבצים שהאתר שלח (יעד: 0)', value: num(sent && sent.media), ok: sent && sent.media === 0 },
   ];
 }
