@@ -59,3 +59,8 @@ test('statusAfterPick: a successful pick replaces the "missed" line', () => {
   assert.equal(statusAfterPick(null), STATUS_MISSED);
   assert.equal(statusAfterPick({ label: 'קומה 3' }), 'נבחר: קומה 3');
 });
+
+test('statusAfterPick: a miss does not say "none selected" while a zone is still open', () => {
+  assert.equal(statusAfterPick(null, { label: 'קומה 12' }), 'עדיין נבחר: קומה 12');
+  assert.equal(statusAfterPick({ label: 'קומה 3' }, { label: 'קומה 12' }), 'נבחר: קומה 3');
+});

@@ -25,8 +25,8 @@ import { otherView, switchedStatus } from './arCard.js';
 import ARModel, { zoneBoxes } from './ARModel.jsx';
 import { isFloorLike, uprightAnchor } from './arPlacement.js';
 import { Legend3D, StatusLine3D, ZonePanel3D } from './ARPanel.jsx';
-import { AR_SCALE_MAX, AR_SCALE_MIN, STATUS_AFTER_PLACE, fitScale, nextScaleMul, statusAfterPick, thumbstickY } from './arSizing.js';
-import { zoneSide, zonesPerFloorOf } from '../twin/geometry.js';
+import { AR_SCALE_MAX, AR_SCALE_MIN, STATUS_AFTER_PLACE, STATUS_ANSWER_S, fitScale, nextScaleMul, statusAfterPick, thumbstickY } from './arSizing.js';
+import { widthAt } from '../twin/geometry.js';
 
 /* ------------------------------------------------------------------ */
 /* Reticle: where the model will land                                  */
@@ -107,6 +107,7 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
   const modelRef = useRef();
   const legendRef = useRef(); // holds the view switch, the one control in the scene
   const rayRef = useRef(null);
+  const [presses, setPresses] = useState(0); // on the placed building: the status line then answers a press, and fades
   const handRef = useRef(null); // the hand that pressed last: with two controllers, its ray is the one shown and used
   const raycaster = useRef(new THREE.Raycaster());
   const [reticleMatrix, setReticleMatrix] = useState(null);
@@ -203,6 +204,7 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
         }
         return;
       }
+      setPresses((n) => n + 1);
       const picked = pick();
       if (picked.view) {
         onView?.(picked.view);
@@ -210,11 +212,11 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
         return;
       }
       if (picked.zone) onSelect(picked.zone);
-      onStatus(statusAfterPick(picked.zone));
+      onStatus(statusAfterPick(picked.zone, selected));
     };
     session.addEventListener('select', onSelectEvent);
     return () => session.removeEventListener('select', onSelectEvent);
-  }, [session, gl, pick, meter, onSelect, onView, onPlaced, onStatus]);
+  }, [session, gl, pick, meter, selected, onSelect, onView, onPlaced, onStatus]);
 
   /* --- per-frame: hit test while unplaced, pointer pose always --- */
   useFrame((_state, delta, frame) => {
@@ -282,20 +284,26 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
     if (!anchorMatrix) return null;
     const xAxis = new THREE.Vector3().setFromMatrixColumn(anchorMatrix, 0).normalize();
     const yAxis = new THREE.Vector3().setFromMatrixColumn(anchorMatrix, 1).normalize();
+    const zAxis = new THREE.Vector3().setFromMatrixColumn(anchorMatrix, 2).normalize();
     const toWorld = (local) =>
       new THREE.Vector3(local[0], local[1], local[2]).multiplyScalar(scale).applyMatrix4(anchorMatrix);
-    return { xAxis, yAxis, toWorld };
+    return { xAxis, yAxis, zAxis, toWorld };
   }, [anchorMatrix, scale]);
 
-  const panelPos = useMemo(() => {
+  // What the zone card needs to find its side, wherever the user walks (arCardPlace.js).
+  const cardPlace = useMemo(() => {
     if (!anchorFrame || !selected) return null;
     const box = zoneBoxes(spec, zones ?? undefined).find((b) => b.zone.id === selected.id);
     if (!box) return null;
-    const side = zoneSide(spec, selected.zoneIndex);
-    // Beside the zone's outer edge: half a zone width from its centre.
-    return anchorFrame
-      .toWorld(box.position)
-      .addScaledVector(anchorFrame.xAxis, side * ((spec.baseWidth / zonesPerFloorOf(spec)) * scale * 0.5 + 0.06));
+    const widest = Math.max(...Array.from({ length: spec.floors }, (_, f) => widthAt(spec, f)));
+    return {
+      center: anchorFrame.toWorld([0, box.position[1], 0]),
+      xAxis: anchorFrame.xAxis,
+      zAxis: anchorFrame.zAxis,
+      halfW: (widest * scale) / 2,
+      halfD: (spec.depth * scale) / 2,
+      offset: box.position[0] * scale,
+    };
   }, [anchorFrame, selected, spec, zones, scale]);
 
   const shownZones = useMemo(() => zones ?? zonesFor(spec), [zones, spec]);
@@ -327,8 +335,8 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
       </group>
 
       <Legend3D ref={legendRef} position={legendPos} view={view} zones={shownZones} canSwitch={!!onView} />
-      <ZonePanel3D zone={selected} view={view} position={panelPos} side={selected ? zoneSide(spec, selected.zoneIndex) : 1} />
-      <StatusLine3D text={status} />
+      <ZonePanel3D zone={selected} view={view} place={cardPlace} />
+      <StatusLine3D text={status} stamp={presses} fadeAfter={presses > 0 ? STATUS_ANSWER_S : null} />
     </>
   );
 }

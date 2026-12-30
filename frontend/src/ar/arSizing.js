@@ -65,10 +65,18 @@ export const STATUS_AFTER_PLACE = 'כוונו את הקרן אל קומה ולח
 export const STATUS_MISSED = 'לא נבחר אזור — כוונו את הקרן אל אחת הקומות';
 
 /**
+ * How long the answer to a press stays on screen. The line is fixed to the
+ * view, so left there it covers the zone card (headset test, 30.12.26).
+ */
+export const STATUS_ANSWER_S = 3;
+
+/**
  * Status line after the trigger is pressed on a placed building. A successful
  * pick must replace the "missed" line; before this fix it stayed on screen
- * after the user had already selected a floor.
+ * after the user had already selected a floor. A miss leaves the zone that was
+ * selected before (`current`) open, so the line must not say that none is.
  */
-export function statusAfterPick(zone) {
-  return zone ? `נבחר: ${zone.label}` : STATUS_MISSED;
+export function statusAfterPick(zone, current = null) {
+  if (zone) return `נבחר: ${zone.label}`;
+  return current ? `עדיין נבחר: ${current.label}` : STATUS_MISSED;
 }
