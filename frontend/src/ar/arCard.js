@@ -109,6 +109,8 @@ export function wrap(text, width, measure, max = 2) {
 /** The two views the headset can switch between, and what the button says: where it leads. */
 export const otherView = (view) => (view === 'status' ? 'rule' : 'status');
 export const switchLabel = (view) => (view === 'status' ? 'מעבר לעבודה תלויה' : 'מעבר לסטטוס');
+/** The button above the legend that ends the session. */
+export const EXIT_LABEL = 'יציאה מ-AR';
 export const switchedStatus = (view) => (view === 'status' ? 'הצבעים לפי סטטוס' : 'הצבעים לפי עבודה תלויה');
 
 /** The sentence on the screen before the session about what the colours mean. */

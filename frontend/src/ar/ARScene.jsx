@@ -23,6 +23,8 @@ import * as THREE from 'three';
 import { zonesFor } from '../DigitalTwin.jsx';
 import { otherView, switchedStatus } from './arCard.js';
 import ARModel, { zoneBoxes } from './ARModel.jsx';
+import { pickedFrom } from './arPick.js';
+import { endSessionQuietly } from './arSupport.js';
 import { isFloorLike, uprightAnchor } from './arPlacement.js';
 import { Legend3D, StatusLine3D, ZonePanel3D } from './ARPanel.jsx';
 import { AR_SCALE_MAX, AR_SCALE_MIN, STATUS_AFTER_PLACE, STATUS_ANSWER_S, fitScale, nextScaleMul, statusAfterPick, thumbstickY } from './arSizing.js';
@@ -105,7 +107,7 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
   const scale = baseScale * scaleMul;
   const hitSourceRef = useRef(null);
   const modelRef = useRef();
-  const legendRef = useRef(); // holds the view switch, the one control in the scene
+  const legendRef = useRef(); // holds the two controls in the scene: the view switch and the exit
   const rayRef = useRef(null);
   const [presses, setPresses] = useState(0); // on the placed building: the status line then answers a press, and fades
   const handRef = useRef(null); // the hand that pressed last: with two controllers, its ray is the one shown and used
@@ -157,7 +159,7 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
   }, [session, gl, onStatus]);
 
   /* --- pick along the pointer ray, falling back to head gaze (AR-5) ---
-     Returns { zone } (null when nothing was hit) or { view } for the switch. */
+     Returns what arPick.js found: a zone, the view switch or the exit. */
   const pick = useCallback(() => {
     const targets = [modelRef.current, legendRef.current].filter(Boolean);
 
@@ -177,15 +179,8 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
     }
 
     raycaster.current.set(origin, dir);
-    const hits = raycaster.current.intersectObjects(targets, true);
-    for (const hit of hits) {
-      let obj = hit.object;
-      while (obj && !obj.userData?.zoneId && !obj.userData?.viewSwitch) obj = obj.parent;
-      if (obj?.userData?.viewSwitch) return { view: otherView(view) };
-      if (obj?.userData?.zone) return { zone: obj.userData.zone };
-    }
-    return { zone: null };
-  }, [gl, camera, view]);
+    return pickedFrom(raycaster.current.intersectObjects(targets, true));
+  }, [gl, camera]);
 
   /* --- trigger: place first, then select (AR-2 then AR-5) --- */
   useEffect(() => {
@@ -206,9 +201,14 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
       }
       setPresses((n) => n + 1);
       const picked = pick();
-      if (picked.view) {
-        onView?.(picked.view);
-        onStatus(switchedStatus(picked.view));
+      if (picked.exit) {
+        endSessionQuietly(session); // its `end` event brings the page back (ARView.jsx)
+        return;
+      }
+      if (picked.viewSwitch) {
+        const next = otherView(view);
+        onView?.(next);
+        onStatus(switchedStatus(next));
         return;
       }
       if (picked.zone) onSelect(picked.zone);
@@ -216,7 +216,7 @@ function XRRuntime({ session, spec, zones, view = 'risk', onView, meter, scale: 
     };
     session.addEventListener('select', onSelectEvent);
     return () => session.removeEventListener('select', onSelectEvent);
-  }, [session, gl, pick, meter, selected, onSelect, onView, onPlaced, onStatus]);
+  }, [session, gl, pick, view, meter, selected, onSelect, onView, onPlaced, onStatus]);
 
   /* --- per-frame: hit test while unplaced, pointer pose always --- */
   useFrame((_state, delta, frame) => {

@@ -64,10 +64,9 @@ error containment.
 
 **Stub / next:**
 
-- **Exit control.** Leaving the session is the browser's job — the Meta Browser
-  and mobile Chrome both provide one, and the `end` event brings us back to the
-  Twin. If the demo wants an in-scene exit button, it has to be built as
-  geometry like the panels.
+- **Exit control.** The button above the legend ends the session. It appears
+  once the building is placed; before that, leaving is the browser's job (the
+  Meta button). Either way the `end` event brings us back to the Twin.
 - **Hit test from the controller.** The hit-test source is currently requested
   against `viewer` space, so placement follows where you look. On Quest,
   requesting it against the controller's `targetRaySpace` would be more natural.
