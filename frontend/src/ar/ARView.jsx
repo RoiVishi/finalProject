@@ -20,7 +20,7 @@ import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { introFor } from './arCard.js';
 import { createMeter, resultLines } from './arMeasure.js';
 import { he } from '../i18n/he.js';
-import { AR_REASONS_HE, endSessionQuietly, requestArSession, useArSupport } from './arSupport.js';
+import { AR_REASONS_HE, endSessionQuietly, requestArSession, startFailureHe, useArSupport } from './arSupport.js';
 
 const ARScene = React.lazy(() => import('./ARScene.jsx'));
 
@@ -109,11 +109,7 @@ export default function ARView({ spec, zones, view = 'risk', onView, selected, o
       setPlaced(false);
       setStatus('מאתר משטח…');
     } catch (err) {
-      setFailed(
-        err?.name === 'NotAllowedError'
-          ? 'ההרשאה נדחתה. אפשר לאשר ולנסות שוב.'
-          : `לא ניתן להתחיל מפגש AR (${err?.name ?? 'שגיאה'}).`,
-      );
+      setFailed(startFailureHe(err));
     }
   }, [measure]);
 

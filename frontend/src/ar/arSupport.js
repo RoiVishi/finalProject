@@ -94,6 +94,22 @@ export async function requestArSession() {
 }
 
 /**
+ * Why the session did not start, in one line the user can act on (AR-7).
+ *
+ * A refused permission has two names. NotAllowedError is the standard one. The
+ * Meta Browser answers NotSupportedError when the site's permission is set to
+ * "Don't allow" (headset test, 30.12.26, Qase FS-46). The button is offered
+ * only on a device that reported AR support, so here it does not mean that the
+ * device is unable.
+ */
+export function startFailureHe(err) {
+  if (err?.name === 'NotAllowedError' || err?.name === 'NotSupportedError') {
+    return 'לא ניתן להתחיל AR, כנראה כי ההרשאה לאתר חסומה. לחצו על המנעול ליד הכתובת, אשרו את ההרשאות, רעננו את הדף ונסו שוב.';
+  }
+  return `לא ניתן להתחיל מפגש AR (${err?.name ?? 'שגיאה'}).`;
+}
+
+/**
  * Ends a session without letting an error escape (AR-7).
  *
  * XRSession.end() returns a promise that rejects with InvalidStateError when

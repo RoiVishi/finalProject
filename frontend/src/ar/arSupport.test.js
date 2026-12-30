@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { AR_REASONS_HE, AR_UNAVAILABLE_HE, arEntryFor, detectArSupport, endSessionQuietly } from './arSupport.js';
+import { AR_REASONS_HE, AR_UNAVAILABLE_HE, arEntryFor, detectArSupport, endSessionQuietly, startFailureHe } from './arSupport.js';
 
 /**
  * AR-1 acceptance criterion: "capability detection covered by a unit test".
@@ -123,4 +123,17 @@ test('an iPhone-like browser (no navigator.xr) ends up with the note, not the bu
   const entry = arEntryFor({ status: r.supported ? 'supported' : 'unsupported', ...r });
   assert.equal(entry.kind, 'note');
   assert.equal(entry.label, 'AR לא נתמך בדפדפן זה');
+});
+
+test('a refused permission is explained in words, under both names the browsers use (FS-46)', () => {
+  for (const name of ['NotAllowedError', 'NotSupportedError']) {
+    const text = startFailureHe({ name });
+    assert.match(text, /ההרשאה/);
+    assert.ok(!text.includes(name), 'no raw error name on screen');
+  }
+});
+
+test('any other failure to start keeps its name, for whoever reports it', () => {
+  assert.match(startFailureHe({ name: 'InvalidStateError' }), /InvalidStateError/);
+  assert.match(startFailureHe(undefined), /שגיאה/);
 });
