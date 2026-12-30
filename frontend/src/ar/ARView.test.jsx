@@ -15,11 +15,13 @@ vi.mock('./ARScene.jsx', () => ({ default: ({ meter }) => <output data-testid="s
 import ARView from './ARView.jsx';
 
 async function runSession(props) {
+  const { during, ...rest } = props;
   xr.session = new EventTarget();
   const onExit = vi.fn();
-  render(<ARView spec={{ floors: 20 }} onExit={onExit} {...props} />);
+  render(<ARView spec={{ floors: 20 }} onExit={onExit} {...rest} />);
   fireEvent.click(screen.getByRole('button', { name: 'התחלת AR' }));
   const scene = (await screen.findByTestId('scene')).textContent;
+  during?.();
   act(() => { xr.session.dispatchEvent(new Event('end')); });
   return { scene, onExit };
 }
@@ -41,6 +43,36 @@ describe('leaving an AR session', () => {
     expect(screen.getByRole('group', { name: 'תוצאות המדידה' }).textContent).toContain('20 קומות');
     fireEvent.click(screen.getByRole('button', { name: 'חזרה' }));
     expect(onExit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('what the page sends during a measured session (FS-47)', () => {
+  const real = globalThis.fetch;
+  afterEach(() => { globalThis.fetch = real; });
+
+  it('counts it on the card and puts fetch back when the session ends', async () => {
+    const send = vi.fn(async () => {});
+    globalThis.fetch = send;
+    await runSession({ measure: true, during: () => { globalThis.fetch('/api/x', { method: 'POST', body: new Blob(['abc']) }); } });
+    const card = screen.getByRole('group', { name: 'תוצאות המדידה' }).textContent;
+    expect(card).toContain('בקשות שהאתר שלח בזמן ה-AR: 1');
+    expect(card).toContain('תמונות או קבצים שהאתר שלח (יעד: 0): 1 ✗');
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(globalThis.fetch).toBe(send);
+  });
+
+  it('does not touch fetch without measuring, or after a refused start', async () => {
+    const send = vi.fn(async () => {});
+    globalThis.fetch = send;
+    let seen;
+    await runSession({ during: () => { seen = globalThis.fetch; } });
+    expect(seen).toBe(send);
+    cleanup();
+    xr.refuse = Object.assign(new Error('refused'), { name: 'NotAllowedError' });
+    render(<ARView spec={{ floors: 4 }} measure />);
+    fireEvent.click(screen.getByRole('button', { name: 'התחלת AR' }));
+    await screen.findByText(/ההרשאה לאתר חסומה/);
+    expect(globalThis.fetch).toBe(send);
   });
 });
 

@@ -104,6 +104,12 @@ rate, the slowest second, and the time from the press to a found surface
 (`arMeasure.js`). Measure on a project of 20 floors: that is what NFR-AR-1 asks.
 Anchor stability (AR-2) is still measured by hand, with a tape.
 
+The card also counts what the page sent during the session: requests, bytes, and
+images or files, which must be 0 (`arTraffic.js`, Qase FS-47). This covers our
+page only, not what the headset's own system sends. The site never asks for the
+camera, so the browser does not hand it camera pictures; `arTraffic.test.js`
+fails if that changes.
+
 ## Bundle check (NFR-AR-3)
 
 Measured with an esbuild code-split build of `src/main.jsx` (2.9.2026):

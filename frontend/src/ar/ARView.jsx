@@ -16,9 +16,10 @@
  * control; both end the session, and the `end` event below brings us back to
  * the Twin.
  */
-import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { introFor } from './arCard.js';
 import { createMeter, resultLines } from './arMeasure.js';
+import { watchTraffic } from './arTraffic.js';
 import { he } from '../i18n/he.js';
 import { AR_REASONS_HE, endSessionQuietly, requestArSession, startFailureHe, useArSupport } from './arSupport.js';
 
@@ -98,17 +99,21 @@ export default function ARView({ spec, zones, view = 'risk', onView, selected, o
   const [failed, setFailed] = useState(null);
   const [meter, setMeter] = useState(null);
   const [result, setResult] = useState(null);
+  const traffic = useRef(null); // what the page sends during a measured session (FS-47)
 
   const start = useCallback(async () => {
     setFailed(null);
     setResult(null);
     setMeter(measure ? createMeter(performance.now()) : null);
+    traffic.current?.stop();
+    traffic.current = measure ? watchTraffic() : null;
     try {
       const s = await requestArSession();
       setSession(s);
       setPlaced(false);
       setStatus('מאתר משטח…');
     } catch (err) {
+      traffic.current?.stop();
       setFailed(startFailureHe(err));
     }
   }, [measure]);
@@ -119,7 +124,7 @@ export default function ARView({ spec, zones, view = 'risk', onView, selected, o
       setSession(null);
       setPlaced(false);
       setStatus('');
-      if (meter) setResult(meter.result());
+      if (meter) setResult({ ...meter.result(), traffic: traffic.current?.stop() ?? null });
       else onExit?.();
     };
     session.addEventListener('end', handleEnd);
@@ -128,6 +133,9 @@ export default function ARView({ spec, zones, view = 'risk', onView, selected, o
 
   // Never leave a session running behind us.
   useEffect(() => () => endSessionQuietly(session), [session]);
+
+  // Nor the page's own calls wrapped.
+  useEffect(() => () => { traffic.current?.stop(); }, []);
 
   if (support.status === 'checking') return null;
 

@@ -57,3 +57,10 @@ test('a session that ended before placing says "not measured", never zero or a p
   assert.ok(lines.filter((l) => l.value === 'לא נמדד').length >= 5);
   assert.ok(lines.every((l) => l.ok === null));
 });
+
+test('an image that was sent fails the line, and none passes it (FS-47)', () => {
+  const line = (media) => resultLines({ ...createMeter(0).result(), traffic: { requests: 2, bytes: 900, media } }, { floors: 5 })
+    .find((l) => l.label.includes('תמונות או קבצים'));
+  assert.deepEqual([line(0).value, line(0).ok], ['0', true]);
+  assert.deepEqual([line(1).value, line(1).ok], ['1', false]);
+});
