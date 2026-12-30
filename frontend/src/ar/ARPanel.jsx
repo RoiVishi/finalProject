@@ -20,6 +20,7 @@ import React, { forwardRef, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { legendFor } from '../twin/zoneView.js';
 import { switchLabel, wrap, zoneCard } from './arCard.js';
+import { placeCard } from './arCardPlace.js';
 import { panelScale } from './arSizing.js';
 
 const PX = 2.5; // canvas pixels per layout unit — texture crispness
@@ -63,17 +64,17 @@ function card(ctx, w, h) {
  * Billboard toward the viewer, and keep the apparent size: a panel further
  * than arm's length grows with distance (arSizing.panelScale).
  */
+function faceViewer(g, eye) {
+  const here = new THREE.Vector3();
+  g.getWorldPosition(here);
+  g.scale.setScalar(panelScale(eye.distanceTo(here)));
+  g.lookAt(eye);
+}
+
 function useBillboard(ref) {
   const { camera } = useThree();
   useFrame(() => {
-    const g = ref.current;
-    if (!g) return;
-    const eye = new THREE.Vector3();
-    const here = new THREE.Vector3();
-    camera.getWorldPosition(eye);
-    g.getWorldPosition(here);
-    g.scale.setScalar(panelScale(eye.distanceTo(here)));
-    g.lookAt(eye);
+    if (ref.current) faceViewer(ref.current, camera.getWorldPosition(new THREE.Vector3()));
   });
 }
 
@@ -149,12 +150,28 @@ function drawLines(ctx, lines, w, paint) {
   return Math.min(ZONE_H, y + 10);
 }
 
-export function ZonePanel3D({ zone, view = 'risk', position, side = 1 }) {
+/** `place`: the building around the zone, from which arCardPlace.js finds the side to hang on. */
+export function ZonePanel3D({ zone, view = 'risk', place }) {
   const ref = useRef();
   const mesh = useRef();
   const surface = useMemo(() => makeSurface(ZONE_W, ZONE_H), []);
   const scale = 0.34 / 260; // text size fixed in the first headset test: 260 units = 34 cm
-  useBillboard(ref);
+  const { camera } = useThree();
+  const sideRef = useRef(null);
+  const zoneId = zone?.id ?? null;
+  useEffect(() => { sideRef.current = null; }, [zoneId]); // a new zone takes its own side
+
+  useFrame(() => {
+    const g = ref.current;
+    if (!g || !mesh.current || !place) return;
+    const eye = camera.getWorldPosition(new THREE.Vector3());
+    const { position, side } = placeCard(place, eye, sideRef.current);
+    sideRef.current = side;
+    g.position.copy(position);
+    // Hung by its inner edge, so growing with distance pushes it outward.
+    mesh.current.position.x = (side * ZONE_W * scale) / 2;
+    faceViewer(g, eye);
+  });
 
   useEffect(() => {
     if (!zone) return;
@@ -167,14 +184,12 @@ export function ZonePanel3D({ zone, view = 'risk', position, side = 1 }) {
     texture.needsUpdate = true;
     // The part in use is centred on the zone, whatever its height.
     if (mesh.current) mesh.current.position.y = (-(ZONE_H - h) * scale) / 2;
-  }, [zone, view, surface, scale, position]);
+  }, [zone, view, surface, scale, place]);
 
-  if (!zone || !position) return null;
-  // Hung by its inner edge, so growing with distance pushes it outward,
-  // never into the building. `side` is -1 left of the building, +1 right.
+  if (!zone || !place) return null;
   return (
-    <group ref={ref} position={position}>
-      <mesh ref={mesh} position-x={(side * ZONE_W * scale) / 2} scale={[ZONE_W * scale, ZONE_H * scale, 1]}>
+    <group ref={ref}>
+      <mesh ref={mesh} scale={[ZONE_W * scale, ZONE_H * scale, 1]}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={surface.texture} transparent depthWrite={false} toneMapped={false} />
       </mesh>
@@ -281,8 +296,11 @@ const ST_H = 64;
 const ST_FONT = 22;
 const ST_MAX = 60; // characters before the line is cut with an ellipsis
 
-export function StatusLine3D({ text }) {
+/** `fadeAfter`: seconds, or null to stay. `stamp` changes with every press, so the same words show again. */
+export function StatusLine3D({ text, fadeAfter = null, stamp = 0 }) {
   const ref = useRef();
+  const shownAt = useRef(0);
+  useEffect(() => { shownAt.current = performance.now(); }, [text, stamp]);
   const { camera } = useThree();
   const surface = useMemo(() => makeSurface(ST_W, ST_H), []);
 
@@ -304,6 +322,7 @@ export function StatusLine3D({ text }) {
   useFrame(() => {
     const g = ref.current;
     if (!g) return;
+    g.visible = fadeAfter === null || performance.now() - shownAt.current < fadeAfter * 1000;
     const p = new THREE.Vector3(0, -0.26, -1.1).applyMatrix4(camera.matrixWorld);
     g.position.copy(p);
     g.quaternion.copy(camera.quaternion);
